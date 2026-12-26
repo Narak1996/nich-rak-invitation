@@ -1227,15 +1227,32 @@ window.toggleVideoAspect = function() {
   }
 };
 
+// Safe Event Date parser (handles YYYY-MM-DD HH:mm, ISO, and Google Sheets JS Date strings)
+function parseEventDate(raw) {
+  if (!raw) return NaN;
+  const s = String(raw).trim();
+  // Only replace space with 'T' for numeric ISO-like dates (e.g. "2027-01-24 14:38")
+  const normalized = /^\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}/.test(s) ? s.replace(/\s+/, 'T') : s;
+  const t = new Date(normalized).getTime();
+  return Number.isFinite(t) ? t : NaN;
+}
+
 // Countdown Timer
 function initCountdown() {
   function update() {
-    if (!weddingData || !weddingData.wedding.event_date) return;
-    const target = new Date(String(weddingData.wedding.event_date).trim().replace(' ', 'T')).getTime();
+    if (!weddingData || !weddingData.wedding || !weddingData.wedding.event_date) return;
+    const target = parseEventDate(weddingData.wedding.event_date);
+    const isKhNumerals = currentLang === 'kh' || (weddingData?.theme?.id === 'khmer-traditional');
+    if (isNaN(target)) {
+      const zeroStr = isKhNumerals ? '០០' : '00';
+      document.getElementById('cd-days').textContent = zeroStr;
+      document.getElementById('cd-hours').textContent = zeroStr;
+      document.getElementById('cd-minutes').textContent = zeroStr;
+      document.getElementById('cd-seconds').textContent = zeroStr;
+      return;
+    }
     const now = new Date().getTime();
     const diff = target - now;
-
-    const isKhNumerals = currentLang === 'kh' || (weddingData?.theme?.id === 'khmer-traditional');
 
     if (diff <= 0) {
       const zeroStr = isKhNumerals ? '០០' : '00';
@@ -1365,7 +1382,7 @@ function initPetals() {
 function addToCalendar() {
   if (!weddingData) return;
   const w = weddingData.wedding;
-  const startDate = new Date(String(w.event_date || '').trim().replace(' ', 'T'));
+  const startDate = new Date(parseEventDate(w.event_date));
   const endDate = new Date(startDate.getTime() + 15 * 60 * 60 * 1000); // 15 hours
 
   function formatTime(d) {
