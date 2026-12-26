@@ -465,13 +465,43 @@ function formatYouTubeEmbedUrl(url) {
 const THEME_PRESETS = {
   'khmer-traditional': {
     id: 'khmer-traditional',
-    name: 'ខ្មែរប្រពៃណី',
+    name: '🌿 ខ្មែរប្រពៃណី',
     primaryColor: '#1E4833',
     accentColor: '#C5A059',
     secondaryColor: '#2D5A43',
     bgColor: '#FAF6ED',
     emblem: 'romduol',
     sealEmblem: 'romduol'
+  },
+  'romantic-rose': {
+    id: 'romantic-rose',
+    name: '🌸 កុលាបស៊ីជម្ពូ',
+    primaryColor: '#9D174D',
+    accentColor: '#D4A373',
+    secondaryColor: '#BE185D',
+    bgColor: '#FFF5F7',
+    emblem: 'rose',
+    sealEmblem: 'rose'
+  },
+  'royal-midnight': {
+    id: 'royal-midnight',
+    name: '✨ រាត្រីមាសអធិរាជ',
+    primaryColor: '#0F1B33',
+    accentColor: '#E5C384',
+    secondaryColor: '#1E3A5F',
+    bgColor: '#0B1324',
+    emblem: 'star',
+    sealEmblem: 'star'
+  },
+  'imperial-crimson': {
+    id: 'imperial-crimson',
+    name: '囍 សិរីមង្គលក្រហមមាស',
+    primaryColor: '#8C1D2F',
+    accentColor: '#D4AF37',
+    secondaryColor: '#A62639',
+    bgColor: '#FDF6EC',
+    emblem: 'crimson',
+    sealEmblem: 'crimson'
   }
 };
 
@@ -2451,16 +2481,21 @@ window.uploadGalleryFiles = async function(fileInput) {
 };
 
 function updateThemeSelectionUI(themeId) {
+  const safeId = THEME_PRESETS[themeId] ? themeId : 'khmer-traditional';
   document.querySelectorAll('.theme-select-card').forEach(c => {
-    if (c.getAttribute('data-theme') === themeId) {
+    const isActive = c.getAttribute('data-theme') === safeId;
+    const pill = c.querySelector('.theme-active-pill');
+    if (isActive) {
       c.classList.add('border-[#D4AF37]', 'ring-2', 'ring-[#D4AF37]/50');
       c.classList.remove('border-gray-200');
+      if (pill) pill.classList.remove('hidden');
     } else {
       c.classList.remove('border-[#D4AF37]', 'ring-2', 'ring-[#D4AF37]/50');
       c.classList.add('border-gray-200');
+      if (pill) pill.classList.add('hidden');
     }
   });
-  const themeObj = THEME_PRESETS[themeId] || THEME_PRESETS['khmer-traditional'];
+  const themeObj = THEME_PRESETS[safeId];
   const badge = document.getElementById('current-theme-badge');
   if (badge) badge.textContent = themeObj.name;
 }

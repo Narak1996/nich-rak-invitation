@@ -2112,6 +2112,322 @@ body.theme-khmer-traditional #envelope-screen {
   100% { height: 14px; }
 }
 
+/* ==========================================================================
+   ADMIN-ONLY LUXURY THEMES (3 NEW THEMES)
+   1. theme-romantic-rose    — កុលាបស៊ីជម្ពូ (Blush Pearl & Champagne Rose)
+   2. theme-royal-midnight   — រាត្រីមាសអធិរាជ (Celestial Navy & Gilded Gold)
+   3. theme-imperial-crimson — សិរីមង្គលក្រហមមាស (Imperial Crimson & Gold Silk)
+   ========================================================================== */
+
+/* ---------- 1. ROMANTIC BLUSH ROSE (កុលាបស៊ីជម្ពូ) ---------- */
+body.theme-romantic-rose {
+  --primary: #9D174D;
+  --primary-light: #BE185D;
+  --primary-dark: #701036;
+  --accent: #D4A373;
+  --accent-light: #FDE8EF;
+  --accent-dark: #9D174D;
+  --bg-cream: #FFF5F7;
+  --border-gold: #F5C2D3;
+  background-color: #FFF5F7 !important;
+  color: #3D1C2A !important;
+}
+body.theme-romantic-rose.wedding-bg-pattern {
+  background-color: #FFF5F7 !important;
+  background-image:
+    radial-gradient(circle at 18% 12%, rgba(244, 114, 182, 0.14) 0%, transparent 48%),
+    radial-gradient(circle at 82% 82%, rgba(212, 163, 115, 0.14) 0%, transparent 48%),
+    linear-gradient(180deg, #FFF9FA 0%, #FFF2F6 50%, #FDE8EF 100%) !important;
+  background-attachment: scroll !important;
+}
+body.theme-romantic-rose #scroll-progress-bar {
+  background: linear-gradient(90deg, #9D174D 0%, #E11D48 50%, #F472B6 80%, #D4A373 100%);
+}
+body.theme-romantic-rose .ambient-orb-1 {
+  background: radial-gradient(circle, rgba(244, 114, 182, 0.28) 0%, transparent 70%);
+}
+body.theme-romantic-rose .ambient-orb-2 {
+  background: radial-gradient(circle, rgba(212, 163, 115, 0.26) 0%, transparent 70%);
+}
+body.theme-romantic-rose .ambient-orb-3 {
+  background: radial-gradient(circle, rgba(190, 24, 93, 0.16) 0%, transparent 70%);
+}
+body.theme-romantic-rose #welcome-khmer.pinterest-opening-poster,
+body.theme-romantic-rose .cute-pastel-card,
+body.theme-romantic-rose .polaroid-scrapbook {
+  background: rgba(255, 250, 252, 0.80) !important;
+  border-color: rgba(244, 114, 182, 0.32) !important;
+  box-shadow:
+    0 20px 50px -10px rgba(157, 23, 77, 0.10),
+    0 0 0 1px rgba(244, 114, 182, 0.18) inset,
+    0 1px 0 0 rgba(255, 255, 255, 0.95) inset !important;
+}
+body.theme-romantic-rose .text-\[\#1E4833\],
+body.theme-romantic-rose #main-wedding-title,
+body.theme-romantic-rose #main-couple-kh,
+body.theme-romantic-rose .couple-names-khmer,
+body.theme-romantic-rose .cute-cd-num,
+body.theme-romantic-rose .cute-music-pill-text span:first-child {
+  color: #9D174D !important;
+}
+body.theme-romantic-rose .text-\[\#4E7D63\],
+body.theme-romantic-rose .text-\[\#2D5A43\] {
+  color: #BE185D !important;
+}
+body.theme-romantic-rose .text-\[\#C5A059\],
+body.theme-romantic-rose .opening-gold-title,
+body.theme-romantic-rose #main-couple-en {
+  color: #B47B56 !important;
+}
+body.theme-romantic-rose .bg-\[\#1E4833\],
+body.theme-romantic-rose .btn-send-love-heart,
+body.theme-romantic-rose .bottom-nav-item.nav-rsvp-btn,
+body.theme-romantic-rose #rsvp-form button[type="submit"],
+body.theme-romantic-rose #wish-form button[type="submit"],
+body.theme-romantic-rose #btn-google-maps {
+  background: linear-gradient(135deg, #9D174D 0%, #BE185D 55%, #E11D48 100%) !important;
+  border-color: rgba(244, 114, 182, 0.55) !important;
+  color: #FFFFFF !important;
+}
+body.theme-romantic-rose .bottom-nav-item:hover,
+body.theme-romantic-rose .bottom-nav-item.active-nav-tab {
+  color: #9D174D !important;
+  background: #FCE7F3 !important;
+}
+body.theme-romantic-rose .gallery-progress-fill {
+  background: linear-gradient(90deg, #F9A8D4 0%, #E11D48 55%, #D4A373 100%);
+}
+body.theme-romantic-rose .cute-music-waves span {
+  background: #9D174D !important;
+}
+body.theme-romantic-rose .cute-vinyl-disc {
+  background: radial-gradient(circle, #BE185D 25%, #9D174D 70%, #701036 100%) !important;
+  border-color: #F9A8D4 !important;
+}
+body.theme-romantic-rose .cute-live-countdown {
+  border-color: rgba(244, 114, 182, 0.35) !important;
+}
+
+/* ---------- 2. ROYAL MIDNIGHT GOLD (រាត្រីមាសអធិរាជ) ---------- */
+body.theme-royal-midnight {
+  --primary: #E5C384;
+  --primary-light: #F7E8C8;
+  --primary-dark: #0B1324;
+  --accent: #E5C384;
+  --accent-light: #F7E8C8;
+  --accent-dark: #C5A059;
+  --bg-cream: #0B1324;
+  --border-gold: rgba(229, 195, 132, 0.35);
+  background-color: #0B1324 !important;
+  color: #F1F5F9 !important;
+}
+body.theme-royal-midnight.wedding-bg-pattern {
+  background-color: #0B1324 !important;
+  background-image:
+    radial-gradient(circle at 20% 10%, rgba(229, 195, 132, 0.14) 0%, transparent 45%),
+    radial-gradient(circle at 80% 85%, rgba(56, 189, 248, 0.12) 0%, transparent 48%),
+    linear-gradient(180deg, #09101F 0%, #0F1B33 52%, #0B1324 100%) !important;
+  background-attachment: scroll !important;
+}
+body.theme-royal-midnight #scroll-progress-bar {
+  background: linear-gradient(90deg, #38BDF8 0%, #C5A059 50%, #F7E8C8 100%);
+}
+body.theme-royal-midnight .ambient-orb-1 {
+  background: radial-gradient(circle, rgba(229, 195, 132, 0.22) 0%, transparent 70%);
+}
+body.theme-royal-midnight .ambient-orb-2 {
+  background: radial-gradient(circle, rgba(59, 130, 246, 0.22) 0%, transparent 70%);
+}
+body.theme-royal-midnight .ambient-orb-3 {
+  background: radial-gradient(circle, rgba(197, 160, 89, 0.18) 0%, transparent 70%);
+}
+body.theme-royal-midnight #welcome-khmer.pinterest-opening-poster,
+body.theme-royal-midnight .cute-pastel-card,
+body.theme-royal-midnight .polaroid-scrapbook {
+  background: rgba(17, 29, 54, 0.80) !important;
+  border: 1.5px solid rgba(229, 195, 132, 0.34) !important;
+  box-shadow:
+    0 24px 56px -10px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(229, 195, 132, 0.16) inset !important;
+  color: #F1F5F9 !important;
+}
+body.theme-royal-midnight .cute-pastel-card .bg-white\/65,
+body.theme-royal-midnight .cute-pastel-card .bg-white\/70,
+body.theme-royal-midnight .cute-pastel-card .bg-white\/75,
+body.theme-royal-midnight .cute-pastel-card .bg-white\/60,
+body.theme-royal-midnight #welcome-khmer .bg-white\/94,
+body.theme-royal-midnight #welcome-khmer .bg-white\/85,
+body.theme-royal-midnight #welcome-khmer .bg-white\/75,
+body.theme-royal-midnight #hero-section .bg-white\/70,
+body.theme-royal-midnight #hero-section .bg-white\/75,
+body.theme-royal-midnight .cute-wish-note,
+body.theme-royal-midnight .cute-live-countdown {
+  background: rgba(23, 39, 71, 0.82) !important;
+  border-color: rgba(229, 195, 132, 0.32) !important;
+  color: #F1F5F9 !important;
+}
+body.theme-royal-midnight .text-\[\#1E4833\],
+body.theme-royal-midnight #main-wedding-title,
+body.theme-royal-midnight #main-couple-kh,
+body.theme-royal-midnight .couple-names-khmer,
+body.theme-royal-midnight .cute-cd-num,
+body.theme-royal-midnight h3,
+body.theme-royal-midnight h4,
+body.theme-royal-midnight h5 {
+  color: #F7E8C8 !important;
+  filter: none !important;
+}
+body.theme-royal-midnight .text-\[\#5D4E46\],
+body.theme-royal-midnight .text-\[\#2C2420\],
+body.theme-royal-midnight .text-\[\#7A6F68\],
+body.theme-royal-midnight .cute-cd-lbl {
+  color: #CBD5E1 !important;
+}
+body.theme-royal-midnight .text-\[\#4E7D63\],
+body.theme-royal-midnight .text-\[\#C5A059\],
+body.theme-royal-midnight .text-\[\#9B7126\],
+body.theme-royal-midnight .opening-gold-title,
+body.theme-royal-midnight #main-couple-en {
+  color: #E5C384 !important;
+}
+body.theme-royal-midnight input,
+body.theme-royal-midnight select,
+body.theme-royal-midnight textarea {
+  background: rgba(11, 19, 36, 0.88) !important;
+  border-color: rgba(229, 195, 132, 0.35) !important;
+  color: #F8FAFC !important;
+}
+body.theme-royal-midnight .btn-send-love-heart,
+body.theme-royal-midnight .bottom-nav-item.nav-rsvp-btn,
+body.theme-royal-midnight #rsvp-form button[type="submit"],
+body.theme-royal-midnight #wish-form button[type="submit"],
+body.theme-royal-midnight #btn-google-maps {
+  background: linear-gradient(135deg, #C5A059 0%, #E5C384 55%, #B88A3B 100%) !important;
+  color: #0B1324 !important;
+  border-color: rgba(247, 232, 200, 0.7) !important;
+}
+body.theme-royal-midnight .bottom-nav-item.nav-rsvp-btn span {
+  color: #0B1324 !important;
+}
+body.theme-royal-midnight #bottom-nav-dock {
+  background: rgba(15, 27, 51, 0.94) !important;
+  border-color: rgba(229, 195, 132, 0.35) !important;
+  box-shadow: 0 16px 45px rgba(0, 0, 0, 0.55) !important;
+}
+body.theme-royal-midnight .bottom-nav-item {
+  color: #CBD5E1 !important;
+}
+body.theme-royal-midnight .bottom-nav-item:hover,
+body.theme-royal-midnight .bottom-nav-item.active-nav-tab {
+  color: #F7E8C8 !important;
+  background: rgba(229, 195, 132, 0.18) !important;
+}
+body.theme-royal-midnight .cute-floating-music {
+  background: rgba(15, 27, 51, 0.92) !important;
+  border-color: rgba(229, 195, 132, 0.55) !important;
+}
+body.theme-royal-midnight .cute-music-pill-text span:first-child {
+  color: #F7E8C8 !important;
+}
+body.theme-royal-midnight .cute-music-waves span {
+  background: #E5C384 !important;
+}
+body.theme-royal-midnight .gallery-progress-fill {
+  background: linear-gradient(90deg, #38BDF8 0%, #E5C384 60%, #F7E8C8 100%);
+}
+body.theme-royal-midnight #app-preloader {
+  background: #0B1324 !important;
+}
+
+/* ---------- 3. IMPERIAL CRIMSON & GOLD (សិរីមង្គលក្រហមមាស) ---------- */
+body.theme-imperial-crimson {
+  --primary: #8C1D2F;
+  --primary-light: #A62639;
+  --primary-dark: #5A0F1D;
+  --accent: #D4AF37;
+  --accent-light: #F7E8C8;
+  --accent-dark: #9B7126;
+  --bg-cream: #FDF6EC;
+  --border-gold: #E6C77A;
+  background-color: #FDF6EC !important;
+  color: #3B181E !important;
+}
+body.theme-imperial-crimson.wedding-bg-pattern {
+  background-color: #FDF6EC !important;
+  background-image:
+    radial-gradient(circle at 15% 12%, rgba(140, 29, 47, 0.10) 0%, transparent 46%),
+    radial-gradient(circle at 85% 84%, rgba(212, 175, 55, 0.14) 0%, transparent 46%),
+    linear-gradient(180deg, #FFFBF4 0%, #FDF6EC 50%, #F8EBD7 100%) !important;
+  background-attachment: scroll !important;
+}
+body.theme-imperial-crimson #scroll-progress-bar {
+  background: linear-gradient(90deg, #5A0F1D 0%, #8C1D2F 45%, #D4AF37 85%, #F7E8C8 100%);
+}
+body.theme-imperial-crimson .ambient-orb-1 {
+  background: radial-gradient(circle, rgba(140, 29, 47, 0.22) 0%, transparent 70%);
+}
+body.theme-imperial-crimson .ambient-orb-2 {
+  background: radial-gradient(circle, rgba(212, 175, 55, 0.28) 0%, transparent 70%);
+}
+body.theme-imperial-crimson .ambient-orb-3 {
+  background: radial-gradient(circle, rgba(185, 28, 28, 0.15) 0%, transparent 70%);
+}
+body.theme-imperial-crimson #welcome-khmer.pinterest-opening-poster,
+body.theme-imperial-crimson .cute-pastel-card,
+body.theme-imperial-crimson .polaroid-scrapbook {
+  background: rgba(255, 251, 245, 0.84) !important;
+  border-color: rgba(212, 175, 55, 0.52) !important;
+  box-shadow:
+    0 20px 50px -10px rgba(140, 29, 47, 0.12),
+    0 0 0 1px rgba(212, 175, 55, 0.22) inset,
+    0 1px 0 0 rgba(255, 255, 255, 0.95) inset !important;
+}
+body.theme-imperial-crimson .text-\[\#1E4833\],
+body.theme-imperial-crimson #main-wedding-title,
+body.theme-imperial-crimson #main-couple-kh,
+body.theme-imperial-crimson .couple-names-khmer,
+body.theme-imperial-crimson .cute-cd-num,
+body.theme-imperial-crimson .cute-music-pill-text span:first-child {
+  color: #8C1D2F !important;
+}
+body.theme-imperial-crimson .text-\[\#4E7D63\],
+body.theme-imperial-crimson .text-\[\#2D5A43\] {
+  color: #A62639 !important;
+}
+body.theme-imperial-crimson .text-\[\#C5A059\],
+body.theme-imperial-crimson .opening-gold-title,
+body.theme-imperial-crimson #main-couple-en {
+  color: #B8860B !important;
+}
+body.theme-imperial-crimson .bg-\[\#1E4833\],
+body.theme-imperial-crimson .btn-send-love-heart,
+body.theme-imperial-crimson .bottom-nav-item.nav-rsvp-btn,
+body.theme-imperial-crimson #rsvp-form button[type="submit"],
+body.theme-imperial-crimson #wish-form button[type="submit"],
+body.theme-imperial-crimson #btn-google-maps {
+  background: linear-gradient(135deg, #7F1D1D 0%, #8C1D2F 55%, #5A0F1D 100%) !important;
+  border-color: rgba(212, 175, 55, 0.72) !important;
+  color: #FFFBF4 !important;
+}
+body.theme-imperial-crimson .bottom-nav-item:hover,
+body.theme-imperial-crimson .bottom-nav-item.active-nav-tab {
+  color: #8C1D2F !important;
+  background: #FDE8E8 !important;
+}
+body.theme-imperial-crimson .gallery-progress-fill {
+  background: linear-gradient(90deg, #F7E8C8 0%, #D4AF37 50%, #8C1D2F 100%);
+}
+body.theme-imperial-crimson .cute-music-waves span {
+  background: #8C1D2F !important;
+}
+body.theme-imperial-crimson .cute-vinyl-disc {
+  background: radial-gradient(circle, #A62639 25%, #8C1D2F 70%, #5A0F1D 100%) !important;
+  border-color: #D4AF37 !important;
+}
+body.theme-imperial-crimson .cute-live-countdown {
+  border-color: rgba(212, 175, 55, 0.45) !important;
+}
+
 /* ================= WEDDING INTERACTIVE FX CANVAS LAYER ================= */
 #wedding-fx-canvas {
   position: fixed !important;

@@ -492,37 +492,101 @@
         <p class="text-xs text-[#7A6F68] mb-6">កែសម្រួលឈ្មោះកូនកំលោះ-កូនក្រមុំ មាតាបិតា កាលបរិច្ឆេទ ទីតាំង និងស្បែកពណ៌ Theme</p>
 
         <form id="wedding-settings-form" class="space-y-6">
-          <!-- Theme Selection Cards (Only ខ្មែរប្រពៃណី) -->
+          <!-- Theme Selection Cards (Admin Only - 4 Luxury Themes) -->
           <div class="p-5 bg-[#FAF7F2] rounded-2xl border border-[#E5D5BC]">
-            <div class="flex items-center justify-between mb-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
               <div>
-                <h3 class="font-bold text-xs text-[#4E3227] uppercase tracking-wider">រចនាបថសំបុត្រ (Wedding Theme)</h3>
-                <p class="text-[11px] text-[#7A6F68]">រចនាបថប្រពៃណីខ្មែរ រួមទាំងក្បាច់ផ្ការំដួល ត្រា 3D Wax Seal និងសូត្រមាសអង្គរ</p>
+                <div class="flex items-center gap-2">
+                  <h3 class="font-bold text-xs text-[#4E3227] uppercase tracking-wider">រចនាបថសំបុត្រ (Wedding Theme)</h3>
+                  <span class="px-2 py-0.5 rounded-full bg-[#4E3227]/10 text-[#4E3227] text-[10px] font-bold">🔒 Admin Only</span>
+                </div>
+                <p class="text-[11px] text-[#7A6F68] mt-0.5">ជ្រើសរើសរចនាបថសំបុត្រអញ្ជើញ — ផ្លាស់ប្តូរដោយ Admin ប៉ុណ្ណោះ (រក្សាទុកស្វ័យប្រវត្តិ)</p>
               </div>
-              <span id="current-theme-badge" class="px-3 py-1 bg-white rounded-full text-xs font-bold text-[#8C1D2F] border border-[#E5D5BC]">
-                🌺 ខ្មែរប្រពៃណី
+              <span id="current-theme-badge" class="px-3 py-1 bg-white rounded-full text-xs font-bold text-[#1E4833] border border-[#E5D5BC] shadow-2xs">
+                🌿 ខ្មែរប្រពៃណី
               </span>
             </div>
 
             <input type="hidden" id="selected-theme-id" value="khmer-traditional">
 
-            <div class="max-w-md pt-1">
-              <!-- Khmer Traditional Active Card -->
-              <div class="theme-select-card p-4 rounded-2xl bg-white border-2 border-[#D4AF37] shadow-sm relative" data-theme="khmer-traditional">
-                <div class="w-full h-16 rounded-xl bg-gradient-to-r from-[#8C1D2F] to-[#5A0F1D] flex items-center justify-center text-white mb-2 shadow-inner">
-                  <img src="/images/components/romduol-flower.svg" alt="Romduol" class="h-8 filter drop-shadow-sm">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
+              <!-- 1. Khmer Traditional (Royal Emerald & Gold) -->
+              <div class="theme-select-card cursor-pointer p-4 rounded-2xl bg-white border-2 border-[#D4AF37] shadow-sm hover:shadow-md transition-all relative" data-theme="khmer-traditional">
+                <div class="w-full h-16 rounded-xl bg-gradient-to-r from-[#1E4833] via-[#2D5A43] to-[#163626] flex items-center justify-center text-white mb-2.5 shadow-inner relative overflow-hidden">
+                  <img src="/images/components/romduol-flower.svg" alt="Romduol" class="h-8 filter drop-shadow-sm relative z-10">
+                  <span class="absolute right-2.5 bottom-1.5 text-[10px] text-[#E5C384]/90 font-serif tracking-widest uppercase">Emerald</span>
                 </div>
-                <div class="flex items-center justify-between">
+                <div class="flex items-start justify-between gap-2">
                   <div>
-                    <h4 class="font-khmer-title text-sm font-bold text-[#8C1D2F]">ខ្មែរប្រពៃណី (Khmer Traditional)</h4>
-                    <p class="text-[10px] text-[#7A6F68] mt-0.5">ផ្ការំដួល & សូត្រមាសអង្គរ (Khmer Silk & Wax Seal)</p>
+                    <h4 class="font-khmer-title text-sm font-bold text-[#1E4833]">ខ្មែរប្រពៃណី (Khmer Traditional)</h4>
+                    <p class="text-[10px] text-[#7A6F68] mt-0.5">បៃតងមរកត &amp; មាសអង្គរ (Royal Emerald &amp; Gold)</p>
                   </div>
-                  <span class="px-2 py-0.5 bg-amber-50 text-[#8C1D2F] border border-amber-200 rounded-full text-[10px] font-bold">សកម្ម (Active)</span>
+                  <span class="theme-active-pill shrink-0 px-2 py-0.5 bg-amber-50 text-[#1E4833] border border-amber-200 rounded-full text-[10px] font-bold">សកម្ម (Active)</span>
                 </div>
-                <div class="flex gap-1.5 mt-2">
-                  <span class="w-4 h-4 rounded-full bg-[#8C1D2F] inline-block border border-white shadow-2xs" title="Deep Burgundy"></span>
-                  <span class="w-4 h-4 rounded-full bg-[#D4AF37] inline-block border border-white shadow-2xs" title="Antique Gold"></span>
+                <div class="flex gap-1.5 mt-2.5">
+                  <span class="w-4 h-4 rounded-full bg-[#1E4833] inline-block border border-white shadow-2xs" title="Royal Emerald"></span>
+                  <span class="w-4 h-4 rounded-full bg-[#C5A059] inline-block border border-white shadow-2xs" title="Antique Gold"></span>
                   <span class="w-4 h-4 rounded-full bg-[#FAF6ED] inline-block border border-gray-300 shadow-2xs" title="Warm Ivory"></span>
+                </div>
+              </div>
+
+              <!-- 2. Romantic Blush Rose -->
+              <div class="theme-select-card cursor-pointer p-4 rounded-2xl bg-white border-2 border-gray-200 shadow-sm hover:shadow-md transition-all relative" data-theme="romantic-rose">
+                <div class="w-full h-16 rounded-xl bg-gradient-to-r from-[#9D174D] via-[#BE185D] to-[#E11D48] flex items-center justify-center text-white mb-2.5 shadow-inner relative overflow-hidden">
+                  <span class="text-2xl filter drop-shadow-sm relative z-10">🌸</span>
+                  <span class="absolute right-2.5 bottom-1.5 text-[10px] text-pink-100/90 font-serif tracking-widest uppercase">Blush Rose</span>
+                </div>
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <h4 class="font-khmer-title text-sm font-bold text-[#9D174D]">កុលាបស៊ីជម្ពូ (Romantic Rose)</h4>
+                    <p class="text-[10px] text-[#7A6F68] mt-0.5">ផ្កាកុលាបផ្អែមល្ហែម &amp; មាសសាំប៉ាញ (Blush &amp; Rose Gold)</p>
+                  </div>
+                  <span class="theme-active-pill hidden shrink-0 px-2 py-0.5 bg-pink-50 text-[#9D174D] border border-pink-200 rounded-full text-[10px] font-bold">សកម្ម (Active)</span>
+                </div>
+                <div class="flex gap-1.5 mt-2.5">
+                  <span class="w-4 h-4 rounded-full bg-[#9D174D] inline-block border border-white shadow-2xs" title="Deep Rose"></span>
+                  <span class="w-4 h-4 rounded-full bg-[#E8A5B8] inline-block border border-white shadow-2xs" title="Petal Blush"></span>
+                  <span class="w-4 h-4 rounded-full bg-[#FFF5F7] inline-block border border-pink-200 shadow-2xs" title="Pearl Pink"></span>
+                </div>
+              </div>
+
+              <!-- 3. Royal Midnight Gold -->
+              <div class="theme-select-card cursor-pointer p-4 rounded-2xl bg-white border-2 border-gray-200 shadow-sm hover:shadow-md transition-all relative" data-theme="royal-midnight">
+                <div class="w-full h-16 rounded-xl bg-gradient-to-r from-[#0B1528] via-[#162747] to-[#1E3A5F] flex items-center justify-center text-white mb-2.5 shadow-inner relative overflow-hidden">
+                  <span class="text-2xl filter drop-shadow-sm relative z-10">✨</span>
+                  <span class="absolute right-2.5 bottom-1.5 text-[10px] text-[#E5C384]/90 font-serif tracking-widest uppercase">Midnight</span>
+                </div>
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <h4 class="font-khmer-title text-sm font-bold text-[#162747]">រាត្រីមាសអធិរាជ (Royal Midnight)</h4>
+                    <p class="text-[10px] text-[#7A6F68] mt-0.5">ផ្ទៃមេឃរាត្រីប្រណីត &amp; មាសភ្លឺ (Dark Navy &amp; Gold Gala)</p>
+                  </div>
+                  <span class="theme-active-pill hidden shrink-0 px-2 py-0.5 bg-slate-100 text-[#162747] border border-slate-300 rounded-full text-[10px] font-bold">សកម្ម (Active)</span>
+                </div>
+                <div class="flex gap-1.5 mt-2.5">
+                  <span class="w-4 h-4 rounded-full bg-[#0F1B33] inline-block border border-white shadow-2xs" title="Midnight Navy"></span>
+                  <span class="w-4 h-4 rounded-full bg-[#E5C384] inline-block border border-white shadow-2xs" title="Gilded Gold"></span>
+                  <span class="w-4 h-4 rounded-full bg-[#1E3A5F] inline-block border border-gray-300 shadow-2xs" title="Sapphire"></span>
+                </div>
+              </div>
+
+              <!-- 4. Imperial Crimson & Gold -->
+              <div class="theme-select-card cursor-pointer p-4 rounded-2xl bg-white border-2 border-gray-200 shadow-sm hover:shadow-md transition-all relative" data-theme="imperial-crimson">
+                <div class="w-full h-16 rounded-xl bg-gradient-to-r from-[#7F1D1D] via-[#991B1B] to-[#5A0F1D] flex items-center justify-center text-white mb-2.5 shadow-inner relative overflow-hidden">
+                  <span class="text-2xl font-serif font-bold text-[#F7E8C8] filter drop-shadow-sm relative z-10">囍</span>
+                  <span class="absolute right-2.5 bottom-1.5 text-[10px] text-[#F7E8C8]/90 font-serif tracking-widest uppercase">Imperial</span>
+                </div>
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <h4 class="font-khmer-title text-sm font-bold text-[#8C1D2F]">សិរីមង្គលក្រហមមាស (Imperial Crimson)</h4>
+                    <p class="text-[10px] text-[#7A6F68] mt-0.5">សូត្រក្រហមមង្គល &amp; មាសប្រណីត (Crimson Silk &amp; Gold)</p>
+                  </div>
+                  <span class="theme-active-pill hidden shrink-0 px-2 py-0.5 bg-red-50 text-[#8C1D2F] border border-red-200 rounded-full text-[10px] font-bold">សកម្ម (Active)</span>
+                </div>
+                <div class="flex gap-1.5 mt-2.5">
+                  <span class="w-4 h-4 rounded-full bg-[#8C1D2F] inline-block border border-white shadow-2xs" title="Imperial Crimson"></span>
+                  <span class="w-4 h-4 rounded-full bg-[#D4AF37] inline-block border border-white shadow-2xs" title="Royal Gold"></span>
+                  <span class="w-4 h-4 rounded-full bg-[#FDF6EC] inline-block border border-amber-200 shadow-2xs" title="Warm Silk"></span>
                 </div>
               </div>
             </div>
@@ -1531,6 +1595,6 @@
   <div id="toast-notice" class="toast-notice"></div>
 
   <!-- Admin JS Script -->
-  <script src="/js/admin.js?v=1794070292179"></script>
+  <script src="/js/admin.js?v=20261226_4themes"></script>
 </body>
 </html>
