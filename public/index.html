@@ -724,9 +724,32 @@
         </h3>
       </div>
 
-      <!-- Gallery Grid -->
-      <div id="gallery-container" class="grid grid-cols-2 gap-3 w-full mx-auto">
-        <!-- Rendered dynamically -->
+      <!-- Gallery Carousel -->
+      <div id="gallery-carousel" class="relative w-full max-w-md mx-auto select-none">
+        <div class="relative overflow-hidden rounded-3xl p-1.5 bg-white/75 backdrop-blur-xl shadow-lg border border-white/85 ring-1 ring-[#4E7D63]/15">
+          <div id="gallery-container" class="relative w-full overflow-hidden rounded-2xl aspect-4/5 bg-[#FAF6ED]">
+            <!-- Track rendered dynamically -->
+          </div>
+
+          <!-- Prev / Next Buttons -->
+          <button type="button" id="gallery-prev-btn" aria-label="Previous photo" class="hidden absolute left-3.5 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-white/85 hover:bg-white text-[#1E4833] border border-[#4E7D63]/20 shadow-md backdrop-blur-md flex items-center justify-center transition active:scale-90 cursor-pointer">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          </button>
+          <button type="button" id="gallery-next-btn" aria-label="Next photo" class="hidden absolute right-3.5 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-white/85 hover:bg-white text-[#1E4833] border border-[#4E7D63]/20 shadow-md backdrop-blur-md flex items-center justify-center transition active:scale-90 cursor-pointer">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+          </button>
+
+          <!-- Slide Counter -->
+          <div id="gallery-counter" class="hidden absolute top-3.5 right-3.5 z-10 px-2.5 py-1 rounded-full bg-[#1E4833]/75 text-white text-[11px] font-bold font-mono backdrop-blur-md shadow-xs">
+            1 / 1
+          </div>
+        </div>
+
+        <!-- Pagination Dots -->
+        <div id="gallery-dots" class="flex items-center justify-center gap-1.5 mt-4"></div>
+
+        <!-- Thumbnail Strip -->
+        <div id="gallery-thumbs" class="flex items-center gap-2 mt-3 overflow-x-auto pb-1 px-1 justify-start sm:justify-center"></div>
       </div>
 
       <!-- Video Embed (Optional) -->

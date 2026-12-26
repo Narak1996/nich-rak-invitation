@@ -614,13 +614,86 @@ function renderAgenda() {
   });
 }
 
-// Render Gallery
+// Gallery Carousel State
+let gallerySlideIndex = 0;
+let galleryAutoplayTimer = null;
+let galleryTouchStartX = 0;
+let galleryTouchEndX = 0;
+let galleryEventsBound = false;
+
+function stopGalleryAutoplay() {
+  if (galleryAutoplayTimer) {
+    clearInterval(galleryAutoplayTimer);
+    galleryAutoplayTimer = null;
+  }
+}
+
+function startGalleryAutoplay(total) {
+  stopGalleryAutoplay();
+  if (total <= 1) return;
+  galleryAutoplayTimer = setInterval(() => {
+    goToGallerySlide(gallerySlideIndex + 1, false);
+  }, 4500);
+}
+
+function goToGallerySlide(targetIndex, resetTimer = true) {
+  const track = document.getElementById('gallery-track');
+  const total = (weddingData.gallery || []).length;
+  if (!track || total === 0) return;
+
+  gallerySlideIndex = ((targetIndex % total) + total) % total;
+  track.style.transform = `translateX(-${gallerySlideIndex * 100}%)`;
+
+  const counter = document.getElementById('gallery-counter');
+  if (counter) counter.textContent = `${gallerySlideIndex + 1} / ${total}`;
+
+  // Update dots
+  const dots = document.querySelectorAll('#gallery-dots button');
+  dots.forEach((d, i) => {
+    const active = i === gallerySlideIndex;
+    d.className = active
+      ? 'h-2 w-6 rounded-full bg-[#1E4833] transition-all duration-300 cursor-pointer'
+      : 'h-2 w-2 rounded-full bg-[#4E7D63]/30 hover:bg-[#4E7D63]/60 transition-all duration-300 cursor-pointer';
+  });
+
+  // Update thumbnails
+  const thumbs = document.querySelectorAll('#gallery-thumbs button');
+  thumbs.forEach((t, i) => {
+    const active = i === gallerySlideIndex;
+    t.className = active
+      ? 'w-12 h-14 rounded-xl overflow-hidden shrink-0 ring-2 ring-[#C5A059] border border-white shadow-md scale-105 opacity-100 transition-all duration-200 cursor-pointer'
+      : 'w-12 h-14 rounded-xl overflow-hidden shrink-0 border border-white/70 opacity-60 hover:opacity-95 transition-all duration-200 cursor-pointer';
+    if (active && t.scrollIntoView) {
+      t.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    }
+  });
+
+  if (resetTimer) startGalleryAutoplay(total);
+}
+
+// Render Gallery Carousel
 function renderGallery() {
   const container = document.getElementById('gallery-container');
-  container.innerHTML = '';
-  const isKh = currentLang === 'kh';
+  const dotsEl = document.getElementById('gallery-dots');
+  const thumbsEl = document.getElementById('gallery-thumbs');
+  const prevBtn = document.getElementById('gallery-prev-btn');
+  const nextBtn = document.getElementById('gallery-next-btn');
+  const counterEl = document.getElementById('gallery-counter');
+  const carouselEl = document.getElementById('gallery-carousel');
+  if (!container) return;
 
-  if (!weddingData.gallery || !weddingData.gallery.length) return;
+  container.innerHTML = '';
+  if (dotsEl) dotsEl.innerHTML = '';
+  if (thumbsEl) thumbsEl.innerHTML = '';
+  stopGalleryAutoplay();
+
+  const isKh = currentLang === 'kh';
+  if (!weddingData.gallery || !weddingData.gallery.length) {
+    if (prevBtn) prevBtn.classList.add('hidden');
+    if (nextBtn) nextBtn.classList.add('hidden');
+    if (counterEl) counterEl.classList.add('hidden');
+    return;
+  }
 
   // Deduplicate gallery photos to prevent duplicate display
   const seenUrls = new Set();
@@ -637,30 +710,87 @@ function renderGallery() {
   });
 
   weddingData.gallery = uniqueGallery;
+  const total = uniqueGallery.length;
+  if (gallerySlideIndex >= total) gallerySlideIndex = 0;
+
+  // Slide Track
+  const track = document.createElement('div');
+  track.id = 'gallery-track';
+  track.className = 'flex w-full h-full transition-transform duration-500 ease-out';
 
   uniqueGallery.forEach((img, index) => {
     const directUrl = resolveGoogleDriveUrl(img.url);
-    const tiltClass = index % 2 === 0 ? 'hover:rotate-1' : 'hover:-rotate-1';
-    const el = document.createElement('div');
-    el.className = `relative overflow-hidden rounded-3xl p-1.5 bg-white/70 backdrop-blur-xl shadow-md border border-white/85 ring-1 ring-[#4E7D63]/15 group cursor-pointer aspect-4/5 transition-all duration-300 hover:shadow-2xl hover:scale-[1.03] ${tiltClass}`;
-    el.innerHTML = `
-      <div class="w-full h-full rounded-2xl overflow-hidden relative">
-        <img src="${directUrl}" alt="${img.caption_en || 'Wedding'}" onerror="this.onerror=null; this.src='/images/wedding-og-cover.jpg'; this.classList.add('opacity-75');" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-108" loading="lazy">
-        <div class="absolute inset-0 bg-gradient-to-t from-[#1E4833]/90 via-[#1E4833]/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-3">
-          <span class="text-white text-xs sm:text-sm font-medium font-khmer-body leading-snug drop-shadow-md">
-            ${isKh ? (img.caption_kh || '') : (img.caption_en || '')}
-          </span>
-        </div>
-        <div class="absolute top-2 right-2 px-2 py-0.5 rounded-full bg-white/75 backdrop-blur-md text-[10px] text-[#1E4833] font-bold opacity-0 group-hover:opacity-100 transition font-mono border border-white/80 shadow-xs">
-          🔍 #${index + 1}
-        </div>
+    const caption = isKh ? (img.caption_kh || '') : (img.caption_en || '');
+    const slide = document.createElement('div');
+    slide.className = 'w-full h-full shrink-0 relative cursor-pointer group';
+    slide.innerHTML = `
+      <img src="${directUrl}" alt="${img.caption_en || 'Wedding'}" onerror="this.onerror=null; this.src='/images/wedding-og-cover.jpg'; this.classList.add('opacity-75');" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy">
+      <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#1E4833]/85 via-[#1E4833]/35 to-transparent p-4 pt-10 flex items-end justify-between gap-2">
+        <span class="text-white text-xs sm:text-sm font-medium font-khmer-body leading-snug drop-shadow-md text-left">
+          ${caption}
+        </span>
+        <span class="shrink-0 px-2 py-0.5 rounded-full bg-white/80 backdrop-blur-md text-[10px] text-[#1E4833] font-bold border border-white/80 shadow-xs">
+          🔍
+        </span>
       </div>
     `;
-    el.addEventListener('click', () => {
+    slide.addEventListener('click', () => {
       openLightboxByIndex(index);
     });
-    container.appendChild(el);
+    track.appendChild(slide);
+
+    // Dot
+    if (dotsEl && total > 1) {
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.setAttribute('aria-label', `Go to photo ${index + 1}`);
+      dot.addEventListener('click', () => goToGallerySlide(index));
+      dotsEl.appendChild(dot);
+    }
+
+    // Thumbnail
+    if (thumbsEl && total > 1) {
+      const thumb = document.createElement('button');
+      thumb.type = 'button';
+      thumb.setAttribute('aria-label', `View photo ${index + 1}`);
+      thumb.innerHTML = `<img src="${directUrl}" alt="" onerror="this.onerror=null; this.src='/images/wedding-og-cover.jpg';" class="w-full h-full object-cover" loading="lazy">`;
+      thumb.addEventListener('click', () => goToGallerySlide(index));
+      thumbsEl.appendChild(thumb);
+    }
   });
+
+  container.appendChild(track);
+
+  if (prevBtn) prevBtn.classList.toggle('hidden', total <= 1);
+  if (nextBtn) nextBtn.classList.toggle('hidden', total <= 1);
+  if (counterEl) counterEl.classList.toggle('hidden', total === 0);
+
+  if (!galleryEventsBound) {
+    galleryEventsBound = true;
+    if (prevBtn) prevBtn.addEventListener('click', () => goToGallerySlide(gallerySlideIndex - 1));
+    if (nextBtn) nextBtn.addEventListener('click', () => goToGallerySlide(gallerySlideIndex + 1));
+
+    if (carouselEl) {
+      carouselEl.addEventListener('mouseenter', stopGalleryAutoplay);
+      carouselEl.addEventListener('mouseleave', () => startGalleryAutoplay((weddingData.gallery || []).length));
+    }
+
+    container.addEventListener('touchstart', (e) => {
+      galleryTouchStartX = e.changedTouches[0].screenX;
+      stopGalleryAutoplay();
+    }, { passive: true });
+    container.addEventListener('touchend', (e) => {
+      galleryTouchEndX = e.changedTouches[0].screenX;
+      const diff = galleryTouchStartX - galleryTouchEndX;
+      if (Math.abs(diff) > 40) {
+        goToGallerySlide(gallerySlideIndex + (diff > 0 ? 1 : -1));
+      } else {
+        startGalleryAutoplay((weddingData.gallery || []).length);
+      }
+    }, { passive: true });
+  }
+
+  goToGallerySlide(gallerySlideIndex, true);
 }
 
 // Render Digital Gift KHQR
