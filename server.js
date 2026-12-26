@@ -427,7 +427,7 @@ app.get('/api/users', requireAdmin, (req, res) => {
 });
 
 // 2. Create new user
-app.post('/api/users', requireAdmin, (req, res) => {
+app.post('/api/users', requireAdmin, async (req, res) => {
   if (req.user.role !== 'superadmin' && req.user.role !== 'admin') {
     return res.status(403).json({ error: 'Permission denied: Only admins can create users.' });
   }
@@ -469,6 +469,9 @@ app.post('/api/users', requireAdmin, (req, res) => {
 
   users.push(newUser);
   writeJSON(USERS_FILE, users);
+  if (sheets.isConfigured()) {
+    try { await sheets.saveUsersToSheet(users); } catch (e) { console.warn('[Sheets] saveUsers error:', e.message); }
+  }
 
   res.status(201).json({
     success: true,
@@ -484,7 +487,7 @@ app.post('/api/users', requireAdmin, (req, res) => {
 });
 
 // 3. Update User Profile (displayName, role)
-app.put('/api/users/:id', requireAdmin, (req, res) => {
+app.put('/api/users/:id', requireAdmin, async (req, res) => {
   const { id } = req.params;
   const { displayName, role } = req.body;
   const users = getOrInitUsers();
@@ -514,6 +517,9 @@ app.put('/api/users/:id', requireAdmin, (req, res) => {
 
   users[userIndex] = targetUser;
   writeJSON(USERS_FILE, users);
+  if (sheets.isConfigured()) {
+    try { await sheets.saveUsersToSheet(users); } catch (e) { console.warn('[Sheets] saveUsers error:', e.message); }
+  }
 
   res.json({
     success: true,
@@ -528,7 +534,7 @@ app.put('/api/users/:id', requireAdmin, (req, res) => {
 });
 
 // 4. Change Password
-app.put('/api/users/:id/password', requireAdmin, (req, res) => {
+app.put('/api/users/:id/password', requireAdmin, async (req, res) => {
   const { id } = req.params;
   const { currentPassword, newPassword } = req.body;
 
@@ -560,12 +566,15 @@ app.put('/api/users/:id/password', requireAdmin, (req, res) => {
   user.updatedAt = new Date().toISOString();
 
   writeJSON(USERS_FILE, users);
+  if (sheets.isConfigured()) {
+    try { await sheets.saveUsersToSheet(users); } catch (e) { console.warn('[Sheets] saveUsers error:', e.message); }
+  }
 
   res.json({ success: true, message: `បានប្តូរពាក្យសម្ងាត់សម្រាប់ ${user.username} ដោយជោគជ័យ` });
 });
 
 // 5. Delete User (Superadmin only)
-app.delete('/api/users/:id', requireSuperAdmin, (req, res) => {
+app.delete('/api/users/:id', requireSuperAdmin, async (req, res) => {
   const { id } = req.params;
   if (req.user.userId === id) {
     return res.status(400).json({ error: 'មិនអាចលុបគណនីដែលកំពុង Login នេះបានឡើយ' });
@@ -586,6 +595,9 @@ app.delete('/api/users/:id', requireSuperAdmin, (req, res) => {
 
   users = users.filter(u => u.id !== id);
   writeJSON(USERS_FILE, users);
+  if (sheets.isConfigured()) {
+    try { await sheets.saveUsersToSheet(users); } catch (e) { console.warn('[Sheets] saveUsers error:', e.message); }
+  }
 
   // Invalidate any sessions for this deleted user
   for (const [token, sess] of Object.entries(activeSessions)) {
@@ -936,10 +948,13 @@ app.post('/api/wishes', async (req, res) => {
 });
 
 // Admin: Delete wish
-app.delete('/api/wishes/:id', requireAdmin, (req, res) => {
+app.delete('/api/wishes/:id', requireAdmin, async (req, res) => {
   let wishes = readJSON(WISHES_FILE, []);
   wishes = wishes.filter(w => w.id !== req.params.id);
   writeJSON(WISHES_FILE, wishes);
+  if (sheets.isConfigured()) {
+    try { await sheets.deleteWish(req.params.id); } catch (e) { console.warn('[Sheets] deleteWish error:', e.message); }
+  }
   res.json({ success: true, message: 'Wish removed' });
 });
 
@@ -1707,7 +1722,7 @@ app.get('/api/telegram/config', requireAdmin, (req, res) => {
   });
 });
 
-app.post('/api/telegram/config', requireAdmin, (req, res) => {
+app.post('/api/telegram/config', requireAdmin, async (req, res) => {
   try {
     const { enabled, botToken, chatId, notifyOnRSVP, notifyOnWish } = req.body;
     const updates = {};
@@ -1718,6 +1733,13 @@ app.post('/api/telegram/config', requireAdmin, (req, res) => {
     if (notifyOnWish !== undefined) updates.notifyOnWish = Boolean(notifyOnWish);
 
     const saved = telegram.saveConfig(updates);
+    if (sheets.isConfigured()) {
+      try {
+        const wData = readJSON(WEDDING_FILE, {});
+        wData.telegram = { ...(wData.telegram || {}), ...saved };
+        await sheets.saveWeddingToSheet(wData);
+      } catch (e) { console.warn('[Sheets] saveTelegram error:', e.message); }
+    }
     res.json({ success: true, config: saved });
   } catch (err) {
     res.status(500).json({ error: err.message });
