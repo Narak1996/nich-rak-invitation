@@ -612,7 +612,7 @@ app.get('/api/wedding', (req, res) => {
 });
 
 // Admin: Update Wedding Details
-app.put('/api/wedding', requireAdmin, (req, res) => {
+app.put('/api/wedding', requireAdmin, async (req, res) => {
   const current = readJSON(WEDDING_FILE);
   if (req.body.wedding && req.body.wedding.video_embed) {
     req.body.wedding.video_embed = formatYouTubeEmbedUrl(req.body.wedding.video_embed);
@@ -635,6 +635,17 @@ app.put('/api/wedding', requireAdmin, (req, res) => {
       }
     });
     req.body.gallery = cleanGallery;
+  }
+  if (req.body.wedding) {
+    if (req.body.wedding.couple_photo) {
+      req.body.wedding.couple_photo = resolveGoogleDriveUrl(String(req.body.wedding.couple_photo).trim());
+    }
+    if (req.body.wedding.groom && req.body.wedding.groom.photo) {
+      req.body.wedding.groom.photo = resolveGoogleDriveUrl(String(req.body.wedding.groom.photo).trim());
+    }
+    if (req.body.wedding.bride && req.body.wedding.bride.photo) {
+      req.body.wedding.bride.photo = resolveGoogleDriveUrl(String(req.body.wedding.bride.photo).trim());
+    }
   }
   if (req.body.couple && req.body.couple.cover_photo) {
     req.body.couple.cover_photo = resolveGoogleDriveUrl(req.body.couple.cover_photo);
@@ -660,6 +671,14 @@ app.put('/api/wedding', requireAdmin, (req, res) => {
     admin: current.admin // Preserve admin credentials
   };
   writeJSON(WEDDING_FILE, updated);
+  // Persist to Google Sheets so updates survive Vercel serverless cold starts
+  if (sheets.isConfigured()) {
+    try {
+      await sheets.saveWeddingToSheet(updated);
+    } catch (e) {
+      console.warn('[Sheets] saveWedding error:', e.message);
+    }
+  }
   res.json({ success: true, message: 'Wedding information updated', data: updated });
 });
 
