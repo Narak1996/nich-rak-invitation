@@ -1231,7 +1231,7 @@ window.toggleVideoAspect = function() {
 function initCountdown() {
   function update() {
     if (!weddingData || !weddingData.wedding.event_date) return;
-    const target = new Date(weddingData.wedding.event_date).getTime();
+    const target = new Date(String(weddingData.wedding.event_date).trim().replace(' ', 'T')).getTime();
     const now = new Date().getTime();
     const diff = target - now;
 
@@ -1365,7 +1365,7 @@ function initPetals() {
 function addToCalendar() {
   if (!weddingData) return;
   const w = weddingData.wedding;
-  const startDate = new Date(w.event_date);
+  const startDate = new Date(String(w.event_date || '').trim().replace(' ', 'T'));
   const endDate = new Date(startDate.getTime() + 15 * 60 * 60 * 1000); // 15 hours
 
   function formatTime(d) {

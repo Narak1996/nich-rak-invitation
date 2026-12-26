@@ -517,7 +517,19 @@ async function loadWeddingData() {
 
     // Date & Venue
     if (w.event_date) {
-      document.getElementById('event-datetime').value = w.event_date.slice(0, 16);
+      const rawDate = String(w.event_date).trim();
+      const normalized = rawDate.replace(' ', 'T');
+      const m = normalized.match(/^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2})/);
+      if (m) {
+        document.getElementById('event-datetime').value = m[1];
+      } else {
+        const dt = new Date(rawDate);
+        if (!isNaN(dt.getTime())) {
+          const pad = (n) => String(n).padStart(2, '0');
+          document.getElementById('event-datetime').value =
+            `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}T${pad(dt.getHours())}:${pad(dt.getMinutes())}`;
+        }
+      }
     }
     document.getElementById('date-solar-kh').value = w.date_solar_kh || '';
     document.getElementById('date-lunar-kh').value = w.date_lunar_kh || '';
