@@ -54,7 +54,7 @@
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
 
   <!-- Custom Stylesheet (with cache-busting version query) -->
-  <link rel="stylesheet" href="/css/style.css?v=20261029_fullscreen_cover">
+  <link rel="stylesheet" href="/css/style.css?v=20261226_smooth_gallery">
 
   <!-- Critical Responsive Styles (Bypasses mobile browser cache) -->
   <style id="critical-responsive-overrides">
@@ -322,8 +322,17 @@
       }
     }
   </style>
+  <script>
+    if ('scrollRestoration' in history) {
+      history.scrollRestoration = 'manual';
+    }
+    window.scrollTo(0, 0);
+  </script>
 </head>
 <body class="cute-wedding-canvas wedding-bg-pattern min-h-screen relative text-[#2C2420]">
+
+  <!-- ================= TOP SCROLL PROGRESS SHIMMER BAR ================= -->
+  <div id="scroll-progress-bar" aria-hidden="true"></div>
 
   <!-- ================= AMBIENT LUMINOUS GLOW ORBS FOR FROSTED GLASS REFRACTION ================= -->
   <div class="ambient-glow-orb ambient-orb-1" aria-hidden="true"></div>
@@ -1015,6 +1024,6 @@
   <!-- Interactive Blossom Bloom & Fairy Trail Engine -->
   <script src="/js/blossom-fx.js?v=20261027_blossom"></script>
   <!-- Main Invitation Logic (with cache-busting version query) -->
-  <script src="/js/invitation.js?v=20261107_loading"></script>
+  <script src="/js/invitation.js?v=20261226_smooth_gallery_top"></script>
 </body>
 </html>

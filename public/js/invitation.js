@@ -1,3 +1,50 @@
+// Force start at top of page on reload (disables browser scroll restoration)
+if ('scrollRestoration' in history) {
+  history.scrollRestoration = 'manual';
+}
+
+// Clear any anchor hash on reload so browser never jumps down to a section
+if (window.location.hash) {
+  try {
+    history.replaceState(null, '', window.location.pathname + window.location.search);
+  } catch (e) {}
+}
+
+let userHasInteractedWithScroll = false;
+const markUserScrollInteraction = () => { userHasInteractedWithScroll = true; };
+window.addEventListener('wheel', markUserScrollInteraction, { passive: true, once: true });
+window.addEventListener('touchmove', markUserScrollInteraction, { passive: true, once: true });
+window.addEventListener('keydown', markUserScrollInteraction, { passive: true, once: true });
+
+function resetScrollToTopInstant() {
+  if (userHasInteractedWithScroll) return;
+  try {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+  } catch (e) {
+    window.scrollTo(0, 0);
+  }
+  if (document.documentElement) document.documentElement.scrollTop = 0;
+  if (document.body) document.body.scrollTop = 0;
+}
+
+resetScrollToTopInstant();
+window.addEventListener('load', () => {
+  resetScrollToTopInstant();
+  requestAnimationFrame(resetScrollToTopInstant);
+  setTimeout(resetScrollToTopInstant, 60);
+});
+window.addEventListener('pageshow', (e) => {
+  if (e.persisted) {
+    userHasInteractedWithScroll = false;
+  }
+  resetScrollToTopInstant();
+  requestAnimationFrame(resetScrollToTopInstant);
+});
+window.addEventListener('beforeunload', () => {
+  userHasInteractedWithScroll = false;
+  resetScrollToTopInstant();
+});
+
 // State management
 let currentLang = 'kh';
 let weddingData = null;
@@ -141,6 +188,7 @@ function hidePreloader() {
 
 // DOM Content Loaded
 document.addEventListener('DOMContentLoaded', async () => {
+  resetScrollToTopInstant();
   // Safety timeout so preloader never hangs indefinitely
   // Instant hydration from SSR if available (eliminates old image flash)
   if (window.__INITIAL_WEDDING_DATA__) {
@@ -170,6 +218,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     renderAll();
     initBottomNavScrollSpy();
     initScrollReveal();
+    resetScrollToTopInstant();
     hidePreloader();
   }
 });
@@ -618,22 +667,44 @@ function renderAgenda() {
 let gallerySlideIndex = 0;
 let galleryAutoplayTimer = null;
 let galleryTouchStartX = 0;
+let galleryTouchStartY = 0;
 let galleryTouchEndX = 0;
+let galleryIsDragging = false;
+let galleryIsHorizontalSwipe = null;
 let galleryEventsBound = false;
+const GALLERY_AUTOPLAY_MS = 4500;
+
+function restartGalleryProgressBar(running) {
+  const fill = document.getElementById('gallery-progress-fill');
+  if (!fill) return;
+  fill.classList.remove('is-running');
+  void fill.offsetWidth; // Force reflow to cleanly restart CSS progress animation
+  if (running) {
+    fill.classList.add('is-running');
+  }
+}
 
 function stopGalleryAutoplay() {
   if (galleryAutoplayTimer) {
     clearInterval(galleryAutoplayTimer);
     galleryAutoplayTimer = null;
   }
+  const carouselEl = document.getElementById('gallery-carousel');
+  if (carouselEl) carouselEl.classList.add('is-paused');
 }
 
 function startGalleryAutoplay(total) {
   stopGalleryAutoplay();
-  if (total <= 1) return;
+  if (total <= 1) {
+    restartGalleryProgressBar(false);
+    return;
+  }
+  const carouselEl = document.getElementById('gallery-carousel');
+  if (carouselEl) carouselEl.classList.remove('is-paused');
+  restartGalleryProgressBar(true);
   galleryAutoplayTimer = setInterval(() => {
     goToGallerySlide(gallerySlideIndex + 1, false);
-  }, 4500);
+  }, GALLERY_AUTOPLAY_MS);
 }
 
 function goToGallerySlide(targetIndex, resetTimer = true) {
@@ -642,7 +713,21 @@ function goToGallerySlide(targetIndex, resetTimer = true) {
   if (!track || total === 0) return;
 
   gallerySlideIndex = ((targetIndex % total) + total) % total;
-  track.style.transform = `translateX(-${gallerySlideIndex * 100}%)`;
+  track.classList.remove('is-dragging');
+  track.style.transform = `translate3d(-${gallerySlideIndex * 100}%, 0, 0)`;
+
+  // Trigger per-slide Ken Burns & caption entrance animation
+  const slides = track.querySelectorAll('.gallery-slide');
+  slides.forEach((slide, i) => {
+    const isActive = i === gallerySlideIndex;
+    if (isActive) {
+      slide.classList.remove('is-active');
+      void slide.offsetWidth; // Restart smooth Ken Burns zoom on re-entry
+      slide.classList.add('is-active');
+    } else {
+      slide.classList.remove('is-active');
+    }
+  });
 
   const counter = document.getElementById('gallery-counter');
   if (counter) counter.textContent = `${gallerySlideIndex + 1} / ${total}`;
@@ -652,7 +737,7 @@ function goToGallerySlide(targetIndex, resetTimer = true) {
   dots.forEach((d, i) => {
     const active = i === gallerySlideIndex;
     d.className = active
-      ? 'h-2 w-6 rounded-full bg-[#1E4833] transition-all duration-300 cursor-pointer'
+      ? 'h-2 w-6 rounded-full bg-[#1E4833] transition-all duration-300 cursor-pointer shadow-xs'
       : 'h-2 w-2 rounded-full bg-[#4E7D63]/30 hover:bg-[#4E7D63]/60 transition-all duration-300 cursor-pointer';
   });
 
@@ -662,15 +747,19 @@ function goToGallerySlide(targetIndex, resetTimer = true) {
   thumbs.forEach((t, i) => {
     const active = i === gallerySlideIndex;
     t.className = active
-      ? 'w-12 h-14 rounded-xl overflow-hidden shrink-0 ring-2 ring-[#C5A059] border border-white shadow-md scale-105 opacity-100 transition-all duration-200 cursor-pointer'
-      : 'w-12 h-14 rounded-xl overflow-hidden shrink-0 border border-white/70 opacity-60 hover:opacity-95 transition-all duration-200 cursor-pointer';
+      ? 'w-12 h-14 rounded-xl overflow-hidden shrink-0 ring-2 ring-[#C5A059] border border-white shadow-md scale-105 opacity-100 cursor-pointer'
+      : 'w-12 h-14 rounded-xl overflow-hidden shrink-0 border border-white/70 opacity-60 hover:opacity-95 cursor-pointer';
     if (active && thumbsEl) {
       const targetLeft = t.offsetLeft - (thumbsEl.clientWidth / 2) + (t.clientWidth / 2);
       thumbsEl.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
     }
   });
 
-  if (resetTimer) startGalleryAutoplay(total);
+  if (resetTimer) {
+    startGalleryAutoplay(total);
+  } else if (total > 1) {
+    restartGalleryProgressBar(true);
+  }
 }
 
 // Render Gallery Carousel
@@ -715,19 +804,26 @@ function renderGallery() {
   const total = uniqueGallery.length;
   if (gallerySlideIndex >= total) gallerySlideIndex = 0;
 
+  // Autoplay Progress Bar (for multi-photo galleries)
+  if (total > 1) {
+    const progressTrack = document.createElement('div');
+    progressTrack.className = 'gallery-progress-track';
+    progressTrack.innerHTML = '<div id="gallery-progress-fill" class="gallery-progress-fill"></div>';
+    container.appendChild(progressTrack);
+  }
+
   // Slide Track
   const track = document.createElement('div');
   track.id = 'gallery-track';
-  track.className = 'flex w-full h-full transition-transform duration-500 ease-out';
 
   uniqueGallery.forEach((img, index) => {
     const directUrl = resolveGoogleDriveUrl(img.url);
     const caption = isKh ? (img.caption_kh || '') : (img.caption_en || '');
     const slide = document.createElement('div');
-    slide.className = 'w-full h-full shrink-0 relative cursor-pointer group overflow-hidden bg-[#1E4833]/10';
+    slide.className = 'gallery-slide group';
     slide.innerHTML = `
-      <img src="${directUrl}" alt="${img.caption_en || 'Wedding'}" onerror="this.onerror=null; this.src='/images/wedding-og-cover.jpg'; this.classList.add('opacity-75');" class="w-full h-full object-cover object-[center_25%] transition-transform duration-700 group-hover:scale-105" loading="lazy">
-      <div class="absolute inset-x-0 bottom-0 z-[2] bg-gradient-to-t from-[#1E4833]/85 via-[#1E4833]/35 to-transparent p-4 pt-10 flex items-end justify-between gap-2">
+      <img src="${directUrl}" alt="${img.caption_en || 'Wedding'}" onerror="this.onerror=null; this.src='/images/wedding-og-cover.jpg'; this.classList.add('opacity-75');" class="gallery-slide-img" loading="lazy">
+      <div class="gallery-slide-caption absolute inset-x-0 bottom-0 z-[2] bg-gradient-to-t from-[#1E4833]/85 via-[#1E4833]/35 to-transparent p-4 pt-10 flex items-end justify-between gap-2">
         <span class="text-white text-xs sm:text-sm font-medium font-khmer-body leading-snug drop-shadow-md text-left">
           ${caption}
         </span>
@@ -737,6 +833,7 @@ function renderGallery() {
       </div>
     `;
     slide.addEventListener('click', () => {
+      if (galleryIsDragging) return;
       openLightboxByIndex(index);
     });
     track.appendChild(slide);
@@ -777,17 +874,62 @@ function renderGallery() {
       carouselEl.addEventListener('mouseleave', () => startGalleryAutoplay((weddingData.gallery || []).length));
     }
 
+    // Tactile touch drag-follow swipe
     container.addEventListener('touchstart', (e) => {
-      galleryTouchStartX = e.changedTouches[0].screenX;
+      const touch = e.changedTouches[0];
+      galleryTouchStartX = touch.clientX;
+      galleryTouchStartY = touch.clientY;
+      galleryTouchEndX = touch.clientX;
+      galleryIsDragging = false;
+      galleryIsHorizontalSwipe = null;
       stopGalleryAutoplay();
     }, { passive: true });
+
+    container.addEventListener('touchmove', (e) => {
+      const totalSlides = (weddingData.gallery || []).length;
+      if (totalSlides <= 1) return;
+      const touch = e.changedTouches[0];
+      const dx = touch.clientX - galleryTouchStartX;
+      const dy = touch.clientY - galleryTouchStartY;
+
+      if (galleryIsHorizontalSwipe === null && (Math.abs(dx) > 6 || Math.abs(dy) > 6)) {
+        galleryIsHorizontalSwipe = Math.abs(dx) > Math.abs(dy);
+      }
+
+      if (galleryIsHorizontalSwipe) {
+        galleryIsDragging = true;
+        galleryTouchEndX = touch.clientX;
+        const activeTrack = document.getElementById('gallery-track');
+        if (activeTrack && container.clientWidth > 0) {
+          activeTrack.classList.add('is-dragging');
+          const pctDelta = (dx / container.clientWidth) * 100;
+          const basePct = -gallerySlideIndex * 100;
+          // Gentle resistance at first/last edges
+          const dampedDelta = ((gallerySlideIndex === 0 && dx > 0) || (gallerySlideIndex === totalSlides - 1 && dx < 0))
+            ? pctDelta * 0.35
+            : pctDelta;
+          activeTrack.style.transform = `translate3d(${basePct + dampedDelta}%, 0, 0)`;
+        }
+      }
+    }, { passive: true });
+
     container.addEventListener('touchend', (e) => {
-      galleryTouchEndX = e.changedTouches[0].screenX;
+      const totalSlides = (weddingData.gallery || []).length;
+      galleryTouchEndX = e.changedTouches[0].clientX;
       const diff = galleryTouchStartX - galleryTouchEndX;
-      if (Math.abs(diff) > 40) {
+      const wasDragging = galleryIsDragging;
+      setTimeout(() => { galleryIsDragging = false; }, 60);
+
+      if (wasDragging && Math.abs(diff) > 38 && totalSlides > 1) {
         goToGallerySlide(gallerySlideIndex + (diff > 0 ? 1 : -1));
       } else {
-        startGalleryAutoplay((weddingData.gallery || []).length);
+        // Snap smoothly back to current slide
+        const activeTrack = document.getElementById('gallery-track');
+        if (activeTrack) {
+          activeTrack.classList.remove('is-dragging');
+          activeTrack.style.transform = `translate3d(-${gallerySlideIndex * 100}%, 0, 0)`;
+        }
+        startGalleryAutoplay(totalSlides);
       }
     }, { passive: true });
   }
@@ -872,7 +1014,7 @@ window.openCoverBrideLightbox = function() {
   openLightbox(url, caption);
 };
 
-function updateLightboxDisplay() {
+function updateLightboxDisplay(direction = null) {
   if (!currentLightboxList || currentLightboxList.length === 0 || currentLightboxIndex < 0) return;
   const item = currentLightboxList[currentLightboxIndex];
   const isKh = currentLang === 'kh';
@@ -885,7 +1027,12 @@ function updateLightboxDisplay() {
   const nextBtn = document.getElementById('lightbox-next');
 
   if (img) {
-    img.style.opacity = '0.4';
+    img.classList.remove('lb-slide-next', 'lb-slide-prev');
+    void img.offsetWidth;
+    if (direction === 'next') img.classList.add('lb-slide-next');
+    else if (direction === 'prev') img.classList.add('lb-slide-prev');
+
+    img.style.opacity = '0.45';
     img.src = resolveGoogleDriveUrl(item.url);
     img.alt = caption || 'Photo';
     img.onload = () => { img.style.opacity = '1'; };
@@ -921,14 +1068,14 @@ function nextLightboxImage(e) {
   if (e && e.stopPropagation) e.stopPropagation();
   if (!currentLightboxList || currentLightboxList.length <= 1) return;
   currentLightboxIndex = (currentLightboxIndex + 1) % currentLightboxList.length;
-  updateLightboxDisplay();
+  updateLightboxDisplay('next');
 }
 
 function prevLightboxImage(e) {
   if (e && e.stopPropagation) e.stopPropagation();
   if (!currentLightboxList || currentLightboxList.length <= 1) return;
   currentLightboxIndex = (currentLightboxIndex - 1 + currentLightboxList.length) % currentLightboxList.length;
-  updateLightboxDisplay();
+  updateLightboxDisplay('prev');
 }
 
 function closeLightbox() {
@@ -1079,13 +1226,65 @@ function initEventListeners() {
   if (wishForm) wishForm.addEventListener('submit', handleWishSubmit);
 }
 
+// Silky Eased Smooth Scroll Helper (cancels cleanly on user wheel/touch)
+let activeSmoothScrollRaf = null;
+function smoothScrollToY(targetY, duration = 850) {
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    window.scrollTo(0, Math.max(0, targetY));
+    return;
+  }
+  if (activeSmoothScrollRaf) {
+    cancelAnimationFrame(activeSmoothScrollRaf);
+    activeSmoothScrollRaf = null;
+  }
+
+  const startY = window.pageYOffset || document.documentElement.scrollTop || 0;
+  const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+  const clampedTarget = Math.min(Math.max(0, targetY), maxScroll);
+  const delta = clampedTarget - startY;
+  if (Math.abs(delta) < 2) return;
+
+  const actualDuration = Math.min(1150, Math.max(520, duration));
+  const startTime = performance.now();
+
+  const cancelOnUserInput = () => {
+    if (activeSmoothScrollRaf) {
+      cancelAnimationFrame(activeSmoothScrollRaf);
+      activeSmoothScrollRaf = null;
+    }
+    cleanup();
+  };
+  const cleanup = () => {
+    window.removeEventListener('wheel', cancelOnUserInput);
+    window.removeEventListener('touchstart', cancelOnUserInput);
+  };
+  window.addEventListener('wheel', cancelOnUserInput, { passive: true });
+  window.addEventListener('touchstart', cancelOnUserInput, { passive: true });
+
+  function step(now) {
+    const elapsed = now - startTime;
+    const progress = Math.min(1, elapsed / actualDuration);
+    // Quartic ease-out for silky deceleration
+    const eased = 1 - Math.pow(1 - progress, 4);
+    window.scrollTo(0, startY + delta * eased);
+    if (progress < 1) {
+      activeSmoothScrollRaf = requestAnimationFrame(step);
+    } else {
+      activeSmoothScrollRaf = null;
+      cleanup();
+    }
+  }
+  activeSmoothScrollRaf = requestAnimationFrame(step);
+}
+
 // Open Envelope
 // Scroll to Ticket Content (Merged 1-Page Layout)
 function scrollToTicketContent() {
   playMusic();
-  const hero = document.getElementById('hero-section');
+  const hero = document.getElementById('countdown-section') || document.getElementById('hero-section');
   if (hero) {
-    hero.scrollIntoView({ behavior: 'smooth' });
+    const targetTop = hero.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop) - 20;
+    smoothScrollToY(targetTop, 920);
   }
 }
 window.scrollToTicketContent = scrollToTicketContent;
@@ -1743,10 +1942,7 @@ function initBottomNavScrollSpy() {
             finalScroll = targetTop - 20;
           }
 
-          window.scrollTo({
-            top: Math.max(0, finalScroll),
-            behavior: 'smooth'
-          });
+          smoothScrollToY(Math.max(0, finalScroll), 820);
 
           // Ensure dock remains visible on user tap
           dock.classList.remove('dock-hidden');
@@ -1766,19 +1962,41 @@ function initBottomNavScrollSpy() {
 
   let lastScrollY = window.pageYOffset || document.documentElement.scrollTop;
   let dockHideTimeout = null;
+  let scrollTicking = false;
+  const progressBar = document.getElementById('scroll-progress-bar');
+
+  // Cache section top offsets to avoid forced layout reflow on every scroll tick
+  let cachedSectionOffsets = [];
+  const updateSectionCache = () => {
+    cachedSectionOffsets = sections.map(s => {
+      const el = document.getElementById(s.id);
+      return { id: s.id, nav: s.nav, top: el ? el.offsetTop : Infinity };
+    });
+  };
+  updateSectionCache();
+  window.addEventListener('resize', updateSectionCache, { passive: true });
+  window.addEventListener('load', updateSectionCache, { passive: true });
 
   // Initially hide dock if page starts at top full-screen cover view
   if (dock && (window.pageYOffset || document.documentElement.scrollTop) < 80) {
     dock.classList.add('dock-hidden');
   }
 
-  window.addEventListener('scroll', () => {
+  const handleScrollFrame = () => {
+    scrollTicking = false;
     const currentScrollY = window.pageYOffset || document.documentElement.scrollTop;
+
+    // Update top scroll progress shimmer bar
+    if (progressBar) {
+      const docHeight = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const pct = Math.min(1, Math.max(0, currentScrollY / docHeight));
+      progressBar.style.transform = `scaleX(${pct})`;
+      progressBar.classList.toggle('is-active', currentScrollY > 40);
+    }
 
     // Full-screen cover clean view vs mobile scroll auto-hide
     if (dock) {
       if (currentScrollY < 80) {
-        // Full-screen cover: keep dock hidden for 100% clean cinematic cover
         dock.classList.add('dock-hidden');
       } else if (window.innerWidth <= 640) {
         const scrollDiff = currentScrollY - lastScrollY;
@@ -1799,34 +2017,63 @@ function initBottomNavScrollSpy() {
       }
     }
 
-    const scrollPos = currentScrollY + 250;
+    const scrollPos = currentScrollY + 260;
     let currentId = 'hero-section';
-    sections.forEach(s => {
-      const el = document.getElementById(s.id);
-      if (el && el.offsetTop <= scrollPos) {
-        currentId = s.id;
+    for (let i = 0; i < cachedSectionOffsets.length; i++) {
+      if (cachedSectionOffsets[i].top <= scrollPos) {
+        currentId = cachedSectionOffsets[i].id;
       }
-    });
+    }
 
-    sections.forEach(s => {
-      if (!s.nav) return;
+    for (let i = 0; i < cachedSectionOffsets.length; i++) {
+      const s = cachedSectionOffsets[i];
+      if (!s.nav) continue;
       if (s.id === currentId) {
         s.nav.classList.add('active-nav-tab');
       } else {
         s.nav.classList.remove('active-nav-tab');
       }
-    });
+    }
 
     lastScrollY = currentScrollY;
+  };
+
+  window.addEventListener('scroll', () => {
+    if (!scrollTicking) {
+      scrollTicking = true;
+      requestAnimationFrame(handleScrollFrame);
+    }
   }, { passive: true });
 }
 
 // ================= ULTRA-SMOOTH SCROLL REVEAL OBSERVER =================
 let scrollRevealObserver = null;
 
+function prepareRevealStaggers() {
+  const staggerGroups = [
+    '#presentation-section .grid > div',
+    '#agenda-container > div',
+    '#gallery-section #gallery-carousel, #gallery-section #gallery-thumbs',
+    '#digital-gift-section .grid > div',
+    '#rsvp-form > div, #rsvp-form > button',
+    '#wishes-list > div'
+  ];
+  staggerGroups.forEach(selector => {
+    const nodes = document.querySelectorAll(selector);
+    nodes.forEach((node, idx) => {
+      if (!node.classList.contains('reveal-stagger')) {
+        node.classList.add('reveal-stagger');
+      }
+      node.style.setProperty('--reveal-delay', `${Math.min(idx * 80, 400)}ms`);
+    });
+  });
+}
+
 function initScrollReveal() {
   const revealElements = document.querySelectorAll('.reveal-on-scroll');
   if (!revealElements.length) return;
+
+  prepareRevealStaggers();
 
   if ('IntersectionObserver' in window) {
     if (scrollRevealObserver) {
@@ -1836,14 +2083,18 @@ function initScrollReveal() {
     scrollRevealObserver = new IntersectionObserver((entries, observer) => {
       entries.forEach(entry => {
         if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible');
+          // Re-apply staggers for dynamically rendered children (agenda, wishes, gallery)
+          prepareRevealStaggers();
+          requestAnimationFrame(() => {
+            entry.target.classList.add('is-visible');
+          });
           observer.unobserve(entry.target);
         }
       });
     }, {
       root: null,
-      rootMargin: '0px 0px -40px 0px',
-      threshold: 0.08
+      rootMargin: '0px 0px -30px 0px',
+      threshold: 0.06
     });
 
     revealElements.forEach(el => scrollRevealObserver.observe(el));
