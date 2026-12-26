@@ -770,7 +770,7 @@ body.theme-khmer-traditional .bottom-nav-item.active-nav-tab {
   display: none;
   position: fixed;
   inset: 0;
-  z-index: 2000;
+  z-index: 10020;
   background: rgba(10, 20, 15, 0.94);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
@@ -781,32 +781,59 @@ body.theme-khmer-traditional .bottom-nav-item.active-nav-tab {
 }
 .lightbox-modal.active {
   display: flex;
-  animation: lbFadeIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: lbFadeIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 @keyframes lbFadeIn {
   from { opacity: 0; }
   to { opacity: 1; }
 }
-.lightbox-modal.active #lightbox-img {
-  animation: lbZoomIn 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+
+#lightbox-frame {
+  will-change: transform, opacity;
 }
+#lightbox-frame.lb-enter-zoom {
+  animation: lbZoomIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+#lightbox-frame.lb-exit-left {
+  animation: lbExitLeft 0.19s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+#lightbox-frame.lb-enter-right {
+  animation: lbEnterRight 0.44s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+#lightbox-frame.lb-exit-right {
+  animation: lbExitRight 0.19s cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+#lightbox-frame.lb-enter-left {
+  animation: lbEnterLeft 0.44s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
 @keyframes lbZoomIn {
-  from { opacity: 0; transform: scale(0.92) translateY(10px); }
-  to { opacity: 1; transform: scale(1) translateY(0); }
-}
-#lightbox-img.lb-slide-next {
-  animation: lbSlideNext 0.42s cubic-bezier(0.22, 1, 0.36, 1) !important;
-}
-#lightbox-img.lb-slide-prev {
-  animation: lbSlidePrev 0.42s cubic-bezier(0.22, 1, 0.36, 1) !important;
-}
-@keyframes lbSlideNext {
-  from { opacity: 0; transform: translate3d(28px, 0, 0) scale(0.97); }
+  from { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.9); }
   to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
-@keyframes lbSlidePrev {
-  from { opacity: 0; transform: translate3d(-28px, 0, 0) scale(0.97); }
+@keyframes lbExitLeft {
+  from { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  to { opacity: 0; transform: translate3d(-85px, 0, 0) scale(0.93); }
+}
+@keyframes lbEnterRight {
+  from { opacity: 0; transform: translate3d(85px, 0, 0) scale(0.94); }
   to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes lbExitRight {
+  from { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  to { opacity: 0; transform: translate3d(85px, 0, 0) scale(0.93); }
+}
+@keyframes lbEnterLeft {
+  from { opacity: 0; transform: translate3d(-85px, 0, 0) scale(0.94); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+#lightbox-caption.lb-caption-enter {
+  animation: lbCaptionIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes lbCaptionIn {
+  from { opacity: 0; transform: translate3d(0, 10px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
 /* Toast Notification Banner (Floating Top Center, High Visibility) */

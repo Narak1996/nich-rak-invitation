@@ -1014,37 +1014,40 @@ window.openCoverBrideLightbox = function() {
   openLightbox(url, caption);
 };
 
+let lightboxTransitionId = 0;
+
+function preloadLightboxNeighbors() {
+  if (!currentLightboxList || currentLightboxList.length <= 1) return;
+  const len = currentLightboxList.length;
+  [
+    (currentLightboxIndex + 1) % len,
+    (currentLightboxIndex - 1 + len) % len
+  ].forEach(idx => {
+    const u = resolveGoogleDriveUrl(currentLightboxList[idx]?.url || '');
+    if (u) {
+      const pre = new Image();
+      pre.src = u;
+    }
+  });
+}
+
 function updateLightboxDisplay(direction = null) {
   if (!currentLightboxList || currentLightboxList.length === 0 || currentLightboxIndex < 0) return;
   const item = currentLightboxList[currentLightboxIndex];
   const isKh = currentLang === 'kh';
   const caption = isKh ? (item.caption_kh || item.caption_en || '') : (item.caption_en || item.caption_kh || '');
 
+  const frame = document.getElementById('lightbox-frame');
   const img = document.getElementById('lightbox-img');
   const cap = document.getElementById('lightbox-caption');
   const counter = document.getElementById('lightbox-counter');
   const prevBtn = document.getElementById('lightbox-prev');
   const nextBtn = document.getElementById('lightbox-next');
 
-  if (img) {
-    img.classList.remove('lb-slide-next', 'lb-slide-prev');
-    void img.offsetWidth;
-    if (direction === 'next') img.classList.add('lb-slide-next');
-    else if (direction === 'prev') img.classList.add('lb-slide-prev');
+  const animClasses = ['lb-enter-zoom', 'lb-exit-left', 'lb-enter-right', 'lb-exit-right', 'lb-enter-left'];
+  const token = ++lightboxTransitionId;
+  const nextUrl = resolveGoogleDriveUrl(item.url);
 
-    img.style.opacity = '0.45';
-    img.src = resolveGoogleDriveUrl(item.url);
-    img.alt = caption || 'Photo';
-    img.onload = () => { img.style.opacity = '1'; };
-    img.onerror = () => {
-      img.style.opacity = '1';
-      img.src = '/images/wedding-og-cover.jpg';
-    };
-  }
-  if (cap) {
-    cap.textContent = caption;
-    cap.style.display = caption ? 'block' : 'none';
-  }
   if (counter) {
     if (currentLightboxList.length > 1) {
       counter.textContent = `${currentLightboxIndex + 1} / ${currentLightboxList.length}`;
@@ -1061,6 +1064,71 @@ function updateLightboxDisplay(direction = null) {
       prevBtn.style.display = 'flex';
       nextBtn.style.display = 'flex';
     }
+  }
+
+  const applySwapAndEnter = (enterClass) => {
+    if (token !== lightboxTransitionId) return;
+    if (img) {
+      img.src = nextUrl;
+      img.alt = caption || 'Photo';
+      img.onerror = () => {
+        img.src = '/images/wedding-og-cover.jpg';
+      };
+    }
+    if (frame) {
+      frame.style.transform = '';
+      frame.style.opacity = '';
+      frame.classList.remove(...animClasses);
+      void frame.offsetWidth;
+      frame.classList.add(enterClass);
+    }
+    if (cap) {
+      cap.textContent = caption;
+      cap.style.display = caption ? 'block' : 'none';
+      cap.classList.remove('lb-caption-enter');
+      void cap.offsetWidth;
+      if (caption) cap.classList.add('lb-caption-enter');
+    }
+    preloadLightboxNeighbors();
+  };
+
+  if (direction === 'next' || direction === 'prev') {
+    const exitClass = direction === 'next' ? 'lb-exit-left' : 'lb-exit-right';
+    const enterClass = direction === 'next' ? 'lb-enter-right' : 'lb-enter-left';
+
+    if (frame) {
+      frame.classList.remove(...animClasses);
+      void frame.offsetWidth;
+      frame.classList.add(exitClass);
+    }
+
+    // Preload next image in parallel with outgoing animation so slide-in is crisp
+    let imgReady = false;
+    let exitDone = false;
+    const tryFinish = () => {
+      if (imgReady && exitDone) applySwapAndEnter(enterClass);
+    };
+
+    const loader = new Image();
+    loader.onload = () => { imgReady = true; tryFinish(); };
+    loader.onerror = () => { imgReady = true; tryFinish(); };
+    loader.src = nextUrl;
+
+    setTimeout(() => {
+      exitDone = true;
+      tryFinish();
+    }, 185);
+
+    // Safety fallback so slow network never stalls transition
+    setTimeout(() => {
+      if (token === lightboxTransitionId && !imgReady) {
+        imgReady = true;
+        exitDone = true;
+        applySwapAndEnter(enterClass);
+      }
+    }, 650);
+  } else {
+    applySwapAndEnter('lb-enter-zoom');
   }
 }
 
@@ -1153,29 +1221,52 @@ function initEventListeners() {
       if (e.target.id === 'lightbox-modal') closeLightbox();
     });
 
-    // Mobile touch swipe gesture (swipe left -> next, swipe right -> prev)
+    // Mobile touch swipe gesture with live drag-follow (swipe left -> next, swipe right -> prev)
     let touchStartX = 0;
     let touchStartY = 0;
+    let lbIsSwiping = false;
     lbModal.addEventListener('touchstart', (e) => {
       if (e.touches && e.touches.length === 1) {
-        touchStartX = e.touches[0].screenX;
-        touchStartY = e.touches[0].screenY;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+        lbIsSwiping = false;
+      }
+    }, { passive: true });
+
+    lbModal.addEventListener('touchmove', (e) => {
+      if (!e.touches || e.touches.length !== 1 || currentLightboxList.length <= 1) return;
+      const dx = e.touches[0].clientX - touchStartX;
+      const dy = e.touches[0].clientY - touchStartY;
+      if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
+        lbIsSwiping = true;
+        const frame = document.getElementById('lightbox-frame');
+        if (frame) {
+          frame.style.transition = 'none';
+          frame.style.transform = `translate3d(${dx * 0.65}px, 0, 0) scale(${Math.max(0.92, 1 - Math.abs(dx) / 1400)})`;
+          frame.style.opacity = `${Math.max(0.55, 1 - Math.abs(dx) / 500)}`;
+        }
       }
     }, { passive: true });
 
     lbModal.addEventListener('touchend', (e) => {
       if (e.changedTouches && e.changedTouches.length === 1) {
-        const touchEndX = e.changedTouches[0].screenX;
-        const touchEndY = e.changedTouches[0].screenY;
+        const touchEndX = e.changedTouches[0].clientX;
+        const touchEndY = e.changedTouches[0].clientY;
         const diffX = touchEndX - touchStartX;
         const diffY = touchEndY - touchStartY;
-        // Check horizontal swipe vs vertical scroll
+        const frame = document.getElementById('lightbox-frame');
+        if (frame) frame.style.transition = '';
+
         if (Math.abs(diffX) > 40 && Math.abs(diffX) > Math.abs(diffY)) {
           if (diffX < 0) {
             nextLightboxImage(e);
           } else {
             prevLightboxImage(e);
           }
+        } else if (lbIsSwiping && frame) {
+          frame.style.transition = 'transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease';
+          frame.style.transform = 'translate3d(0, 0, 0) scale(1)';
+          frame.style.opacity = '1';
         }
       }
     }, { passive: true });

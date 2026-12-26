@@ -54,7 +54,7 @@
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
 
   <!-- Custom Stylesheet (with cache-busting version query) -->
-  <link rel="stylesheet" href="/css/style.css?v=20261226_smooth_gallery">
+  <link rel="stylesheet" href="/css/style.css?v=20261226_lb_anim">
 
   <!-- Critical Responsive Styles (Bypasses mobile browser cache) -->
   <style id="critical-responsive-overrides">
@@ -990,8 +990,8 @@
       </button>
 
       <!-- Main Lightbox Image Frame -->
-      <div class="relative inline-block rounded-2xl overflow-hidden shadow-2xl border-2 border-white/20 bg-black/20">
-        <img id="lightbox-img" src="" alt="Zoom" class="max-h-[75vh] w-auto mx-auto object-contain transition-opacity duration-300">
+      <div id="lightbox-frame" class="relative inline-block rounded-2xl overflow-hidden shadow-2xl border-2 border-white/20 bg-black/20">
+        <img id="lightbox-img" src="" alt="Zoom" class="max-h-[75vh] w-auto mx-auto object-contain">
       </div>
       
       <!-- Caption & Counter Bar -->
@@ -1024,6 +1024,6 @@
   <!-- Interactive Blossom Bloom & Fairy Trail Engine -->
   <script src="/js/blossom-fx.js?v=20261027_blossom"></script>
   <!-- Main Invitation Logic (with cache-busting version query) -->
-  <script src="/js/invitation.js?v=20261226_smooth_gallery_top"></script>
+  <script src="/js/invitation.js?v=20261226_lb_anim"></script>
 </body>
 </html>
