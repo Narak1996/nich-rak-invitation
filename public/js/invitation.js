@@ -1408,7 +1408,8 @@ async function handleRSVPSubmit(e) {
     `;
   }
 
-  const phone = document.getElementById('rsvp-phone').value.trim();
+  const phoneEl = document.getElementById('rsvp-phone');
+  const phone = phoneEl ? phoneEl.value.trim() : ((currentGuest && currentGuest.phone) || '');
   const status = document.getElementById('rsvp-status').value;
   const attendees = document.getElementById('rsvp-attendees').value;
   const sideEl = document.getElementById('rsvp-side');
