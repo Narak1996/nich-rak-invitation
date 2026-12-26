@@ -656,15 +656,17 @@ function goToGallerySlide(targetIndex, resetTimer = true) {
       : 'h-2 w-2 rounded-full bg-[#4E7D63]/30 hover:bg-[#4E7D63]/60 transition-all duration-300 cursor-pointer';
   });
 
-  // Update thumbnails
+  // Update thumbnails (scroll only horizontally inside the strip, never scroll the page!)
+  const thumbsEl = document.getElementById('gallery-thumbs');
   const thumbs = document.querySelectorAll('#gallery-thumbs button');
   thumbs.forEach((t, i) => {
     const active = i === gallerySlideIndex;
     t.className = active
       ? 'w-12 h-14 rounded-xl overflow-hidden shrink-0 ring-2 ring-[#C5A059] border border-white shadow-md scale-105 opacity-100 transition-all duration-200 cursor-pointer'
       : 'w-12 h-14 rounded-xl overflow-hidden shrink-0 border border-white/70 opacity-60 hover:opacity-95 transition-all duration-200 cursor-pointer';
-    if (active && t.scrollIntoView) {
-      t.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    if (active && thumbsEl) {
+      const targetLeft = t.offsetLeft - (thumbsEl.clientWidth / 2) + (t.clientWidth / 2);
+      thumbsEl.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
     }
   });
 
