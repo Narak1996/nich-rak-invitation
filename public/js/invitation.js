@@ -722,10 +722,11 @@ function renderGallery() {
     const directUrl = resolveGoogleDriveUrl(img.url);
     const caption = isKh ? (img.caption_kh || '') : (img.caption_en || '');
     const slide = document.createElement('div');
-    slide.className = 'w-full h-full shrink-0 relative cursor-pointer group';
+    slide.className = 'w-full h-full shrink-0 relative cursor-pointer group flex items-center justify-center overflow-hidden bg-[#1E4833]/10';
     slide.innerHTML = `
-      <img src="${directUrl}" alt="${img.caption_en || 'Wedding'}" onerror="this.onerror=null; this.src='/images/wedding-og-cover.jpg'; this.classList.add('opacity-75');" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy">
-      <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#1E4833]/85 via-[#1E4833]/35 to-transparent p-4 pt-10 flex items-end justify-between gap-2">
+      <img src="${directUrl}" alt="" aria-hidden="true" class="absolute inset-0 w-full h-full object-cover blur-xl scale-110 opacity-50 pointer-events-none" loading="lazy">
+      <img src="${directUrl}" alt="${img.caption_en || 'Wedding'}" onerror="this.onerror=null; this.src='/images/wedding-og-cover.jpg'; this.classList.add('opacity-75');" class="relative z-[1] max-w-full max-h-full w-auto h-auto object-contain transition-transform duration-700 group-hover:scale-[1.03]" loading="lazy">
+      <div class="absolute inset-x-0 bottom-0 z-[2] bg-gradient-to-t from-[#1E4833]/85 via-[#1E4833]/35 to-transparent p-4 pt-10 flex items-end justify-between gap-2">
         <span class="text-white text-xs sm:text-sm font-medium font-khmer-body leading-snug drop-shadow-md text-left">
           ${caption}
         </span>
