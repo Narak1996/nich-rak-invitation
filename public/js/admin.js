@@ -2288,6 +2288,8 @@ function initModals() {
 
   document.querySelectorAll('.lightbox-modal').forEach(m => {
     m.addEventListener('click', (e) => {
+      // Never close form/edit modals when clicking outside to prevent losing unsaved edits
+      if (m.querySelector('form')) return;
       if (e.target.classList.contains('lightbox-modal')) closeModals();
     });
   });
