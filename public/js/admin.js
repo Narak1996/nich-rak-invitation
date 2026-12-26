@@ -128,6 +128,7 @@ async function loadAllData() {
     loadDBDiagnostics(),
     loadTelegramSettings(),
     loadSheetsSettings(),
+    loadSettingsSheetPreview(),
     loadStats(),
     loadWeddingData(),
     loadGuests(),
@@ -2210,6 +2211,7 @@ function initTabs() {
         if (typeof loadDBDiagnostics === 'function') loadDBDiagnostics();
         if (typeof loadTelegramSettings === 'function') loadTelegramSettings();
         if (typeof loadSheetsSettings === 'function') loadSheetsSettings();
+        if (typeof loadSettingsSheetPreview === 'function') loadSettingsSheetPreview();
       }
       if (target === 'tab-dashboard') {
         renderDashboard();
@@ -2990,7 +2992,14 @@ window.testSheetsConnection = async function() {
       } catch (e) {}
 
       showToast('🎉 បានភ្ជាប់ជាមួយ Google Sheet ជោគជ័យ!');
-      alert(`✅ ជោគជ័យ! ការតភ្ជាប់ដំណើរការល្អឥតខ្ចោះ។\n\nSheet Title: "${data.sheetTitle}"\nចំនួនភ្ញៀវក្នុង Sheet ឥឡូវនេះ: ${data.totalRows !== null ? data.totalRows : 0} នាក់`);
+      const guestsCount = (data.counts && data.counts.guests !== undefined) ? data.counts.guests : (data.totalRows !== undefined ? data.totalRows : 0);
+      const wishesCount = (data.counts && data.counts.wishes !== undefined) ? data.counts.wishes : '-';
+      const testedUrl = data.testedUrl || sheetUrl;
+      const shortUrl = testedUrl.length > 68 ? (testedUrl.slice(0, 46) + '...' + testedUrl.slice(-18)) : testedUrl;
+      const usingDefaultWarning = (spreadsheetUrl && sheetUrl === DEFAULT_SHEETS_WEBAPP_URL)
+        ? '\n\n⚠️ ចំណាំ៖ អ្នកកំពុងប្រើ Web App URL ចាស់ (Default)។ បើអ្នកប្ដូរ Google Sheet ថ្មី សូម Deploy Apps Script ក្នុង Sheet ថ្មី រួចយក /exec URL ថ្មីមកដាក់ក្នុងប្រអប់ទី ១ (Web App URL)!'
+        : '';
+      alert(`✅ ជោគជ័យ! ការតភ្ជាប់ដំណើរការល្អឥតខ្ចោះ។\n\nSheet Title: "${data.sheetTitle}"\nWeb App URL: ${shortUrl}\nភ្ញៀវ (Guests): ${guestsCount} នាក់ | ពាក្យជូនពរ (Wishes): ${wishesCount}${usingDefaultWarning}`);
 
       const elPill = document.getElementById('sheets-status-pill');
       if (elPill) {
@@ -3122,4 +3131,240 @@ window.copyAppsScriptCode = function() {
     document.execCommand('copy');
     showToast('📋 បានចម្លងកូដរួចរាល់!');
   });
+};
+
+
+// ================= PER-SECTION SETTINGS SHEETS (NO JSON) =================
+let _settingSheets = [];
+let _activeSettingSheetName = 'Theme';
+
+function escapeSettingsHtml(str) {
+  return String(str === null || str === undefined ? '' : str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function getActiveSettingSheet() {
+  if (!_settingSheets.length) return null;
+  return _settingSheets.find((sh) => sh.name === _activeSettingSheetName) || _settingSheets[0];
+}
+
+function getFilteredSheetRows(sheet) {
+  if (!sheet) return [];
+  const q = ((document.getElementById('settings-sheet-search') || {}).value || '').trim().toLowerCase();
+  if (!q) return sheet.rows || [];
+  return (sheet.rows || []).filter((row) =>
+    row.some((cell) => String(cell === null || cell === undefined ? '' : cell).toLowerCase().includes(q))
+  );
+}
+
+window.selectSettingSheetTab = function(name) {
+  _activeSettingSheetName = name;
+  renderSettingsSheetTabs();
+  renderSettingsSheetTable();
+};
+
+function renderSettingsSheetTabs() {
+  const tabsEl = document.getElementById('settings-sheet-tabs');
+  if (!tabsEl) return;
+  tabsEl.innerHTML = _settingSheets.map((sh) => {
+    const active = sh.name === _activeSettingSheetName;
+    const cls = active
+      ? 'bg-[#4E3227] text-white border-[#4E3227] shadow-2xs'
+      : 'bg-[#FAF7F2] text-[#4E3227] border-[#E5D5BC] hover:bg-[#F1E8D9]';
+    const count = (sh.rows || []).length;
+    return `<button type="button" onclick="selectSettingSheetTab('${escapeSettingsHtml(sh.name)}')" class="px-3 py-1.5 rounded-xl border text-[11px] font-bold transition cursor-pointer flex items-center gap-1.5 ${cls}">
+      <span class="w-2 h-2 rounded-full shrink-0" style="background:${escapeSettingsHtml(sh.color || '#4E3227')}"></span>
+      <span>${escapeSettingsHtml(sh.name)}</span>
+      <span class="opacity-75 text-[10px]">(${count})</span>
+    </button>`;
+  }).join('');
+}
+
+window.loadSettingsSheetPreview = async function() {
+  const tbody = document.getElementById('settings-sheet-tbody');
+  const countEl = document.getElementById('settings-sheet-count');
+  if (!tbody) return;
+
+  try {
+    const res = await fetch('/api/sheets/settings-rows');
+    const data = await res.json();
+    if (!data || !data.success) throw new Error((data && data.error) || 'Failed to load');
+
+    _settingSheets = Array.isArray(data.sheets) ? data.sheets : [];
+    if (!_settingSheets.some((sh) => sh.name === _activeSettingSheetName) && _settingSheets.length > 0) {
+      _activeSettingSheetName = _settingSheets[0].name;
+    }
+
+    const totalSheets = _settingSheets.length;
+    if (countEl) countEl.textContent = `${totalSheets} sheets`;
+
+    renderSettingsSheetTabs();
+    renderSettingsSheetTable();
+  } catch (err) {
+    console.warn('Failed to load settings sheets preview:', err);
+    tbody.innerHTML = `<tr><td colspan="5" class="px-4 py-6 text-center text-red-500">មិនអាចផ្ទុកតារាងការកំណត់បានឡើយ៖ ${escapeSettingsHtml(err.message)}</td></tr>`;
+  }
+};
+
+window.renderSettingsSheetTable = function() {
+  const thead = document.getElementById('settings-sheet-thead');
+  const tbody = document.getElementById('settings-sheet-tbody');
+  const activeNameEl = document.getElementById('settings-sheet-active-name');
+  const countEl = document.getElementById('settings-sheet-count');
+  if (!thead || !tbody) return;
+
+  const sheet = getActiveSettingSheet();
+  if (!sheet) {
+    tbody.innerHTML = '<tr><td colspan="5" class="px-4 py-8 text-center text-gray-400">មិនមានទិន្នន័យ</td></tr>';
+    return;
+  }
+
+  if (activeNameEl) activeNameEl.textContent = sheet.name;
+  const rows = getFilteredSheetRows(sheet);
+  if (countEl) {
+    countEl.textContent = `${_settingSheets.length} sheets • ${rows.length} rows in ${sheet.name}`;
+  }
+
+  const headers = sheet.headers || [];
+  thead.style.backgroundColor = sheet.color || '#4E3227';
+  thead.innerHTML = `<tr>
+    ${headers.map((h) => `<th class="px-3 py-2.5 font-bold whitespace-nowrap">${escapeSettingsHtml(h)}</th>`).join('')}
+    <th class="px-2 py-2.5 font-bold whitespace-nowrap w-14 text-center">Copy</th>
+  </tr>`;
+
+  if (rows.length === 0) {
+    tbody.innerHTML = `<tr><td colspan="${headers.length + 1}" class="px-4 py-8 text-center text-gray-400">រកមិនឃើញទិន្នន័យក្នុង Tab "${escapeSettingsHtml(sheet.name)}" ឡើយ</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = rows.map((row) => {
+    const origIdx = (sheet.rows || []).indexOf(row);
+    const rowBg = origIdx % 2 === 0 ? 'bg-white' : 'bg-[#FAF6ED]/50';
+    const cells = row.map((cell, cIdx) => {
+      const val = cell === null || cell === undefined ? '' : String(cell);
+      const isHex = /^#[0-9a-fA-F]{6}$/.test(val.trim());
+      if (isHex) {
+        return `<td class="px-3 py-2 text-[11px] font-mono align-top whitespace-nowrap">
+          <span class="inline-flex items-center gap-1.5">
+            <span class="w-3.5 h-3.5 rounded border border-gray-300 shrink-0" style="background:${escapeSettingsHtml(val.trim())}"></span>
+            <span>${escapeSettingsHtml(val)}</span>
+          </span>
+        </td>`;
+      }
+      const cls = (sheet.mode === 'kv' && cIdx === 0)
+        ? 'font-mono text-[#4E3227] whitespace-nowrap'
+        : (sheet.mode === 'kv' && cIdx === 3)
+          ? 'font-mono text-center'
+          : 'text-gray-900 break-all max-w-[340px]';
+      return `<td class="px-3 py-2 text-[11px] align-top ${cls}">${escapeSettingsHtml(val)}</td>`;
+    }).join('');
+    return `<tr class="${rowBg} hover:bg-[#F5EBDC]/60 transition">
+      ${cells}
+      <td class="px-2 py-2 align-top text-center">
+        <button type="button" onclick="copySingleSettingRow(${origIdx})" title="Copy ជួរនេះសម្រាប់ Paste ចូល Sheet" class="px-2 py-1 rounded-lg bg-[#FAF7F2] hover:bg-emerald-100 text-[#4E3227] hover:text-emerald-800 border border-[#E5D5BC] text-[10px] font-bold transition cursor-pointer">📋</button>
+      </td>
+    </tr>`;
+  }).join('');
+};
+
+function sanitizeTsvCell(val) {
+  return String(val === null || val === undefined ? '' : val)
+    .replace(/\r?\n/g, ' ')
+    .replace(/\t/g, ' ');
+}
+
+function buildSheetTSV(sheet, rows, includeHeader = true) {
+  const lines = [];
+  if (includeHeader) {
+    lines.push((sheet.headers || []).map(sanitizeTsvCell).join('\t'));
+  }
+  rows.forEach((row) => {
+    lines.push(row.map(sanitizeTsvCell).join('\t'));
+  });
+  return lines.join('\n');
+}
+
+function copyTextFallback(text, successMsg) {
+  const done = () => showToast(successMsg);
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done).catch(() => {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      done();
+    });
+  } else {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    done();
+  }
+}
+
+window.copySingleSettingRow = function(index) {
+  const sheet = getActiveSettingSheet();
+  if (!sheet || !sheet.rows || !sheet.rows[index]) return;
+  const tsv = buildSheetTSV(sheet, [sheet.rows[index]], false);
+  copyTextFallback(tsv, `📋 បាន Copy ជួរ #${index + 1} ពី Tab "${sheet.name}"!`);
+};
+
+window.copySettingsForSheet = function(includeHeader = true) {
+  const sheet = getActiveSettingSheet();
+  if (!sheet) return;
+  const rows = getFilteredSheetRows(sheet);
+  if (rows.length === 0) {
+    showToast('⚠️ មិនមានទិន្នន័យសម្រាប់ Copy ឡើយ');
+    return;
+  }
+  const tsv = buildSheetTSV(sheet, rows, includeHeader);
+  const label = includeHeader ? 'រួមទាំង Header' : 'គ្មាន Header';
+  copyTextFallback(tsv, `📋 បាន Copy Tab "${sheet.name}" (${rows.length} ជួរ, ${label}) — ចុច Ctrl+V ក្នុង Google Sheet!`);
+  if (includeHeader) {
+    const btn = document.getElementById('btn-copy-settings-tsv');
+    if (btn) {
+      const orig = btn.innerHTML;
+      btn.innerHTML = '<span>✅ Copied!</span>';
+      setTimeout(() => { btn.innerHTML = orig; }, 2000);
+    }
+  }
+};
+
+window.downloadSettingsCSV = function() {
+  const sheet = getActiveSettingSheet();
+  if (!sheet) return;
+  const rows = getFilteredSheetRows(sheet);
+  if (rows.length === 0) {
+    showToast('⚠️ មិនមានទិន្នន័យសម្រាប់ Download ឡើយ');
+    return;
+  }
+  const csvCell = (val) => {
+    const s = String(val === null || val === undefined ? '' : val);
+    return `"${s.replace(/"/g, '""')}"`;
+  };
+  const lines = [(sheet.headers || []).map(csvCell).join(',')];
+  rows.forEach((row) => lines.push(row.map(csvCell).join(',')));
+  const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${sheet.name}-${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast(`⬇️ បាន Download ${sheet.name}.csv (${rows.length} rows)`);
 };

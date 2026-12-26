@@ -145,11 +145,22 @@ async function testConnection(customUrl = null) {
     return { success: false, error: 'Google Sheet Web App URL មិនត្រឹមត្រូវឡើយ (Must start with https://)' };
   }
 
+  if (url.includes('docs.google.com/spreadsheets')) {
+    return {
+      success: false,
+      error: 'អ្នកបានដាក់ Spreadsheet View URL (/edit)។ សូមដាក់ Google Apps Script Web App URL (https://script.google.com/macros/s/.../exec) ជំនួសវិញ!'
+    };
+  }
+
   try {
-    const testUrl = url.includes('?') ? `${url}&action=ping` : `${url}?action=ping`;
+    const sep = url.includes('?') ? '&' : '?';
+    const testUrl = `${url}${sep}action=ping&_t=${Date.now()}`;
     const res = await fetch(testUrl, {
       method: 'GET',
-      headers: { 'Accept': 'application/json' },
+      headers: {
+        'Accept': 'application/json',
+        'Cache-Control': 'no-cache'
+      },
       redirect: 'follow'
     });
 
@@ -158,12 +169,19 @@ async function testConnection(customUrl = null) {
     }
 
     const data = await res.json();
+    const counts = data.counts || {};
+    const totalRows = counts.guests !== undefined
+      ? counts.guests
+      : (data.totalRows !== undefined ? data.totalRows : 0);
+
     return {
       success: true,
+      testedUrl: url,
       message: data.message || 'បានភ្ជាប់ជាមួយ Google Sheet ដោយជោគជ័យ!',
       sheetTitle: data.sheetTitle || 'Wedding Database',
       tabs: data.tabs || ['Guests', 'Wishes', 'Settings', 'Users'],
-      counts: data.counts || {}
+      counts,
+      totalRows
     };
   } catch (err) {
     console.error('[Sheets] Test connection error:', err.message);
@@ -483,7 +501,416 @@ async function saveUsersToSheet(users) {
   }
 }
 
-// ================= 3. COMPLETE GOOGLE APPS SCRIPT TEMPLATE =================
+// ================= 3. READABLE SETTINGS FLATTEN / UNFLATTEN HELPERS =================
+const SETTINGS_HEADERS = ['Section', 'Key', 'Label', 'Value', 'Type', 'Updated At'];
+const SETTINGS_SECTION_ORDER = ['theme', 'wedding', 'agenda', 'gallery', 'dress_code', 'digital_gift', 'telegram', 'googleSheets'];
+
+function makeSettingLabel(section, key) {
+  const parts = String(key || '').split('.');
+  const humanParts = parts.map((p) => {
+    if (/^\d+$/.test(p)) return '#' + (parseInt(p, 10) + 1);
+    return p
+      .replace(/_/g, ' ')
+      .replace(/([a-z])([A-Z])/g, '$1 $2')
+      .replace(/\bkh\b/gi, '(KH)')
+      .replace(/\ben\b/gi, '(EN)')
+      .replace(/\burl\b/gi, 'URL')
+      .replace(/\bid\b/gi, 'ID')
+      .replace(/\bqr\b/gi, 'QR')
+      .replace(/\brsvp\b/gi, 'RSVP')
+      .replace(/\b\w/g, (c) => c.toUpperCase());
+  });
+  const secLabel = section
+    .replace(/_/g, ' ')
+    .replace(/([a-z])([A-Z])/g, '$1 $2')
+    .replace(/\b\w/g, (c) => c.toUpperCase());
+  return `${secLabel} - ${humanParts.join(' ')}`.trim();
+}
+
+function detectSettingType(val) {
+  if (val === null || val === undefined) return 'null';
+  if (typeof val === 'boolean') return 'boolean';
+  if (typeof val === 'number') return 'number';
+  if (typeof val === 'string') return 'string';
+  return 'json';
+}
+
+function flattenSettings(wedding, updatedAt = new Date().toISOString()) {
+  const safe = { ...(wedding || {}) };
+  delete safe.admin;
+
+  const rows = [];
+
+  function walk(section, value, prefix) {
+    if (value === null || value === undefined || typeof value !== 'object') {
+      const type = detectSettingType(value);
+      rows.push({
+        section,
+        key: prefix || 'value',
+        label: makeSettingLabel(section, prefix || 'value'),
+        value: value === null || value === undefined ? '' : String(value),
+        type,
+        updatedAt
+      });
+      return;
+    }
+
+    if (Array.isArray(value)) {
+      if (value.length === 0) {
+        rows.push({
+          section,
+          key: prefix || 'items',
+          label: makeSettingLabel(section, prefix || 'items'),
+          value: '[]',
+          type: 'json',
+          updatedAt
+        });
+        return;
+      }
+      value.forEach((item, idx) => {
+        const nextPrefix = prefix ? `${prefix}.${idx}` : String(idx);
+        walk(section, item, nextPrefix);
+      });
+      return;
+    }
+
+    const keys = Object.keys(value);
+    if (keys.length === 0) {
+      rows.push({
+        section,
+        key: prefix || 'value',
+        label: makeSettingLabel(section, prefix || 'value'),
+        value: '{}',
+        type: 'json',
+        updatedAt
+      });
+      return;
+    }
+
+    keys.forEach((k) => {
+      const nextPrefix = prefix ? `${prefix}.${k}` : k;
+      walk(section, value[k], nextPrefix);
+    });
+  }
+
+  const allSections = Object.keys(safe);
+  const orderedSections = [
+    ...SETTINGS_SECTION_ORDER.filter((s) => allSections.includes(s)),
+    ...allSections.filter((s) => !SETTINGS_SECTION_ORDER.includes(s))
+  ];
+
+  orderedSections.forEach((section) => {
+    walk(section, safe[section], '');
+  });
+
+  return rows;
+}
+
+function parseSettingValue(rawVal, type) {
+  const t = String(type || 'string').trim().toLowerCase();
+  if (t === 'null') return null;
+  if (t === 'boolean') {
+    if (typeof rawVal === 'boolean') return rawVal;
+    const s = String(rawVal || '').trim().toLowerCase();
+    return s === 'true' || s === '1' || s === 'yes';
+  }
+  if (t === 'number') {
+    const n = Number(rawVal);
+    return Number.isFinite(n) ? n : 0;
+  }
+  if (t === 'json') {
+    if (typeof rawVal === 'object' && rawVal !== null) return rawVal;
+    try {
+      return JSON.parse(String(rawVal || '{}'));
+    } catch (e) {
+      return String(rawVal || '');
+    }
+  }
+  return rawVal === null || rawVal === undefined ? '' : String(rawVal);
+}
+
+function setNestedSetting(target, section, keyPath, val) {
+  if (!section) return;
+  const parts = String(keyPath || '').split('.').filter(Boolean);
+  if (parts.length === 0) {
+    target[section] = val;
+    return;
+  }
+
+  const firstIsIndex = /^\d+$/.test(parts[0]);
+  if (target[section] === undefined) {
+    target[section] = firstIsIndex ? [] : {};
+  }
+
+  let cur = target[section];
+  for (let i = 0; i < parts.length - 1; i++) {
+    const p = parts[i];
+    const next = parts[i + 1];
+    const key = /^\d+$/.test(p) ? parseInt(p, 10) : p;
+    const nextIsIndex = /^\d+$/.test(next);
+    if (cur[key] === undefined || cur[key] === null || typeof cur[key] !== 'object') {
+      cur[key] = nextIsIndex ? [] : {};
+    }
+    cur = cur[key];
+  }
+
+  const last = parts[parts.length - 1];
+  const lastKey = /^\d+$/.test(last) ? parseInt(last, 10) : last;
+  cur[lastKey] = val;
+}
+
+function unflattenSettings(rows) {
+  const result = {};
+  (rows || []).forEach((r) => {
+    const section = String(r.section !== undefined ? r.section : (r[0] || '')).trim();
+    const key = String(r.key !== undefined ? r.key : (r[1] || '')).trim();
+    const rawVal = r.value !== undefined ? r.value : r[3];
+    const type = r.type !== undefined ? r.type : (r[4] || 'string');
+    if (!section) return;
+    setNestedSetting(result, section, key, parseSettingValue(rawVal, type));
+  });
+  return result;
+}
+
+// Per-section sheet schemas (NO JSON blobs - every setting is human-readable & editable)
+const KV_HEADERS = ['Key', 'Label', 'Value', 'Type', 'Updated At'];
+const SETTING_SHEET_DEFS = {
+  theme: { name: 'Theme', mode: 'kv', headers: KV_HEADERS, color: '#6B21A8' },
+  wedding: { name: 'Wedding', mode: 'kv', headers: KV_HEADERS, color: '#92400E' },
+  agenda: {
+    name: 'Agenda',
+    mode: 'table',
+    headers: ['ID', 'Time', 'Period', 'Title (KH)', 'Title (EN)', 'Desc (KH)', 'Desc (EN)', 'Location (KH)', 'Location (EN)', 'Icon'],
+    color: '#065F46'
+  },
+  gallery: {
+    name: 'Gallery',
+    mode: 'table',
+    headers: ['ID', 'URL', 'Caption (KH)', 'Caption (EN)'],
+    color: '#075985'
+  },
+  dress_code: { name: 'DressCode', mode: 'kv', headers: KV_HEADERS, color: '#9D174D' },
+  dress_code_colors: {
+    name: 'DressCodeColors',
+    mode: 'table',
+    headers: ['Name (KH)', 'Name (EN)', 'Hex'],
+    color: '#BE185D'
+  },
+  digital_gift: { name: 'DigitalGift', mode: 'kv', headers: KV_HEADERS, color: '#9A3412' },
+  telegram: { name: 'Telegram', mode: 'kv', headers: KV_HEADERS, color: '#0E7490' },
+  googleSheets: { name: 'GoogleSheets', mode: 'kv', headers: KV_HEADERS, color: '#3F6212' }
+};
+
+function makeKvLabel(key) {
+  return String(key || '')
+    .split('.')
+    .map((p) => p
+      .replace(/_/g, ' ')
+      .replace(/([a-z])([A-Z])/g, '$1 $2')
+      .replace(/\bkh\b/gi, '(KH)')
+      .replace(/\ben\b/gi, '(EN)')
+      .replace(/\burl\b/gi, 'URL')
+      .replace(/\bid\b/gi, 'ID')
+      .replace(/\bqr\b/gi, 'QR')
+      .replace(/\brsvp\b/gi, 'RSVP')
+      .replace(/\b\w/g, (c) => c.toUpperCase()))
+    .join(' - ');
+}
+
+function flattenObjectToKvRows(obj, updatedAt) {
+  const rows = [];
+  function walk(value, prefix) {
+    if (value === null || value === undefined || typeof value !== 'object') {
+      rows.push([
+        prefix || 'value',
+        makeKvLabel(prefix || 'value'),
+        value === null || value === undefined ? '' : String(value),
+        detectSettingType(value),
+        updatedAt
+      ]);
+      return;
+    }
+    Object.keys(value).forEach((k) => {
+      walk(value[k], prefix ? `${prefix}.${k}` : k);
+    });
+  }
+  walk(obj || {}, '');
+  return rows;
+}
+
+function buildSettingSheets(wedding, updatedAt = new Date().toISOString()) {
+  const safe = wedding || {};
+  const sheets = [];
+
+  // 1. Theme (KV)
+  if (safe.theme && typeof safe.theme === 'object') {
+    sheets.push({
+      id: 'theme',
+      ...SETTING_SHEET_DEFS.theme,
+      rows: flattenObjectToKvRows(safe.theme, updatedAt)
+    });
+  }
+
+  // 2. Wedding (KV)
+  if (safe.wedding && typeof safe.wedding === 'object') {
+    sheets.push({
+      id: 'wedding',
+      ...SETTING_SHEET_DEFS.wedding,
+      rows: flattenObjectToKvRows(safe.wedding, updatedAt)
+    });
+  }
+
+  // 3. Agenda (Table)
+  const agendaList = Array.isArray(safe.agenda) ? safe.agenda : [];
+  sheets.push({
+    id: 'agenda',
+    ...SETTING_SHEET_DEFS.agenda,
+    rows: agendaList.map((a, idx) => [
+      a.id !== undefined ? a.id : idx + 1,
+      a.time || '',
+      a.period || 'morning',
+      a.title_kh || '',
+      a.title_en || '',
+      a.desc_kh || '',
+      a.desc_en || '',
+      a.location_kh || '',
+      a.location_en || '',
+      a.icon || ''
+    ])
+  });
+
+  // 4. Gallery (Table)
+  const galleryList = Array.isArray(safe.gallery) ? safe.gallery : [];
+  sheets.push({
+    id: 'gallery',
+    ...SETTING_SHEET_DEFS.gallery,
+    rows: galleryList.map((g, idx) => [
+      g.id !== undefined ? g.id : idx + 1,
+      g.url || '',
+      g.caption_kh || '',
+      g.caption_en || ''
+    ])
+  });
+
+  // 5. DressCode (KV without colors array)
+  if (safe.dress_code && typeof safe.dress_code === 'object') {
+    const { colors, ...meta } = safe.dress_code;
+    sheets.push({
+      id: 'dress_code',
+      ...SETTING_SHEET_DEFS.dress_code,
+      rows: flattenObjectToKvRows(meta, updatedAt)
+    });
+    // 6. DressCodeColors (Table)
+    sheets.push({
+      id: 'dress_code_colors',
+      ...SETTING_SHEET_DEFS.dress_code_colors,
+      rows: (Array.isArray(colors) ? colors : []).map((c) => [
+        c.name_kh || '',
+        c.name_en || '',
+        c.hex || ''
+      ])
+    });
+  }
+
+  // 7. DigitalGift (KV)
+  if (safe.digital_gift && typeof safe.digital_gift === 'object') {
+    sheets.push({
+      id: 'digital_gift',
+      ...SETTING_SHEET_DEFS.digital_gift,
+      rows: flattenObjectToKvRows(safe.digital_gift, updatedAt)
+    });
+  }
+
+  // 8. Telegram (KV)
+  if (safe.telegram && typeof safe.telegram === 'object') {
+    sheets.push({
+      id: 'telegram',
+      ...SETTING_SHEET_DEFS.telegram,
+      rows: flattenObjectToKvRows(safe.telegram, updatedAt)
+    });
+  }
+
+  // 9. GoogleSheets (KV)
+  if (safe.googleSheets && typeof safe.googleSheets === 'object') {
+    sheets.push({
+      id: 'googleSheets',
+      ...SETTING_SHEET_DEFS.googleSheets,
+      rows: flattenObjectToKvRows(safe.googleSheets, updatedAt)
+    });
+  }
+
+  return sheets;
+}
+
+function parseKvRowsToObject(rows) {
+  const result = {};
+  (rows || []).forEach((row) => {
+    const key = String(row[0] || '').trim();
+    const rawVal = row[2];
+    const type = String(row[3] || 'string').trim();
+    if (!key) return;
+    setNestedSetting({ _root: result }, '_root', key, parseSettingValue(rawVal, type));
+  });
+  return result;
+}
+
+function parseSettingSheets(sheetsArray) {
+  const out = {};
+  const byName = {};
+  (sheetsArray || []).forEach((s) => { byName[s.name] = s.rows || []; });
+
+  if (byName.Theme && byName.Theme.length > 0) {
+    out.theme = parseKvRowsToObject(byName.Theme);
+  }
+  if (byName.Wedding && byName.Wedding.length > 0) {
+    out.wedding = parseKvRowsToObject(byName.Wedding);
+  }
+  if (byName.Agenda) {
+    out.agenda = byName.Agenda.filter((r) => r.some((v) => String(v || '').trim() !== '')).map((r) => ({
+      id: /^\d+$/.test(String(r[0])) ? parseInt(r[0], 10) : r[0],
+      time: String(r[1] || ''),
+      period: String(r[2] || 'morning'),
+      title_kh: String(r[3] || ''),
+      title_en: String(r[4] || ''),
+      desc_kh: String(r[5] || ''),
+      desc_en: String(r[6] || ''),
+      location_kh: String(r[7] || ''),
+      location_en: String(r[8] || ''),
+      icon: String(r[9] || '')
+    }));
+  }
+  if (byName.Gallery) {
+    out.gallery = byName.Gallery.filter((r) => r.some((v) => String(v || '').trim() !== '')).map((r) => ({
+      id: /^\d+$/.test(String(r[0])) ? parseInt(r[0], 10) : r[0],
+      url: String(r[1] || ''),
+      caption_kh: String(r[2] || ''),
+      caption_en: String(r[3] || '')
+    }));
+  }
+  if (byName.DressCode && byName.DressCode.length > 0) {
+    out.dress_code = parseKvRowsToObject(byName.DressCode);
+    out.dress_code.colors = (byName.DressCodeColors || [])
+      .filter((r) => r.some((v) => String(v || '').trim() !== ''))
+      .map((r) => ({
+        name_kh: String(r[0] || ''),
+        name_en: String(r[1] || ''),
+        hex: String(r[2] || '')
+      }));
+  }
+  if (byName.DigitalGift && byName.DigitalGift.length > 0) {
+    out.digital_gift = parseKvRowsToObject(byName.DigitalGift);
+  }
+  if (byName.Telegram && byName.Telegram.length > 0) {
+    out.telegram = parseKvRowsToObject(byName.Telegram);
+  }
+  if (byName.GoogleSheets && byName.GoogleSheets.length > 0) {
+    out.googleSheets = parseKvRowsToObject(byName.GoogleSheets);
+  }
+
+  return out;
+}
+
+// ================= 4. COMPLETE GOOGLE APPS SCRIPT TEMPLATE =================
 const APPS_SCRIPT_TEMPLATE = `/**
  * Google Apps Script for Rak & Nich Wedding Invitation System (Full Database)
  * Stores ALL application data in Google Sheets: Guests, Wishes, Wedding Settings, and Users.
@@ -497,22 +924,49 @@ const APPS_SCRIPT_TEMPLATE = `/**
 const SHEET_NAMES = {
   GUESTS: 'Guests',
   WISHES: 'Wishes',
-  SETTINGS: 'Settings',
-  USERS: 'Users'
+  USERS: 'Users',
+  THEME: 'Theme',
+  WEDDING: 'Wedding',
+  AGENDA: 'Agenda',
+  GALLERY: 'Gallery',
+  DRESS_CODE: 'DressCode',
+  DRESS_CODE_COLORS: 'DressCodeColors',
+  DIGITAL_GIFT: 'DigitalGift',
+  TELEGRAM: 'Telegram',
+  GOOGLE_SHEETS: 'GoogleSheets',
+  LEGACY_SETTINGS: 'Settings'
 };
+
+const KV_HEADERS = ['Key', 'Label', 'Value', 'Type', 'Updated At'];
 
 const HEADERS = {
   GUESTS: ['ID', 'Name (KH)', 'Name (EN)', 'Slug', 'Side', 'Category', 'Phone', 'Pax Allowed', 'Status', 'Attendees', 'Wishes', 'Updated At'],
   WISHES: ['ID', 'Guest Name', 'Relationship', 'Message', 'Status', 'Created At'],
-  SETTINGS: ['Section', 'JSON Value', 'Updated At'],
-  USERS: ['ID', 'Username', 'Display Name', 'Role', 'Password Hash', 'Salt', 'Created At', 'Last Login']
+  USERS: ['ID', 'Username', 'Display Name', 'Role', 'Password Hash', 'Salt', 'Created At', 'Last Login'],
+  THEME: KV_HEADERS,
+  WEDDING: KV_HEADERS,
+  AGENDA: ['ID', 'Time', 'Period', 'Title (KH)', 'Title (EN)', 'Desc (KH)', 'Desc (EN)', 'Location (KH)', 'Location (EN)', 'Icon'],
+  GALLERY: ['ID', 'URL', 'Caption (KH)', 'Caption (EN)'],
+  DRESS_CODE: KV_HEADERS,
+  DRESS_CODE_COLORS: ['Name (KH)', 'Name (EN)', 'Hex'],
+  DIGITAL_GIFT: KV_HEADERS,
+  TELEGRAM: KV_HEADERS,
+  GOOGLE_SHEETS: KV_HEADERS
 };
 
 const COLORS = {
-  GUESTS: '#1E4833',    // Dark Emerald Green
-  WISHES: '#A63D40',    // Rose Crimson
-  SETTINGS: '#4E3227',  // Bronze & Gold
-  USERS: '#1F2937'      // Slate Dark
+  GUESTS: '#1E4833',             // Dark Emerald Green
+  WISHES: '#A63D40',             // Rose Crimson
+  USERS: '#1F2937',              // Slate Dark
+  THEME: '#6B21A8',              // Purple
+  WEDDING: '#92400E',            // Bronze Amber
+  AGENDA: '#065F46',             // Emerald
+  GALLERY: '#075985',            // Ocean Blue
+  DRESS_CODE: '#9D174D',         // Berry Pink
+  DRESS_CODE_COLORS: '#BE185D',  // Rose Pink
+  DIGITAL_GIFT: '#9A3412',       // Warm Orange
+  TELEGRAM: '#0E7490',           // Cyan
+  GOOGLE_SHEETS: '#3F6212'       // Olive Green
 };
 
 function getOrCreateSheet(name, headers, color) {
@@ -632,49 +1086,297 @@ function syncWishes(wishes) {
   }
 }
 
-// ---------- SETTINGS HELPERS ----------
-function getWeddingSettings() {
-  const sheet = getOrCreateSheet(SHEET_NAMES.SETTINGS, HEADERS.SETTINGS, COLORS.SETTINGS);
-  const lastRow = sheet.getLastRow();
-  if (lastRow <= 1) return null;
-  const values = sheet.getRange(2, 1, lastRow - 1, 3).getValues();
-  for (let i = 0; i < values.length; i++) {
-    if (String(values[i][0]) === 'wedding_full') {
-      try {
-        return JSON.parse(values[i][1]);
-      } catch (e) {}
-    }
-  }
-  let result = {};
-  for (let i = 0; i < values.length; i++) {
-    const key = String(values[i][0]);
-    try {
-      result[key] = JSON.parse(values[i][1]);
-    } catch (e) {
-      result[key] = values[i][1];
-    }
-  }
-  return Object.keys(result).length > 0 ? result : null;
+// ---------- PER-SECTION SETTINGS HELPERS (NO JSON — EVERY SETTING HAS ITS OWN SHEET) ----------
+function makeKvLabel(key) {
+  return String(key || '')
+    .split('.')
+    .map(function(p) {
+      return p
+        .replace(/_/g, ' ')
+        .replace(/([a-z])([A-Z])/g, '$1 $2')
+        .replace(/\\bkh\\b/gi, '(KH)')
+        .replace(/\\ben\\b/gi, '(EN)')
+        .replace(/\\burl\\b/gi, 'URL')
+        .replace(/\\bid\\b/gi, 'ID')
+        .replace(/\\bqr\\b/gi, 'QR')
+        .replace(/\\brsvp\\b/gi, 'RSVP')
+        .replace(/\\b\\w/g, function(c) { return c.toUpperCase(); });
+    })
+    .join(' - ');
 }
 
-function saveWeddingSettings(wedding) {
-  const sheet = getOrCreateSheet(SHEET_NAMES.SETTINGS, HEADERS.SETTINGS, COLORS.SETTINGS);
-  const now = new Date().toISOString();
-  const rows = [
-    ['wedding_full', JSON.stringify(wedding), now]
-  ];
-  // Break down major sections for readability
-  if (wedding.wedding) rows.push(['wedding', JSON.stringify(wedding.wedding), now]);
-  if (wedding.theme) rows.push(['theme', JSON.stringify(wedding.theme), now]);
-  if (wedding.agenda) rows.push(['agenda', JSON.stringify(wedding.agenda), now]);
-  if (wedding.gallery) rows.push(['gallery', JSON.stringify(wedding.gallery), now]);
-  if (wedding.digital_gift) rows.push(['digital_gift', JSON.stringify(wedding.digital_gift), now]);
+function detectSettingType(val) {
+  if (val === null || val === undefined) return 'null';
+  if (typeof val === 'boolean') return 'boolean';
+  if (typeof val === 'number') return 'number';
+  if (typeof val === 'string') return 'string';
+  return 'string';
+}
+
+function flattenObjectToKvRows(obj, updatedAt) {
+  const rows = [];
+  function walk(value, prefix) {
+    if (value === null || value === undefined || typeof value !== 'object') {
+      rows.push([
+        prefix || 'value',
+        makeKvLabel(prefix || 'value'),
+        value === null || value === undefined ? '' : String(value),
+        detectSettingType(value),
+        updatedAt
+      ]);
+      return;
+    }
+    Object.keys(value).forEach(function(k) {
+      walk(value[k], prefix ? (prefix + '.' + k) : k);
+    });
+  }
+  walk(obj || {}, '');
+  return rows;
+}
+
+function parseSettingValue(rawVal, type) {
+  const t = String(type || 'string').trim().toLowerCase();
+  if (t === 'null') return null;
+  if (t === 'boolean') {
+    if (typeof rawVal === 'boolean') return rawVal;
+    const s = String(rawVal || '').trim().toLowerCase();
+    return s === 'true' || s === '1' || s === 'yes';
+  }
+  if (t === 'number') {
+    const n = Number(rawVal);
+    return isFinite(n) ? n : 0;
+  }
+  return rawVal === null || rawVal === undefined ? '' : String(rawVal);
+}
+
+function setNestedKey(target, keyPath, val) {
+  const parts = String(keyPath || '').split('.').filter(Boolean);
+  if (parts.length === 0) return;
+  let cur = target;
+  for (let i = 0; i < parts.length - 1; i++) {
+    const p = parts[i];
+    if (cur[p] === undefined || cur[p] === null || typeof cur[p] !== 'object') {
+      cur[p] = {};
+    }
+    cur = cur[p];
+  }
+  cur[parts[parts.length - 1]] = val;
+}
+
+function writeSheetTable(name, headers, color, rows, colWidths) {
+  const sheet = getOrCreateSheet(name, headers, color);
+  const headerRange = sheet.getRange(1, 1, 1, headers.length);
+  headerRange.setValues([headers]);
+  headerRange.setBackground(color);
+  headerRange.setFontColor('#FFFFFF');
+  headerRange.setFontWeight('bold');
+  headerRange.setHorizontalAlignment('center');
+  sheet.setFrozenRows(1);
 
   const lastRow = sheet.getLastRow();
   if (lastRow > 1) {
     sheet.deleteRows(2, lastRow - 1);
   }
-  sheet.getRange(2, 1, rows.length, 3).setValues(rows);
+  if (rows && rows.length > 0) {
+    const range = sheet.getRange(2, 1, rows.length, headers.length);
+    range.setValues(rows);
+    range.setVerticalAlignment('middle');
+    const bgs = rows.map(function(_, i) {
+      const bg = i % 2 === 0 ? '#FFFFFF' : '#FAF6ED';
+      return headers.map(function() { return bg; });
+    });
+    range.setBackgrounds(bgs);
+    range.setWrap(true);
+  }
+  if (colWidths && colWidths.length === headers.length) {
+    for (let c = 0; c < colWidths.length; c++) {
+      sheet.setColumnWidth(c + 1, colWidths[c]);
+    }
+  }
+}
+
+function readKvSheet(name) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheet = ss.getSheetByName(name);
+  if (!sheet) return null;
+  const lastRow = sheet.getLastRow();
+  if (lastRow <= 1) return null;
+  const values = sheet.getRange(2, 1, lastRow - 1, KV_HEADERS.length).getValues();
+  const obj = {};
+  for (let i = 0; i < values.length; i++) {
+    const key = String(values[i][0] || '').trim();
+    if (!key) continue;
+    setNestedKey(obj, key, parseSettingValue(values[i][2], values[i][3]));
+  }
+  return Object.keys(obj).length > 0 ? obj : null;
+}
+
+function readTableSheet(name, numCols) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheet = ss.getSheetByName(name);
+  if (!sheet) return null;
+  const lastRow = sheet.getLastRow();
+  if (lastRow <= 1) return [];
+  return sheet.getRange(2, 1, lastRow - 1, numCols).getValues().filter(function(r) {
+    return r.some(function(cell) { return String(cell || '').trim() !== ''; });
+  });
+}
+
+function readLegacySettingsSheet() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheet = ss.getSheetByName(SHEET_NAMES.LEGACY_SETTINGS);
+  if (!sheet) return null;
+  const lastRow = sheet.getLastRow();
+  if (lastRow <= 1) return null;
+  const values = sheet.getRange(2, 1, lastRow - 1, Math.min(sheet.getLastColumn(), 3)).getValues();
+  for (let i = 0; i < values.length; i++) {
+    if (String(values[i][0]) === 'wedding_full') {
+      try { return JSON.parse(values[i][1]); } catch (e) {}
+    }
+  }
+  return null;
+}
+
+function getWeddingSettings() {
+  const result = {};
+  let hasAny = false;
+
+  const theme = readKvSheet(SHEET_NAMES.THEME);
+  if (theme) { result.theme = theme; hasAny = true; }
+
+  const wedding = readKvSheet(SHEET_NAMES.WEDDING);
+  if (wedding) { result.wedding = wedding; hasAny = true; }
+
+  const agendaRows = readTableSheet(SHEET_NAMES.AGENDA, HEADERS.AGENDA.length);
+  if (agendaRows !== null) {
+    result.agenda = agendaRows.map(function(r) {
+      return {
+        id: /^\\d+$/.test(String(r[0])) ? parseInt(r[0], 10) : r[0],
+        time: String(r[1] || ''),
+        period: String(r[2] || 'morning'),
+        title_kh: String(r[3] || ''),
+        title_en: String(r[4] || ''),
+        desc_kh: String(r[5] || ''),
+        desc_en: String(r[6] || ''),
+        location_kh: String(r[7] || ''),
+        location_en: String(r[8] || ''),
+        icon: String(r[9] || '')
+      };
+    });
+    hasAny = true;
+  }
+
+  const galleryRows = readTableSheet(SHEET_NAMES.GALLERY, HEADERS.GALLERY.length);
+  if (galleryRows !== null) {
+    result.gallery = galleryRows.map(function(r) {
+      return {
+        id: /^\\d+$/.test(String(r[0])) ? parseInt(r[0], 10) : r[0],
+        url: String(r[1] || ''),
+        caption_kh: String(r[2] || ''),
+        caption_en: String(r[3] || '')
+      };
+    });
+    hasAny = true;
+  }
+
+  const dressCode = readKvSheet(SHEET_NAMES.DRESS_CODE);
+  if (dressCode) {
+    const colorRows = readTableSheet(SHEET_NAMES.DRESS_CODE_COLORS, HEADERS.DRESS_CODE_COLORS.length) || [];
+    dressCode.colors = colorRows.map(function(r) {
+      return {
+        name_kh: String(r[0] || ''),
+        name_en: String(r[1] || ''),
+        hex: String(r[2] || '')
+      };
+    });
+    result.dress_code = dressCode;
+    hasAny = true;
+  }
+
+  const digitalGift = readKvSheet(SHEET_NAMES.DIGITAL_GIFT);
+  if (digitalGift) { result.digital_gift = digitalGift; hasAny = true; }
+
+  const telegram = readKvSheet(SHEET_NAMES.TELEGRAM);
+  if (telegram) { result.telegram = telegram; hasAny = true; }
+
+  const googleSheets = readKvSheet(SHEET_NAMES.GOOGLE_SHEETS);
+  if (googleSheets) { result.googleSheets = googleSheets; hasAny = true; }
+
+  if (hasAny) return result;
+  return readLegacySettingsSheet();
+}
+
+function saveWeddingSettings(wedding) {
+  const now = new Date().toISOString();
+  const safe = wedding || {};
+  const kvWidths = [220, 240, 380, 90, 175];
+
+  if (safe.theme && typeof safe.theme === 'object') {
+    writeSheetTable(SHEET_NAMES.THEME, HEADERS.THEME, COLORS.THEME, flattenObjectToKvRows(safe.theme, now), kvWidths);
+  }
+  if (safe.wedding && typeof safe.wedding === 'object') {
+    writeSheetTable(SHEET_NAMES.WEDDING, HEADERS.WEDDING, COLORS.WEDDING, flattenObjectToKvRows(safe.wedding, now), kvWidths);
+  }
+  const agendaList = Array.isArray(safe.agenda) ? safe.agenda : [];
+  writeSheetTable(
+    SHEET_NAMES.AGENDA,
+    HEADERS.AGENDA,
+    COLORS.AGENDA,
+    agendaList.map(function(a, i) {
+      return [
+        a.id !== undefined ? a.id : i + 1,
+        a.time || '',
+        a.period || 'morning',
+        a.title_kh || '',
+        a.title_en || '',
+        a.desc_kh || '',
+        a.desc_en || '',
+        a.location_kh || '',
+        a.location_en || '',
+        a.icon || ''
+      ];
+    }),
+    [65, 100, 95, 220, 220, 240, 240, 180, 180, 110]
+  );
+  const galleryList = Array.isArray(safe.gallery) ? safe.gallery : [];
+  writeSheetTable(
+    SHEET_NAMES.GALLERY,
+    HEADERS.GALLERY,
+    COLORS.GALLERY,
+    galleryList.map(function(g, i) {
+      return [
+        g.id !== undefined ? g.id : i + 1,
+        g.url || '',
+        g.caption_kh || '',
+        g.caption_en || ''
+      ];
+    }),
+    [140, 420, 220, 220]
+  );
+  if (safe.dress_code && typeof safe.dress_code === 'object') {
+    const dcMeta = {};
+    Object.keys(safe.dress_code).forEach(function(k) {
+      if (k !== 'colors') dcMeta[k] = safe.dress_code[k];
+    });
+    writeSheetTable(SHEET_NAMES.DRESS_CODE, HEADERS.DRESS_CODE, COLORS.DRESS_CODE, flattenObjectToKvRows(dcMeta, now), kvWidths);
+    const colorsList = Array.isArray(safe.dress_code.colors) ? safe.dress_code.colors : [];
+    writeSheetTable(
+      SHEET_NAMES.DRESS_CODE_COLORS,
+      HEADERS.DRESS_CODE_COLORS,
+      COLORS.DRESS_CODE_COLORS,
+      colorsList.map(function(c) { return [c.name_kh || '', c.name_en || '', c.hex || '']; }),
+      [180, 180, 120]
+    );
+  }
+  if (safe.digital_gift && typeof safe.digital_gift === 'object') {
+    writeSheetTable(SHEET_NAMES.DIGITAL_GIFT, HEADERS.DIGITAL_GIFT, COLORS.DIGITAL_GIFT, flattenObjectToKvRows(safe.digital_gift, now), kvWidths);
+  }
+  if (safe.telegram && typeof safe.telegram === 'object') {
+    writeSheetTable(SHEET_NAMES.TELEGRAM, HEADERS.TELEGRAM, COLORS.TELEGRAM, flattenObjectToKvRows(safe.telegram, now), kvWidths);
+  }
+  if (safe.googleSheets && typeof safe.googleSheets === 'object') {
+    writeSheetTable(SHEET_NAMES.GOOGLE_SHEETS, HEADERS.GOOGLE_SHEETS, COLORS.GOOGLE_SHEETS, flattenObjectToKvRows(safe.googleSheets, now), kvWidths);
+  }
 }
 
 // ---------- USERS HELPERS ----------
@@ -741,7 +1443,20 @@ function doGet(e) {
       success: true,
       message: 'Google Sheet connected successfully!',
       sheetTitle: ss.getName(),
-      tabs: [SHEET_NAMES.GUESTS, SHEET_NAMES.WISHES, SHEET_NAMES.SETTINGS, SHEET_NAMES.USERS],
+      tabs: [
+        SHEET_NAMES.GUESTS,
+        SHEET_NAMES.WISHES,
+        SHEET_NAMES.USERS,
+        SHEET_NAMES.THEME,
+        SHEET_NAMES.WEDDING,
+        SHEET_NAMES.AGENDA,
+        SHEET_NAMES.GALLERY,
+        SHEET_NAMES.DRESS_CODE,
+        SHEET_NAMES.DRESS_CODE_COLORS,
+        SHEET_NAMES.DIGITAL_GIFT,
+        SHEET_NAMES.TELEGRAM,
+        SHEET_NAMES.GOOGLE_SHEETS
+      ],
       counts: {
         guests: getAllGuests().length,
         wishes: getAllWishes().length,
@@ -917,5 +1632,10 @@ module.exports = {
   deleteWish,
   saveWeddingToSheet,
   saveUsersToSheet,
+  SETTINGS_HEADERS,
+  flattenSettings,
+  unflattenSettings,
+  buildSettingSheets,
+  parseSettingSheets,
   APPS_SCRIPT_TEMPLATE
 };

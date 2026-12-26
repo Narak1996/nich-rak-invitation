@@ -1763,10 +1763,11 @@ app.post('/api/sheets/config', requireAdmin, (req, res) => {
 app.post('/api/sheets/test', requireAdmin, async (req, res) => {
   try {
     const { sheetUrl } = req.body;
-    if (sheetUrl) {
-      sheets.saveConfig({ sheetUrl: String(sheetUrl).trim() });
+    const trimmedUrl = sheetUrl ? String(sheetUrl).trim() : null;
+    const result = await sheets.testConnection(trimmedUrl);
+    if (result.success && trimmedUrl) {
+      sheets.saveConfig({ sheetUrl: trimmedUrl });
     }
-    const result = await sheets.testConnection(sheetUrl);
     if (result.success) {
       res.json(result);
     } else {
@@ -1842,6 +1843,25 @@ app.post('/api/sheets/push', requireAdmin, async (req, res) => {
         return res.status(400).json({ success: false, error: (result && result.error) || 'បរាជ័យក្នុងការបញ្ជូនទៅ Google Sheet' });
       }
     }
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+app.get('/api/sheets/settings-rows', requireAdmin, (req, res) => {
+  try {
+    const wedding = readJSON(WEDDING_FILE, {});
+    const safeWedding = { ...wedding };
+    delete safeWedding.admin;
+    const rows = sheets.flattenSettings(safeWedding);
+    const settingSheets = sheets.buildSettingSheets(safeWedding);
+    res.json({
+      success: true,
+      headers: sheets.SETTINGS_HEADERS,
+      total: rows.length,
+      rows,
+      sheets: settingSheets
+    });
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
   }
