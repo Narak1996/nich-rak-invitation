@@ -1414,7 +1414,8 @@ async function handleRSVPSubmit(e) {
   const attendees = document.getElementById('rsvp-attendees').value;
   const sideEl = document.getElementById('rsvp-side');
   const side = sideEl ? sideEl.value : ((currentGuest && currentGuest.side) ? currentGuest.side : 'groom');
-  const wishes = document.getElementById('rsvp-wishes').value.trim();
+  const wishesEl = document.getElementById('rsvp-wishes');
+  const wishes = wishesEl ? wishesEl.value.trim() : '';
 
   const isGeneral = !currentGuest || currentGuest.isGeneralGuest;
 
@@ -1445,7 +1446,7 @@ async function handleRSVPSubmit(e) {
         window.burstHearts();
       }
       showToast(isKh ? '🎉 សូមអរគុណ! ការឆ្លើយតបរបស់អ្នកត្រូវបានកត់ត្រា។' : '🎉 Thank you! Your RSVP has been submitted.');
-      document.getElementById('rsvp-wishes').value = '';
+      if (wishesEl) wishesEl.value = '';
       loadWishes();
     } else {
       showToast(data.error || 'Submission error');
