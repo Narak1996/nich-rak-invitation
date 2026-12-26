@@ -1697,6 +1697,7 @@ function initFormListeners() {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ ...weddingData, agenda: newAgenda })
         });
+        const [res] = await Promise.all([resPromise, minWait]);
 
         if (res.ok) {
           if (submitBtn) {
