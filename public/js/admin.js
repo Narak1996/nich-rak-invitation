@@ -1536,16 +1536,14 @@ function initFormListeners() {
           renderGuestsTable();
         }
 
+        closeModals();
+        setButtonLoading(submitBtn, false);
+        if (submitBtn) {
+          submitBtn.classList.remove('bg-emerald-600');
+          submitBtn.classList.add('bg-[#4E3227]', 'hover:bg-[#6E4939]');
+        }
         loadGuests().catch(console.warn);
         loadStats().catch(console.warn);
-        setTimeout(() => {
-          closeModals();
-          setButtonLoading(submitBtn, false);
-          if (submitBtn) {
-            submitBtn.classList.remove('bg-emerald-600');
-            submitBtn.classList.add('bg-[#4E3227]', 'hover:bg-[#6E4939]');
-          }
-        }, 400);
       } else {
         const errData = await res.json().catch(() => ({}));
         showToast('បរាជ័យ៖ ' + (errData.error || 'Failed to save guest'));
@@ -1709,16 +1707,14 @@ function initFormListeners() {
             submitBtn.classList.remove('bg-[#4E3227]', 'hover:bg-[#6E4939]');
             submitBtn.classList.add('bg-emerald-600', 'text-white');
           }
+          closeModals();
+          setButtonLoading(submitBtn, false);
+          if (submitBtn) {
+            submitBtn.classList.remove('bg-emerald-600');
+            submitBtn.classList.add('bg-[#4E3227]', 'hover:bg-[#6E4939]');
+          }
           showToast(idx >= 0 ? 'បានកែប្រែកម្មវិធីជោគជ័យ!' : 'បានបន្ថែមកម្មវិធីជោគជ័យ!');
-          await loadWeddingData();
-          setTimeout(() => {
-            closeModals();
-            setButtonLoading(submitBtn, false);
-            if (submitBtn) {
-              submitBtn.classList.remove('bg-emerald-600');
-              submitBtn.classList.add('bg-[#4E3227]', 'hover:bg-[#6E4939]');
-            }
-          }, 400);
+          loadWeddingData().catch(console.warn);
         } else {
           showToast('បរាជ័យក្នុងការរក្សាទុក');
           setButtonLoading(submitBtn, false);
@@ -1787,16 +1783,14 @@ function initFormListeners() {
             submitBtn.classList.remove('bg-[#4E3227]', 'hover:bg-[#6E4939]');
             submitBtn.classList.add('bg-emerald-600', 'text-white');
           }
+          closeModals();
+          setButtonLoading(submitBtn, false);
+          if (submitBtn) {
+            submitBtn.classList.remove('bg-emerald-600');
+            submitBtn.classList.add('bg-[#4E3227]', 'hover:bg-[#6E4939]');
+          }
           showToast('បានបង្កើតគណនី Admin ថ្មីជោគជ័យ!');
-          await loadUsers();
-          setTimeout(() => {
-            closeModals();
-            setButtonLoading(submitBtn, false);
-            if (submitBtn) {
-              submitBtn.classList.remove('bg-emerald-600');
-              submitBtn.classList.add('bg-[#4E3227]', 'hover:bg-[#6E4939]');
-            }
-          }, 400);
+          loadUsers().catch(console.warn);
         } else {
           showToast(`⚠️ ${data.error || 'បរាជ័យក្នុងការបង្កើតគណនី'}`);
           setButtonLoading(submitBtn, false);
@@ -1838,15 +1832,13 @@ function initFormListeners() {
             submitBtn.classList.remove('bg-[#4E3227]', 'hover:bg-[#6E4939]');
             submitBtn.classList.add('bg-emerald-600', 'text-white');
           }
+          closeModals();
+          setButtonLoading(submitBtn, false);
+          if (submitBtn) {
+            submitBtn.classList.remove('bg-emerald-600');
+            submitBtn.classList.add('bg-[#4E3227]', 'hover:bg-[#6E4939]');
+          }
           showToast('✓ បានប្តូរពាក្យសម្ងាត់ដោយជោគជ័យ!');
-          setTimeout(() => {
-            closeModals();
-            setButtonLoading(submitBtn, false);
-            if (submitBtn) {
-              submitBtn.classList.remove('bg-emerald-600');
-              submitBtn.classList.add('bg-[#4E3227]', 'hover:bg-[#6E4939]');
-            }
-          }, 400);
         } else {
           showToast(`⚠️ ${data.error || 'បរាជ័យក្នុងការប្តូរពាក្យសម្ងាត់'}`);
           setButtonLoading(submitBtn, false);
