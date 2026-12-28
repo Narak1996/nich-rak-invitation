@@ -1790,52 +1790,25 @@ function initEventListeners() {
 // Silky Eased Smooth Scroll Helper (cancels cleanly on user wheel/touch)
 let activeSmoothScrollRaf = null;
 function smoothScrollToY(targetY, duration = 850) {
-  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    window.scrollTo(0, Math.max(0, targetY));
-    return;
-  }
+  userHasInteractedWithScroll = true;
   if (activeSmoothScrollRaf) {
     cancelAnimationFrame(activeSmoothScrollRaf);
     activeSmoothScrollRaf = null;
   }
 
-  const startY = window.pageYOffset || document.documentElement.scrollTop || 0;
   const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
   const clampedTarget = Math.min(Math.max(0, targetY), maxScroll);
-  const delta = clampedTarget - startY;
-  if (Math.abs(delta) < 2) return;
+  const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const actualDuration = Math.min(1150, Math.max(520, duration));
-  const startTime = performance.now();
-
-  const cancelOnUserInput = () => {
-    if (activeSmoothScrollRaf) {
-      cancelAnimationFrame(activeSmoothScrollRaf);
-      activeSmoothScrollRaf = null;
-    }
-    cleanup();
-  };
-  const cleanup = () => {
-    window.removeEventListener('wheel', cancelOnUserInput);
-    window.removeEventListener('touchstart', cancelOnUserInput);
-  };
-  window.addEventListener('wheel', cancelOnUserInput, { passive: true });
-  window.addEventListener('touchstart', cancelOnUserInput, { passive: true });
-
-  function step(now) {
-    const elapsed = now - startTime;
-    const progress = Math.min(1, elapsed / actualDuration);
-    // Quartic ease-out for silky deceleration
-    const eased = 1 - Math.pow(1 - progress, 4);
-    window.scrollTo(0, startY + delta * eased);
-    if (progress < 1) {
-      activeSmoothScrollRaf = requestAnimationFrame(step);
-    } else {
-      activeSmoothScrollRaf = null;
-      cleanup();
-    }
+  try {
+    window.scrollTo({
+      top: clampedTarget,
+      left: 0,
+      behavior: prefersReduced ? 'instant' : 'smooth'
+    });
+  } catch (e) {
+    window.scrollTo(0, clampedTarget);
   }
-  activeSmoothScrollRaf = requestAnimationFrame(step);
 }
 
 // Open Envelope
@@ -2479,10 +2452,17 @@ function initBottomNavScrollSpy() {
         const targetEl = document.querySelector(targetId);
         if (targetEl) {
           e.preventDefault();
+          userHasInteractedWithScroll = true;
+
+          // Instant active state feedback on tap/click
+          navLinks.forEach(n => n.classList.remove('active'));
+          link.classList.add('active');
+
           const dockHeight = dock ? dock.offsetHeight + 24 : 85;
           const viewportH = window.innerHeight;
           const rect = targetEl.getBoundingClientRect();
-          const targetTop = rect.top + window.pageYOffset;
+          const currentY = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
+          const targetTop = rect.top + currentY;
           const elH = targetEl.offsetHeight;
 
           let finalScroll;
@@ -2494,7 +2474,8 @@ function initBottomNavScrollSpy() {
             finalScroll = targetTop - 20;
           }
 
-          smoothScrollToY(Math.max(0, finalScroll), 820);
+          smoothScrollToY(Math.max(0, finalScroll), 700);
+          link.blur();
 
           // Ensure dock remains visible on user tap
           dock.classList.remove('dock-hidden');
