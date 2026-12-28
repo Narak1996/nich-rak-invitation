@@ -1740,34 +1740,26 @@ function initFormListeners() {
     }
     if (welcome) welcome.classList.add('hidden');
     thread.classList.remove('hidden');
+
+    const gemAvatar = `<div class="w-6 h-6 rounded-full bg-[#1E1F20] border border-[#3C4043] flex items-center justify-center shrink-0 mt-0.5"><svg class="w-3.5 h-3.5" viewBox="0 0 28 28" fill="none"><defs><linearGradient id="gmA" x1="0" y1="0" x2="28" y2="28" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#4285F4"/><stop offset="50%" stop-color="#9B72CB"/><stop offset="100%" stop-color="#D96570"/></linearGradient></defs><path d="M14 2C14.7 8.5 19.5 13.3 26 14C19.5 14.7 14.7 19.5 14 26C13.3 19.5 8.5 14.7 2 14C8.5 13.3 13.3 8.5 14 2Z" fill="url(#gmA)"/></svg></div>`;
+
     thread.innerHTML = aiChatHistory.map((m, idx) => {
       const isUser = m.role === 'user';
-      const refThumbHtml = m.refImage
-        ? `<img src="${m.refImage}" alt="Reference" class="w-20 h-20 rounded-xl object-cover border border-white/40 mb-1.5">`
+      const safeText = escapeHTML(String(m.text || '').trim());
+      if (isUser) {
+        const refThumb = m.refImage
+          ? `<img src="${m.refImage}" alt="Reference" class="w-20 h-20 rounded-xl object-cover border border-white/20 mb-1.5 block">`
+          : '';
+        return `<div class="flex justify-end"><div class="max-w-[85%] px-3.5 py-2 rounded-2xl rounded-br-md bg-[#282A2C] text-[#E3E3E3] leading-relaxed">${refThumb}<div class="whitespace-pre-wrap break-words">${safeText}</div></div></div>`;
+      }
+      const genImg = m.imageUrl
+        ? `<div class="mt-2.5 rounded-2xl overflow-hidden border border-[#3C4043] bg-[#1E1F20] p-2 space-y-2"><img src="${m.imageUrl}" alt="AI Artwork" class="w-full max-w-[270px] max-h-56 object-cover rounded-xl mx-auto shadow-md">${m.imageCaption ? `<div class="text-[10px] text-[#9AA0A6] text-center">${escapeHTML(m.imageCaption)}</div>` : ''}<div class="flex flex-wrap gap-1.5 justify-center pt-1"><button type="button" onclick="implementAiGeneratedImage(${idx}, 'background')" class="px-2.5 py-1 rounded-full bg-[#8AB4F8] hover:bg-[#A8C7FA] text-[#062E6F] text-[10px] font-bold transition cursor-pointer">🖼️ Set Background</button><button type="button" onclick="implementAiGeneratedImage(${idx}, 'gallery')" class="px-2.5 py-1 rounded-full bg-[#282A2C] hover:bg-[#35373A] text-[#E3E3E3] text-[10px] font-semibold transition cursor-pointer">📸 Gallery</button><button type="button" onclick="implementAiGeneratedImage(${idx}, 'couple_photo')" class="px-2.5 py-1 rounded-full bg-[#282A2C] hover:bg-[#35373A] text-[#E3E3E3] text-[10px] font-semibold transition cursor-pointer">💑 Cover</button><a href="${m.imageUrl}" download="gemini-wedding-design.png" class="px-2.5 py-1 rounded-full bg-[#282A2C] hover:bg-[#35373A] text-[#E3E3E3] text-[10px] font-semibold transition">⬇️</a></div></div>`
         : '';
-      const genImgHtml = m.imageUrl
-        ? `
-          <div class="mt-2 rounded-xl overflow-hidden border border-[#C5A059]/60 bg-black/30 p-1.5 space-y-2">
-            <img src="${m.imageUrl}" alt="AI Designed Artwork" class="w-full max-w-[260px] max-h-56 object-cover rounded-lg mx-auto shadow-md">
-            ${m.imageCaption ? `<div class="text-[10px] text-[#FFF2B8]/90 text-center">${escapeHTML(m.imageCaption)}</div>` : ''}
-            <div class="flex flex-wrap gap-1.5 justify-center pt-1">
-              <button type="button" onclick="implementAiGeneratedImage(${idx}, 'background')" class="px-2.5 py-1 rounded-lg bg-[#D4AF37] hover:bg-[#E5C384] text-[#1E4833] text-[10px] font-bold transition cursor-pointer">🖼️ Set Background</button>
-              <button type="button" onclick="implementAiGeneratedImage(${idx}, 'gallery')" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-[10px] font-bold transition cursor-pointer">📸 Add to Gallery</button>
-              <button type="button" onclick="implementAiGeneratedImage(${idx}, 'couple_photo')" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-[10px] font-bold transition cursor-pointer">💑 Couple Photo</button>
-              <a href="${m.imageUrl}" download="ai-wedding-design.png" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white text-[10px] font-semibold transition">⬇️ Download</a>
-            </div>
-          </div>`
-        : '';
-      return `
-        <div class="flex ${isUser ? 'justify-end' : 'justify-start'}">
-          <div class="${isUser ? 'bg-[#D4AF37] text-[#1E4833] font-semibold' : 'bg-white/12 text-[#FFF8DC] border border-white/15'} max-w-[92%] px-3 py-2 rounded-2xl leading-relaxed whitespace-pre-wrap break-words">
-            ${refThumbHtml}
-            <div>${escapeHTML(m.text)}</div>
-            ${genImgHtml}
-          </div>
-        </div>`;
+      return `<div class="flex items-start gap-2.5">${gemAvatar}<div class="flex-1 min-w-0 text-[#E3E3E3] leading-relaxed"><div class="whitespace-pre-wrap break-words">${safeText}</div>${genImg}</div></div>`;
     }).join('');
-    const scroller = thread.parentElement || thread; scroller.scrollTop = scroller.scrollHeight;
+
+    const scroller = thread.parentElement || thread;
+    scroller.scrollTop = scroller.scrollHeight;
   }
 
   // Reference image upload handler (Gemini Vision)
@@ -2046,7 +2038,47 @@ function initFormListeners() {
 
     const savedLocalKey = localStorage.getItem('gemini_theme_api_key') || '';
     const savedLocalModel = localStorage.getItem('gemini_theme_model') || 'gemini-2.5-flash';
-    if (modelSel) modelSel.value = savedLocalModel;
+    if (modelSel) {
+      modelSel.value = savedLocalModel;
+      modelSel.addEventListener('change', () => {
+        localStorage.setItem('gemini_theme_model', modelSel.value);
+        showToast(`✓ Model switched to ${modelSel.value}`);
+      });
+    }
+    const syncModelsBtn = document.getElementById('btn-ai-refresh-models');
+    if (syncModelsBtn && modelSel) {
+      syncModelsBtn.addEventListener('click', async () => {
+        const keyToUse = (keyInput?.value || '').trim() || localStorage.getItem('gemini_theme_api_key') || '';
+        if (!keyToUse) {
+          showToast('សូមបញ្ចូល Gemini API Key ជាមុនសិន!', 'info');
+          return;
+        }
+        syncModelsBtn.disabled = true;
+        syncModelsBtn.textContent = '...';
+        try {
+          const r = await fetch('/api/ai/models', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ apiKey: keyToUse })
+          });
+          const d = await r.json();
+          if (r.ok && Array.isArray(d.models) && d.models.length > 0) {
+            const prev = modelSel.value;
+            modelSel.innerHTML = d.models.map(m => `<option value="${escapeHTML(m.id)}">${escapeHTML(m.displayName)} (${escapeHTML(m.id)})</option>`).join('');
+            if (d.models.some(m => m.id === prev)) modelSel.value = prev;
+            localStorage.setItem('gemini_theme_model', modelSel.value);
+            showToast(`✓ Loaded ${d.models.length} Gemini models from your account!`);
+          } else {
+            showToast(d.error || 'Could not load models for this key', 'error');
+          }
+        } catch (e) {
+          showToast('Failed to fetch models', 'error');
+        } finally {
+          syncModelsBtn.disabled = false;
+          syncModelsBtn.textContent = '🔄 Sync';
+        }
+      });
+    }
     if (savedLocalKey) {
       if (keyInput) keyInput.placeholder = '••••••••' + savedLocalKey.slice(-4) + ' (Connected)';
       if (provBadge) provBadge.textContent = '✨ Gemini AI Ready';

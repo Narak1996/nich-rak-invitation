@@ -788,6 +788,13 @@ function generateThemeWithBuiltInAgent(prompt, currentTheme) {
         reply: 'នេះជាពាក្យស្លោកមង្គលការដ៏ផ្អែមល្ហែម៖ ១) «សេចក្ដីស្រឡាញ់ពិត គឺការកាន់ដៃគ្នាដើរឆ្លងកាត់គ្រប់រដូវកាលដោយក្ដីសុខ និងភាពស្មោះត្រង់» ២) "Two hearts, one journey, forever intertwined in love." — អ្នកអាចចម្លងដាក់ក្នុងផ្នែក Couple Quote បាន!'
       };
     }
+    if (/gemini|api key|pro|model|403|quota|free tier/.test(text)) {
+      return {
+        shouldUpdateTheme: false,
+        theme: null,
+        reply: '🔑 Gemini API Key របស់អ្នកអាចប្រើជាមួយ Gemini 2.5 Pro, 2.5 Flash, 2.5 Flash-Lite, 2.0 Flash ឬ 1.5 Pro/Flash បាន។ ប្រសិនបើឃើញកំហុស HTTP 403 ("free tier is not available for this project") សូមបើក Google AI Studio → បង្កើត API Key ក្នុង Project ថ្មី ឬបើក Billing លើ Google Cloud Project នោះ ហើយសាកជ្រើស Model ផ្សេងក្នុងប្រអប់ Model ខាងលើ!'
+      };
+    }
     if (/gallery|photo|រូបភាព/.test(text)) {
       return {
         shouldUpdateTheme: false,
@@ -1223,6 +1230,32 @@ Theme schema keys: concept ("khmer"|"chinese"|"modern"|"cute"|"cartoon"), primar
   return null;
 }
 
+app.post('/api/ai/models', requireAdmin, async (req, res) => {
+  try {
+    const stored = readJSON(WEDDING_FILE) || {};
+    const geminiKey = String(req.body?.apiKey || stored.ai?.geminiApiKey || process.env.GEMINI_API_KEY || '').trim();
+    if (!geminiKey) {
+      return res.json({ success: true, models: [] });
+    }
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(geminiKey)}`);
+    if (!r.ok) {
+      const errTxt = await r.text().catch(() => '');
+      return res.status(r.status).json({ error: `HTTP ${r.status}: ${errTxt.slice(0, 180)}` });
+    }
+    const data = await r.json();
+    const list = (data.models || [])
+      .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
+      .map(m => ({
+        id: String(m.name || '').replace(/^models\//, ''),
+        displayName: m.displayName || String(m.name || '').replace(/^models\//, '')
+      }))
+      .filter(m => /^gemini-/i.test(m.id));
+    return res.json({ success: true, models: list });
+  } catch (err) {
+    return res.status(500).json({ error: err.message });
+  }
+});
+
 app.get('/api/ai/status', requireAdmin, (req, res) => {
   const saved = readJSON(WEDDING_FILE)?.ai || {};
   const hasSavedKey = Boolean(saved.geminiApiKey && String(saved.geminiApiKey).trim());
@@ -1323,7 +1356,7 @@ app.post('/api/ai/theme-agent', requireAdmin, async (req, res) => {
       generatedImage,
       reply: result.reply,
       summary: result.reply,
-      warning: llmError ? `Gemini API note: ${llmError}` : undefined
+      warning: llmError ? `Gemini API Error: ${llmError}` : undefined
     });
   } catch (err) {
     console.error('[AI Theme Agent] Error:', err);
