@@ -36,7 +36,8 @@ let dbInitPromise = null;
 let lastDbAttempt = 0;
 function ensureDB() {
   const now = Date.now();
-  if (!dbInitPromise || (!db.isDBConnected() && now - lastDbAttempt > 5000)) {
+  const hasMongo = Boolean(process.env.MONGODB_URI && process.env.MONGODB_URI.trim());
+  if (!dbInitPromise || (hasMongo && !db.isDBConnected() && now - lastDbAttempt > 5000)) {
     lastDbAttempt = now;
     dbInitPromise = db.initDB();
   }
@@ -694,14 +695,25 @@ app.put('/api/wedding', requireAdmin, async (req, res) => {
   };
   await db.saveWedding(updated);
   // Persist to Google Sheets so updates survive Vercel serverless cold starts
+  let sheetsSyncResult = { success: true };
   if (sheets.isConfigured()) {
     try {
-      await sheets.saveWeddingToSheet(updated);
+      sheetsSyncResult = await sheets.saveWeddingToSheet(updated);
+      if (sheetsSyncResult && sheetsSyncResult.success === false) {
+        console.warn('[Sheets] saveWedding failed:', sheetsSyncResult.error);
+      }
     } catch (e) {
+      sheetsSyncResult = { success: false, error: e.message };
       console.warn('[Sheets] saveWedding error:', e.message);
     }
   }
-  res.json({ success: true, message: 'Wedding information updated', data: updated });
+  res.json({
+    success: true,
+    message: 'Wedding information updated',
+    sheetsSynced: Boolean(sheetsSyncResult && sheetsSyncResult.success !== false),
+    sheetsError: sheetsSyncResult && sheetsSyncResult.success === false ? sheetsSyncResult.error : undefined,
+    data: updated
+  });
 });
 
 // Public / Live Preview: Quick Theme Switcher

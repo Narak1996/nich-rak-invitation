@@ -222,10 +222,12 @@ async function fetchAllFromSheet() {
   const cfg = getConfig();
 
   try {
-    const fetchUrl = cfg.sheetUrl.includes('?') ? `${cfg.sheetUrl}&action=getAll` : `${cfg.sheetUrl}?action=getAll`;
+    const sep = cfg.sheetUrl.includes('?') ? '&' : '?';
+    const fetchUrl = `${cfg.sheetUrl}${sep}action=getAll&_t=${Date.now()}`;
     const res = await fetch(fetchUrl, {
       method: 'GET',
-      headers: { 'Accept': 'application/json' },
+      headers: { 'Accept': 'application/json', 'Cache-Control': 'no-cache' },
+      cache: 'no-store',
       redirect: 'follow'
     });
 
@@ -324,10 +326,12 @@ async function fetchWeddingFromSheet() {
   const cfg = getConfig();
 
   try {
-    const fetchUrl = cfg.sheetUrl.includes('?') ? `${cfg.sheetUrl}&action=getWedding` : `${cfg.sheetUrl}?action=getWedding`;
+    const sep = cfg.sheetUrl.includes('?') ? '&' : '?';
+    const fetchUrl = `${cfg.sheetUrl}${sep}action=getWedding&_t=${Date.now()}`;
     const res = await fetch(fetchUrl, {
       method: 'GET',
-      headers: { 'Accept': 'application/json' },
+      headers: { 'Accept': 'application/json', 'Cache-Control': 'no-cache' },
+      cache: 'no-store',
       redirect: 'follow'
     });
 
@@ -481,13 +485,15 @@ async function deleteWish(id) {
 
 // Save Wedding Settings
 async function saveWeddingToSheet(wedding) {
-  if (!isConfigured()) return;
+  if (!isConfigured()) return { success: true, skipped: true };
   const safeWedding = { ...wedding };
   delete safeWedding.admin;
   try {
-    await postToSheet('saveWedding', { wedding: safeWedding });
+    const result = await postToSheet('saveWedding', { wedding: safeWedding });
+    return result || { success: false, error: 'Empty response from Google Sheets' };
   } catch (e) {
     console.warn('[Sheets] saveWeddingToSheet error:', e.message);
+    return { success: false, error: e.message };
   }
 }
 
@@ -1035,7 +1041,8 @@ function syncGuests(guests) {
   const sheet = getOrCreateSheet(SHEET_NAMES.GUESTS, HEADERS.GUESTS, COLORS.GUESTS);
   const lastRow = sheet.getLastRow();
   if (lastRow > 1) {
-    sheet.deleteRows(2, lastRow - 1);
+    const colsToClear = Math.max(headers.length, sheet.getLastColumn(), 1);
+    sheet.getRange(2, 1, lastRow - 1, colsToClear).clearContent().clearFormat();
   }
   if (Array.isArray(guests) && guests.length > 0) {
     const rows = guests.map(guestToRow);
@@ -1078,7 +1085,8 @@ function syncWishes(wishes) {
   const sheet = getOrCreateSheet(SHEET_NAMES.WISHES, HEADERS.WISHES, COLORS.WISHES);
   const lastRow = sheet.getLastRow();
   if (lastRow > 1) {
-    sheet.deleteRows(2, lastRow - 1);
+    const colsToClear = Math.max(headers.length, sheet.getLastColumn(), 1);
+    sheet.getRange(2, 1, lastRow - 1, colsToClear).clearContent().clearFormat();
   }
   if (Array.isArray(wishes) && wishes.length > 0) {
     const rows = wishes.map(wishToRow);
@@ -1175,7 +1183,8 @@ function writeSheetTable(name, headers, color, rows, colWidths) {
 
   const lastRow = sheet.getLastRow();
   if (lastRow > 1) {
-    sheet.deleteRows(2, lastRow - 1);
+    const colsToClear = Math.max(headers.length, sheet.getLastColumn(), 1);
+    sheet.getRange(2, 1, lastRow - 1, colsToClear).clearContent().clearFormat();
   }
   if (rows && rows.length > 0) {
     const range = sheet.getRange(2, 1, rows.length, headers.length);
@@ -1418,7 +1427,8 @@ function syncUsers(users) {
   const sheet = getOrCreateSheet(SHEET_NAMES.USERS, HEADERS.USERS, COLORS.USERS);
   const lastRow = sheet.getLastRow();
   if (lastRow > 1) {
-    sheet.deleteRows(2, lastRow - 1);
+    const colsToClear = Math.max(headers.length, sheet.getLastColumn(), 1);
+    sheet.getRange(2, 1, lastRow - 1, colsToClear).clearContent().clearFormat();
   }
   if (Array.isArray(users) && users.length > 0) {
     const rows = users.map(userToRow);

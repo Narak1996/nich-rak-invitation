@@ -2002,7 +2002,11 @@ function initFormListeners() {
           const result = await res.json().catch(() => ({}));
           weddingData = result.data || payload;
           populateThemeConfigUI(weddingData.theme);
-          showToast('✓ បានរក្សាទុក Theme Config ជោគជ័យ!');
+          if (result.sheetsSynced === false) {
+            showToast(`⚠️ រក្សាទុកក្នុង Server រួចរាល់ តែ Google Sheet មានបញ្ហា: ${result.sheetsError || 'Sync failed'} — សូម Update Google Apps Script`, 'error');
+          } else {
+            showToast('✓ បានរក្សាទុក Theme Config ជោគជ័យ!');
+          }
         } else {
           const errData = await res.json().catch(() => ({}));
           showToast(errData.error || 'មិនអាចរក្សាទុក Theme Config បានទេ', 'error');
