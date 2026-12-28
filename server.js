@@ -1152,11 +1152,20 @@ Theme schema keys: concept ("khmer"|"chinese"|"modern"|"cute"|"cartoon"), primar
   const historyText = recentHistory.map(m => `${m.role === 'user' ? 'User' : 'Assistant'}: ${m.text}`).join('\n');
   const userMsg = `Current theme config: ${JSON.stringify(currentTheme || AI_THEME_DEFAULTS)}\n${historyText ? `Recent conversation:\n${historyText}\n` : ''}Latest user message: ${prompt}`;
 
-  // 1. Try Gemini API (supports multimodal text + reference image!)
+  // 1. Try Gemini API with automatic fallback across free-tier models on 429/403/404
   const geminiKey = String(apiKeyOverride || process.env.GEMINI_API_KEY || '').trim();
   if (geminiKey) {
-    const model = String(modelOverride || process.env.GEMINI_MODEL || 'gemini-2.5-flash').trim();
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(geminiKey)}`;
+    const primaryModel = String(modelOverride || process.env.GEMINI_MODEL || 'gemini-2.5-flash').trim();
+    const fallbackPool = [
+      primaryModel,
+      'gemini-2.5-flash',
+      'gemini-2.5-flash-lite',
+      'gemini-2.0-flash',
+      'gemini-2.0-flash-lite',
+      'gemini-1.5-flash'
+    ];
+    const modelsToTry = [...new Set(fallbackPool.filter(Boolean))];
+
     const parts = [{ text: `${systemPrompt}\n\n${userMsg}` }];
     if (referenceImage && typeof referenceImage === 'string' && referenceImage.startsWith('data:image/')) {
       const match = referenceImage.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
@@ -1164,32 +1173,45 @@ Theme schema keys: concept ("khmer"|"chinese"|"modern"|"cute"|"cartoon"), primar
         parts.push({ inlineData: { mimeType: match[1], data: match[2] } });
       }
     }
-    const r = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ role: 'user', parts }],
-        generationConfig: { responseMimeType: 'application/json', temperature: 0.7 }
-      })
-    });
-    if (r.ok) {
-      const data = await r.json();
-      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
-      const parsed = JSON.parse(rawText);
-      const shouldUpdate = Boolean(parsed.shouldUpdateTheme && parsed.theme);
-      return {
-        provider: 'gemini',
-        shouldUpdateTheme: shouldUpdate,
-        theme: shouldUpdate ? normalizeAiThemeConfig(parsed.theme, currentTheme) : null,
-        generateImagePrompt: typeof parsed.generateImagePrompt === 'string' && parsed.generateImagePrompt.trim() ? parsed.generateImagePrompt.trim() : null,
-        imageTarget: parsed.imageTarget || 'background',
-        updateQuotes: parsed.updateQuotes && (parsed.updateQuotes.quote_kh || parsed.updateQuotes.quote_en) ? parsed.updateQuotes : null,
-        reply: parsed.reply || parsed.summary || '✨ Done!'
-      };
-    } else {
-      const errBody = await r.text().catch(() => '');
-      throw new Error(`HTTP ${r.status} ${errBody.slice(0, 120)}`);
+
+    let lastErr = '';
+    for (const model of modelsToTry) {
+      try {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(geminiKey)}`;
+        const r = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ role: 'user', parts }],
+            generationConfig: { responseMimeType: 'application/json', temperature: 0.7 }
+          })
+        });
+        if (r.ok) {
+          const data = await r.json();
+          const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          const parsed = JSON.parse(rawText);
+          const shouldUpdate = Boolean(parsed.shouldUpdateTheme && parsed.theme);
+          return {
+            provider: 'gemini',
+            usedModel: model,
+            shouldUpdateTheme: shouldUpdate,
+            theme: shouldUpdate ? normalizeAiThemeConfig(parsed.theme, currentTheme) : null,
+            generateImagePrompt: typeof parsed.generateImagePrompt === 'string' && parsed.generateImagePrompt.trim() ? parsed.generateImagePrompt.trim() : null,
+            imageTarget: parsed.imageTarget || 'background',
+            updateQuotes: parsed.updateQuotes && (parsed.updateQuotes.quote_kh || parsed.updateQuotes.quote_en) ? parsed.updateQuotes : null,
+            reply: parsed.reply || parsed.summary || '✨ Done!'
+          };
+        } else {
+          const errBody = await r.text().catch(() => '');
+          lastErr = `${model} → HTTP ${r.status} ${errBody.slice(0, 120)}`;
+          if (r.status === 401) break; // Invalid key, don't retry
+          continue; // Retry next model on 429/403/404/503
+        }
+      } catch (e) {
+        lastErr = `${model} → ${e.message}`;
+      }
     }
+    if (lastErr) throw new Error(lastErr);
   }
 
   // 2. Try OpenAI API if configured
@@ -1250,6 +1272,15 @@ app.post('/api/ai/models', requireAdmin, async (req, res) => {
         displayName: m.displayName || String(m.name || '').replace(/^models\//, '')
       }))
       .filter(m => /^gemini-/i.test(m.id));
+    const priority = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash', 'gemini-2.0-flash-lite', 'gemini-2.5-pro', 'gemini-1.5-flash', 'gemini-1.5-pro'];
+    list.sort((a, b) => {
+      const ia = priority.indexOf(a.id);
+      const ib = priority.indexOf(b.id);
+      if (ia !== -1 && ib !== -1) return ia - ib;
+      if (ia !== -1) return -1;
+      if (ib !== -1) return 1;
+      return a.id.localeCompare(b.id);
+    });
     return res.json({ success: true, models: list });
   } catch (err) {
     return res.status(500).json({ error: err.message });
@@ -1350,6 +1381,7 @@ app.post('/api/ai/theme-agent', requireAdmin, async (req, res) => {
     return res.json({
       success: true,
       provider: result.provider,
+      usedModel: result.usedModel || null,
       shouldUpdateTheme: Boolean(result.shouldUpdateTheme && result.theme),
       theme: result.theme || null,
       updateQuotes: result.updateQuotes || null,

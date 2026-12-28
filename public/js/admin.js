@@ -1842,7 +1842,7 @@ function initFormListeners() {
         renderAiChatThread();
 
         if (provBadge) {
-          const labels = { gemini: '✨ Gemini AI', openai: '✨ OpenAI', 'builtin-agent': '🤖 Smart AI Agent' };
+          const labels = { gemini: data.usedModel ? `✨ ${data.usedModel}` : '✨ Gemini AI', openai: '✨ OpenAI', 'builtin-agent': '🤖 Smart AI Agent' };
           provBadge.textContent = labels[data.provider] || '🤖 AI Agent';
         }
 
