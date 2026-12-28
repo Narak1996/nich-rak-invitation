@@ -512,6 +512,57 @@
               </div>
             </div>
 
+            <!-- 0. AI Theme Agent Prompt Box -->
+            <div class="p-4 rounded-2xl bg-gradient-to-br from-[#1E4833] via-[#25543D] to-[#163626] text-white shadow-md border border-[#C5A059]/60 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="w-7 h-7 rounded-full bg-[#C5A059]/25 border border-[#C5A059]/70 flex items-center justify-center text-sm">✨</span>
+                  <div>
+                    <h4 class="font-bold text-xs text-[#FFF2B8] tracking-wide">AI Theme Agent — បញ្ជា AI បង្កើតរចនាបថ</h4>
+                    <p class="text-[10px] text-white/75">វាយពាក្យបញ្ជាជាភាសាខ្មែរ ឬអង់គ្លេស (ឧ. ពណ៌, Concept, Border, Icon, Animation)</p>
+                  </div>
+                </div>
+                <span id="ai-theme-provider-badge" class="px-2.5 py-0.5 rounded-full bg-white/15 border border-white/20 text-[10px] font-semibold text-[#FFF2B8]">
+                  🤖 Ready
+                </span>
+              </div>
+
+              <div class="flex flex-col sm:flex-row gap-2">
+                <input
+                  type="text"
+                  id="ai-theme-prompt-input"
+                  placeholder="ឧ. ស្បែកផ្កាឈូកគួរឱ្យស្រឡាញ់ ជ្រុងមូល មានបេះដូងធ្លាក់ ឬ Dark royal navy gold with diamond icons..."
+                  class="flex-1 px-3.5 py-2.5 text-xs rounded-xl bg-white/95 text-[#2C2420] placeholder-[#7A6F68] border border-[#C5A059]/50 focus:outline-none focus:ring-2 focus:ring-[#C5A059]"
+                >
+                <button
+                  type="button"
+                  id="btn-ai-theme-generate"
+                  class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#C5A059] hover:from-[#E5C384] hover:to-[#D4AF37] text-[#1E4833] font-bold text-xs shadow-sm transition cursor-pointer shrink-0 flex items-center justify-center gap-1.5"
+                >
+                  <span>✨ Generate Theme</span>
+                </button>
+              </div>
+
+              <!-- Quick AI Prompt Chips -->
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" class="ai-prompt-chip px-2.5 py-1 rounded-full bg-white/12 hover:bg-white/22 border border-white/20 text-[10px] font-semibold text-white transition cursor-pointer" data-prompt="Cute pastel sakura pink wedding, extra round corners, dashed border, hearts falling, lively animation">🌸 Cute Sakura Pink</button>
+                <button type="button" class="ai-prompt-chip px-2.5 py-1 rounded-full bg-white/12 hover:bg-white/22 border border-white/20 text-[10px] font-semibold text-white transition cursor-pointer" data-prompt="Dark royal midnight navy and gold gala, diamond icons, gradient background, sparkles falling">🌙 Midnight Gold</button>
+                <button type="button" class="ai-prompt-chip px-2.5 py-1 rounded-full bg-white/12 hover:bg-white/22 border border-white/20 text-[10px] font-semibold text-white transition cursor-pointer" data-prompt="Traditional Chinese imperial crimson and gold wedding, double border, chinese silk, lanterns falling">囍 Chinese Silk</button>
+                <button type="button" class="ai-prompt-chip px-2.5 py-1 rounded-full bg-white/12 hover:bg-white/22 border border-white/20 text-[10px] font-semibold text-white transition cursor-pointer" data-prompt="Playful cartoon wedding, bold thick borders, colorful polka dots, confetti falling, lively animation">🎨 Cartoon Pop</button>
+                <button type="button" class="ai-prompt-chip px-2.5 py-1 rounded-full bg-white/12 hover:bg-white/22 border border-white/20 text-[10px] font-semibold text-white transition cursor-pointer" data-prompt="Clean modern minimalist editorial wedding, sharp corners, thin border, grid background, mono icons, subtle animation">🤍 Minimal Modern</button>
+                <button type="button" class="ai-prompt-chip px-2.5 py-1 rounded-full bg-white/12 hover:bg-white/22 border border-white/20 text-[10px] font-semibold text-white transition cursor-pointer" data-prompt="Royal Khmer traditional emerald green and gold, khmer silk background, petals falling">🪷 Royal Khmer</button>
+              </div>
+
+              <!-- AI Agent Response Banner -->
+              <div id="ai-theme-response-box" class="hidden p-2.5 rounded-xl bg-black/25 border border-[#C5A059]/40 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                <span id="ai-theme-response-text" class="text-[#FFF8DC] leading-snug flex-1"></span>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" id="btn-ai-theme-undo" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-[10px] font-bold transition cursor-pointer">↩️ Undo</button>
+                  <button type="button" id="btn-ai-theme-publish" class="px-2.5 py-1 rounded-lg bg-[#D4AF37] hover:bg-[#E5C384] text-[#1E4833] text-[10px] font-bold transition cursor-pointer">💾 Save Live</button>
+                </div>
+              </div>
+            </div>
+
             <!-- 1. Concept Selector -->
             <div>
               <div class="flex items-center justify-between mb-2">
@@ -1713,6 +1764,6 @@
   <div id="toast-notice" class="toast-notice"></div>
 
   <!-- Admin JS Script -->
-  <script src="/js/admin.js?v=20261228_theme_config"></script>
+  <script src="/js/admin.js?v=20261228_ai_agent"></script>
 </body>
 </html>

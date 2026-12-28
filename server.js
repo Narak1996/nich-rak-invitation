@@ -705,6 +705,367 @@ app.post('/api/wedding/quick-style', (req, res) => {
   res.json({ success: true, theme: current.theme });
 });
 
+// ================= AI THEME AGENT (Gemini / OpenAI + Built-in Smart Bilingual Engine) =================
+const AI_THEME_DEFAULTS = {
+  concept: 'khmer',
+  primaryColor: '#1E4833',
+  accentColor: '#C5A059',
+  secondaryColor: '#2D5A43',
+  bgColor: '#FAF6ED',
+  cardBgColor: '#FFFFFF',
+  textColor: '#2C2420',
+  borderRadius: 24,
+  borderWidth: 2,
+  borderStyle: 'solid',
+  backgroundStyle: 'floral-glow',
+  backgroundImage: '',
+  iconStyle: 'animated-svg',
+  iconShape: 'circle',
+  animationLevel: 'normal',
+  fallingEffect: 'petals'
+};
+
+function sanitizeHexColor(val, fallback) {
+  const s = String(val || '').trim();
+  return /^#[0-9a-fA-F]{6}$/.test(s) ? s.toUpperCase() : fallback;
+}
+
+function normalizeAiThemeConfig(candidate, baseTheme) {
+  const base = { ...AI_THEME_DEFAULTS, ...(baseTheme || {}) };
+  const raw = { ...base, ...(candidate || {}) };
+  const concepts = ['khmer', 'chinese', 'modern', 'cute', 'cartoon'];
+  const borderStyles = ['solid', 'double', 'dashed', 'dotted'];
+  const bgStyles = ['floral-glow', 'solid', 'gradient', 'pattern-dots', 'pattern-grid', 'khmer-silk', 'chinese-silk', 'custom-image'];
+  const iconStyles = ['animated-svg', 'gold-outline', 'pastel-pop', 'minimal-mono'];
+  const iconShapes = ['circle', 'rounded', 'diamond', 'pill', 'none'];
+  const animLevels = ['lively', 'normal', 'subtle', 'none'];
+  const fallingEffects = ['petals', 'hearts', 'sparkles', 'lanterns', 'confetti', 'none'];
+
+  return {
+    concept: concepts.includes(raw.concept) ? raw.concept : base.concept,
+    primaryColor: sanitizeHexColor(raw.primaryColor, base.primaryColor),
+    accentColor: sanitizeHexColor(raw.accentColor, base.accentColor),
+    secondaryColor: sanitizeHexColor(raw.secondaryColor, base.secondaryColor),
+    bgColor: sanitizeHexColor(raw.bgColor, base.bgColor),
+    cardBgColor: sanitizeHexColor(raw.cardBgColor, base.cardBgColor),
+    textColor: sanitizeHexColor(raw.textColor, base.textColor),
+    borderRadius: Math.max(0, Math.min(40, Math.round(Number(raw.borderRadius ?? base.borderRadius) || 0))),
+    borderWidth: Math.max(0, Math.min(6, Math.round(Number(raw.borderWidth ?? base.borderWidth) || 0))),
+    borderStyle: borderStyles.includes(raw.borderStyle) ? raw.borderStyle : base.borderStyle,
+    backgroundStyle: bgStyles.includes(raw.backgroundStyle) ? raw.backgroundStyle : base.backgroundStyle,
+    backgroundImage: typeof raw.backgroundImage === 'string' ? raw.backgroundImage.trim() : (base.backgroundImage || ''),
+    iconStyle: iconStyles.includes(raw.iconStyle) ? raw.iconStyle : base.iconStyle,
+    iconShape: iconShapes.includes(raw.iconShape) ? raw.iconShape : base.iconShape,
+    animationLevel: animLevels.includes(raw.animationLevel) ? raw.animationLevel : base.animationLevel,
+    fallingEffect: fallingEffects.includes(raw.fallingEffect) ? raw.fallingEffect : base.fallingEffect
+  };
+}
+
+function generateThemeWithBuiltInAgent(prompt, currentTheme) {
+  const text = String(prompt || '').toLowerCase();
+  const next = normalizeAiThemeConfig({}, currentTheme);
+  const notes = [];
+
+  // 1. Concept detection
+  if (/cartoon|comic|តុក្កតា|playful|pop art/.test(text)) {
+    Object.assign(next, {
+      concept: 'cartoon',
+      primaryColor: '#1D4ED8', accentColor: '#F59E0B', secondaryColor: '#EF4444',
+      bgColor: '#FEFCE8', cardBgColor: '#FFFFFF', textColor: '#111827',
+      borderRadius: 20, borderWidth: 4, borderStyle: 'solid',
+      backgroundStyle: 'pattern-dots', iconStyle: 'pastel-pop', iconShape: 'rounded',
+      animationLevel: 'lively', fallingEffect: 'confetti'
+    });
+    notes.push('Cartoon concept with bold comic borders & confetti');
+  } else if (/cute|kawaii|sweet|sakura|pastel|គួរឱ្យស្រឡាញ់|ផ្អែមល្ហែម/.test(text)) {
+    Object.assign(next, {
+      concept: 'cute',
+      primaryColor: '#DB2777', accentColor: '#F472B6', secondaryColor: '#EC4899',
+      bgColor: '#FFF5F8', cardBgColor: '#FFFFFF', textColor: '#4A1D33',
+      borderRadius: 34, borderWidth: 2, borderStyle: 'dashed',
+      backgroundStyle: 'pattern-dots', iconStyle: 'pastel-pop', iconShape: 'pill',
+      animationLevel: 'lively', fallingEffect: 'hearts'
+    });
+    notes.push('Cute pastel concept with soft rounded borders & hearts');
+  } else if (/chinese|ចិន|double happiness|囍|red packet|lunar|imperial/.test(text)) {
+    Object.assign(next, {
+      concept: 'chinese',
+      primaryColor: '#8C1D2F', accentColor: '#D4AF37', secondaryColor: '#B91C1C',
+      bgColor: '#FDF6EC', cardBgColor: '#FFFBF5', textColor: '#3B181E',
+      borderRadius: 16, borderWidth: 3, borderStyle: 'double',
+      backgroundStyle: 'chinese-silk', iconStyle: 'gold-outline', iconShape: 'diamond',
+      animationLevel: 'normal', fallingEffect: 'lanterns'
+    });
+    notes.push('Chinese imperial silk concept with crimson-gold double borders');
+  } else if (/modern|minimal|clean|editorial|sleek|ទំនើប|សាមញ្ញ/.test(text)) {
+    Object.assign(next, {
+      concept: 'modern',
+      primaryColor: '#0F172A', accentColor: '#94A3B8', secondaryColor: '#334155',
+      bgColor: '#F8FAFC', cardBgColor: '#FFFFFF', textColor: '#1E293B',
+      borderRadius: 14, borderWidth: 1, borderStyle: 'solid',
+      backgroundStyle: 'pattern-grid', iconStyle: 'minimal-mono', iconShape: 'rounded',
+      animationLevel: 'subtle', fallingEffect: 'sparkles'
+    });
+    notes.push('Modern editorial concept with crisp lines & subtle sparkles');
+  } else if (/khmer|ខ្មែរ|angkor|romduol|ប្រពៃណី|traditional/.test(text)) {
+    Object.assign(next, {
+      concept: 'khmer',
+      primaryColor: '#1E4833', accentColor: '#C5A059', secondaryColor: '#2D5A43',
+      bgColor: '#FAF6ED', cardBgColor: '#FFFFFF', textColor: '#2C2420',
+      borderRadius: 24, borderWidth: 2, borderStyle: 'solid',
+      backgroundStyle: 'khmer-silk', iconStyle: 'animated-svg', iconShape: 'circle',
+      animationLevel: 'normal', fallingEffect: 'petals'
+    });
+    notes.push('Traditional Khmer emerald & gold concept');
+  }
+
+  // 2. Color mood overrides
+  if (/midnight|dark|night|galaxy|navy|រាត្រី|ងងឹត|ខៀវចាស់/.test(text)) {
+    Object.assign(next, {
+      primaryColor: '#E5C384', accentColor: '#F7E8C8', secondaryColor: '#38BDF8',
+      bgColor: '#0B1324', cardBgColor: '#111E38', textColor: '#F1F5F9',
+      backgroundStyle: 'gradient', iconStyle: 'gold-outline', fallingEffect: 'sparkles'
+    });
+    notes.push('Midnight dark gala palette with gilded gold');
+  } else if (/pink|rose|blush|ផ្កាឈូក|កុលាប/.test(text)) {
+    Object.assign(next, {
+      primaryColor: '#BE185D', accentColor: '#F472B6', secondaryColor: '#E11D48',
+      bgColor: '#FFF5F7', cardBgColor: '#FFFFFF', textColor: '#3D1C2A'
+    });
+    notes.push('Romantic rose & blush palette');
+  } else if (/lavender|purple|violet|lilac|ស្វាយ/.test(text)) {
+    Object.assign(next, {
+      primaryColor: '#6D28D9', accentColor: '#C084FC', secondaryColor: '#7C3AED',
+      bgColor: '#FAF5FF', cardBgColor: '#FFFFFF', textColor: '#2E1065'
+    });
+    notes.push('Dreamy lavender & royal violet palette');
+  } else if (/ocean|sky|aqua|teal|blue|ខៀវ|សមុទ្រ/.test(text)) {
+    Object.assign(next, {
+      primaryColor: '#0369A1', accentColor: '#38BDF8', secondaryColor: '#0284C7',
+      bgColor: '#F0F9FF', cardBgColor: '#FFFFFF', textColor: '#0C4A6E'
+    });
+    notes.push('Serene ocean & sky blue palette');
+  } else if (/sunset|peach|coral|orange|warm|ទឹកក្រូច/.test(text)) {
+    Object.assign(next, {
+      primaryColor: '#C2410C', accentColor: '#FB923C', secondaryColor: '#EA580C',
+      bgColor: '#FFF7ED', cardBgColor: '#FFFFFF', textColor: '#431407'
+    });
+    notes.push('Warm sunset peach & coral palette');
+  } else if (/red|crimson|burgundy|maroon|ក្រហម/.test(text)) {
+    Object.assign(next, {
+      primaryColor: '#991B1B', accentColor: '#D4AF37', secondaryColor: '#B91C1C',
+      bgColor: '#FEF2F2', cardBgColor: '#FFFFFF', textColor: '#450A0A'
+    });
+    notes.push('Crimson & antique gold palette');
+  } else if (/emerald|sage|forest|green|បៃតង/.test(text)) {
+    Object.assign(next, {
+      primaryColor: '#1E4833', accentColor: '#C5A059', secondaryColor: '#2D5A43',
+      bgColor: '#F4F9F6', cardBgColor: '#FFFFFF', textColor: '#1B3326'
+    });
+    notes.push('Emerald & sage botanical palette');
+  } else if (/gold|luxury|champagne|មាស/.test(text)) {
+    Object.assign(next, {
+      primaryColor: '#92671D', accentColor: '#D4AF37', secondaryColor: '#B4832C',
+      bgColor: '#FCF9F0', cardBgColor: '#FFFFFF', textColor: '#3B2A10'
+    });
+    notes.push('Champagne gold luxury palette');
+  }
+
+  // Explicit hex colors in prompt
+  const hexes = String(prompt || '').match(/#[0-9a-fA-F]{6}/g);
+  if (hexes && hexes.length >= 1) {
+    next.primaryColor = hexes[0].toUpperCase();
+    if (hexes[1]) next.accentColor = hexes[1].toUpperCase();
+    if (hexes[2]) next.bgColor = hexes[2].toUpperCase();
+    notes.push(`Applied custom hex color(s): ${hexes.slice(0, 3).join(', ')}`);
+  }
+
+  // 3. Border Radius / Width / Style
+  const radiusNum = text.match(/radiuss*[:=]?s*(d{1,2})/);
+  if (radiusNum) {
+    next.borderRadius = Math.max(0, Math.min(40, parseInt(radiusNum[1], 10)));
+  } else if (/sharp|square|flat corner|ជ្រុង/.test(text)) {
+    next.borderRadius = 4;
+    notes.push('Sharp architectural corners');
+  } else if (/extra round|pill|bubble|មូលខ្លាំង/.test(text)) {
+    next.borderRadius = 36;
+    notes.push('Extra-rounded pill corners');
+  } else if (/round|soft|មូល/.test(text)) {
+    next.borderRadius = 28;
+  }
+
+  const widthNum = text.match(/borders*(?:width)?s*[:=]?s*(d)/);
+  if (widthNum) {
+    next.borderWidth = Math.max(0, Math.min(6, parseInt(widthNum[1], 10)));
+  } else if (/no border|borderless|គ្មានស៊ុម/.test(text)) {
+    next.borderWidth = 0;
+  } else if (/thick|bold border|heavy|ក្រាស់/.test(text)) {
+    next.borderWidth = 4;
+  } else if (/thin|fine|ស្តើង/.test(text)) {
+    next.borderWidth = 1;
+  }
+
+  if (/double/.test(text)) next.borderStyle = 'double';
+  else if (/dashed|dash/.test(text)) next.borderStyle = 'dashed';
+  else if (/dotted|dot border/.test(text)) next.borderStyle = 'dotted';
+  else if (/solid border/.test(text)) next.borderStyle = 'solid';
+
+  // 4. Background Style
+  if (/khmer silk|សូត្រខ្មែរ/.test(text)) next.backgroundStyle = 'khmer-silk';
+  else if (/chinese silk|សូត្រចិន/.test(text)) next.backgroundStyle = 'chinese-silk';
+  else if (/polka|dots|ចំណុច/.test(text)) next.backgroundStyle = 'pattern-dots';
+  else if (/grid|ក្រឡា/.test(text)) next.backgroundStyle = 'pattern-grid';
+  else if (/gradient|រលោង/.test(text)) next.backgroundStyle = 'gradient';
+  else if (/solid bg|plain bg|ពណ៌សុទ្ធ/.test(text)) next.backgroundStyle = 'solid';
+  else if (/floral|glow/.test(text)) next.backgroundStyle = 'floral-glow';
+
+  // 5. Icon Style & Shape
+  if (/diamond|ពេជ្រ/.test(text)) next.iconShape = 'diamond';
+  else if (/squircle|rounded icon|square icon/.test(text)) next.iconShape = 'rounded';
+  else if (/leaf|pill icon/.test(text)) next.iconShape = 'pill';
+  else if (/frameless|no icon frame/.test(text)) next.iconShape = 'none';
+  else if (/circle icon/.test(text)) next.iconShape = 'circle';
+
+  if (/mono|grayscale|minimal icon/.test(text)) next.iconStyle = 'minimal-mono';
+  else if (/gold icon|antique/.test(text)) next.iconStyle = 'gold-outline';
+  else if (/pastel icon|pop icon|vibrant/.test(text)) next.iconStyle = 'pastel-pop';
+  else if (/color icon|animated icon/.test(text)) next.iconStyle = 'animated-svg';
+
+  // 6. Animations & Falling Effects
+  if (/no anim|static|still|បិទចលនា/.test(text)) next.animationLevel = 'none';
+  else if (/subtle|calm|gentle|ស្រាល/.test(text)) next.animationLevel = 'subtle';
+  else if (/lively|bouncy|energetic|fun|រស់រវើក/.test(text)) next.animationLevel = 'lively';
+
+  if (/no particle|no falling|គ្មានធ្លាក់/.test(text)) next.fallingEffect = 'none';
+  else if (/heart|បេះដូង/.test(text)) next.fallingEffect = 'hearts';
+  else if (/sparkle|star|glitter|ផ្កាយ/.test(text)) next.fallingEffect = 'sparkles';
+  else if (/lantern|គោម/.test(text)) next.fallingEffect = 'lanterns';
+  else if (/confetti|party|ក្រដាសពណ៌/.test(text)) next.fallingEffect = 'confetti';
+  else if (/petal|flower|blossom|ផ្កា/.test(text)) next.fallingEffect = 'petals';
+
+  const summary = notes.length > 0
+    ? `✨ AI Theme Agent applied: ${notes.join(' • ')}.`
+    : `✨ AI Theme Agent tuned your ${next.concept} theme config based on your prompt.`;
+
+  return { theme: normalizeAiThemeConfig(next, currentTheme), summary };
+}
+
+async function generateThemeWithLLM(prompt, currentTheme) {
+  const systemPrompt = `You are an expert Wedding Invitation Theme Designer AI.
+Given a user's prompt (in English or Khmer) and the current theme config JSON, output ONLY a valid JSON object with two keys:
+{
+  "summary": "Short friendly 1-sentence summary of the design you created (match user's language if Khmer)",
+  "theme": {
+    "concept": "khmer" | "chinese" | "modern" | "cute" | "cartoon",
+    "primaryColor": "#RRGGBB",
+    "accentColor": "#RRGGBB",
+    "secondaryColor": "#RRGGBB",
+    "bgColor": "#RRGGBB",
+    "cardBgColor": "#RRGGBB",
+    "textColor": "#RRGGBB",
+    "borderRadius": 0..40,
+    "borderWidth": 0..6,
+    "borderStyle": "solid" | "double" | "dashed" | "dotted",
+    "backgroundStyle": "floral-glow" | "solid" | "gradient" | "pattern-dots" | "pattern-grid" | "khmer-silk" | "chinese-silk",
+    "iconStyle": "animated-svg" | "gold-outline" | "pastel-pop" | "minimal-mono",
+    "iconShape": "circle" | "rounded" | "diamond" | "pill" | "none",
+    "animationLevel": "lively" | "normal" | "subtle" | "none",
+    "fallingEffect": "petals" | "hearts" | "sparkles" | "lanterns" | "confetti" | "none"
+  }
+}
+Ensure high text contrast between textColor/primaryColor and cardBgColor/bgColor.`;
+
+  const userMsg = `Current theme config: ${JSON.stringify(currentTheme || AI_THEME_DEFAULTS)}\nUser request: ${prompt}`;
+
+  // 1. Try Gemini API if configured
+  if (process.env.GEMINI_API_KEY) {
+    const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(process.env.GEMINI_API_KEY)}`;
+    const r = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ role: 'user', parts: [{ text: `${systemPrompt}\n\n${userMsg}` }] }],
+        generationConfig: { responseMimeType: 'application/json', temperature: 0.7 }
+      })
+    });
+    if (r.ok) {
+      const data = await r.json();
+      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      const parsed = JSON.parse(rawText);
+      return {
+        provider: 'gemini',
+        theme: normalizeAiThemeConfig(parsed.theme || parsed, currentTheme),
+        summary: parsed.summary || '✨ Gemini AI generated your custom wedding theme!'
+      };
+    }
+  }
+
+  // 2. Try OpenAI API if configured
+  if (process.env.OPENAI_API_KEY) {
+    const r = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${process.env.OPENAI_API_KEY}`
+      },
+      body: JSON.stringify({
+        model: process.env.OPENAI_MODEL || 'gpt-4o-mini',
+        response_format: { type: 'json_object' },
+        temperature: 0.7,
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: userMsg }
+        ]
+      })
+    });
+    if (r.ok) {
+      const data = await r.json();
+      const rawText = data?.choices?.[0]?.message?.content || '';
+      const parsed = JSON.parse(rawText);
+      return {
+        provider: 'openai',
+        theme: normalizeAiThemeConfig(parsed.theme || parsed, currentTheme),
+        summary: parsed.summary || '✨ OpenAI generated your custom wedding theme!'
+      };
+    }
+  }
+
+  return null;
+}
+
+app.post('/api/ai/theme-agent', requireAdmin, async (req, res) => {
+  try {
+    const prompt = String(req.body?.prompt || '').trim();
+    if (!prompt) {
+      return res.status(400).json({ error: 'សូមបញ្ចូលពាក្យបញ្ជា (Please enter a theme prompt)' });
+    }
+    const currentTheme = req.body?.currentTheme || readJSON(WEDDING_FILE)?.theme || AI_THEME_DEFAULTS;
+
+    let result = null;
+    try {
+      result = await generateThemeWithLLM(prompt, currentTheme);
+    } catch (llmErr) {
+      console.warn('[AI Theme Agent] LLM fallback triggered:', llmErr.message);
+    }
+
+    if (!result) {
+      const builtIn = generateThemeWithBuiltInAgent(prompt, currentTheme);
+      result = { provider: 'builtin-agent', ...builtIn };
+    }
+
+    return res.json({
+      success: true,
+      provider: result.provider,
+      theme: result.theme,
+      summary: result.summary
+    });
+  } catch (err) {
+    console.error('[AI Theme Agent] Error:', err);
+    return res.status(500).json({ error: 'AI Theme Agent failed to generate config' });
+  }
+});
+
 // Admin: Upload file (photo, QR, music) with Database Persistence
 app.post('/api/upload', requireAdmin, upload.single('file'), async (req, res) => {
   if (!req.file) {

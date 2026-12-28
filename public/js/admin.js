@@ -1645,6 +1645,93 @@ function initFormListeners() {
     }
   });
 
+  // AI Theme Agent state & handlers
+  let aiPreviousThemeSnapshot = null;
+
+  async function runAiThemeAgent(promptText) {
+    const promptInput = document.getElementById('ai-theme-prompt-input');
+    const genBtn = document.getElementById('btn-ai-theme-generate');
+    const respBox = document.getElementById('ai-theme-response-box');
+    const respText = document.getElementById('ai-theme-response-text');
+    const provBadge = document.getElementById('ai-theme-provider-badge');
+    const finalPrompt = String(promptText !== undefined ? promptText : (promptInput?.value || '')).trim();
+
+    if (!finalPrompt) {
+      showToast('សូមវាយពាក្យបញ្ជាសម្រាប់ AI ជាមុនសិន!', 'info');
+      if (promptInput) promptInput.focus();
+      return;
+    }
+
+    aiPreviousThemeSnapshot = readThemeConfigFromUI();
+    if (genBtn) setButtonLoading(genBtn, true, 'កំពុងគិត...');
+
+    try {
+      const res = await fetch('/api/ai/theme-agent', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          prompt: finalPrompt,
+          currentTheme: aiPreviousThemeSnapshot
+        })
+      });
+      const data = await res.json();
+      if (res.ok && data.success && data.theme) {
+        populateThemeConfigUI(data.theme);
+        if (respText) respText.textContent = data.summary || '✨ AI Theme Agent generated your theme!';
+        if (respBox) respBox.classList.remove('hidden');
+        if (provBadge) {
+          const labels = { gemini: '✨ Gemini AI', openai: '✨ OpenAI', 'builtin-agent': '🤖 Smart AI Agent' };
+          provBadge.textContent = labels[data.provider] || '🤖 AI Agent';
+        }
+        showToast('✨ AI បានបង្កើត Theme Config ថ្មីរួចរាល់ — សូមពិនិត្យ Preview រួចចុច Save!');
+      } else {
+        showToast(data.error || 'AI Theme Agent error', 'error');
+      }
+    } catch (err) {
+      console.error('AI Theme Agent request failed:', err);
+      showToast('មិនអាចភ្ជាប់ទៅ AI Theme Agent បានទេ', 'error');
+    } finally {
+      if (genBtn) setButtonLoading(genBtn, false);
+    }
+  }
+
+  const aiGenBtn = document.getElementById('btn-ai-theme-generate');
+  if (aiGenBtn) {
+    aiGenBtn.addEventListener('click', () => runAiThemeAgent());
+  }
+  const aiPromptInput = document.getElementById('ai-theme-prompt-input');
+  if (aiPromptInput) {
+    aiPromptInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        runAiThemeAgent();
+      }
+    });
+  }
+  document.querySelectorAll('.ai-prompt-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      const pText = chip.getAttribute('data-prompt') || '';
+      if (aiPromptInput) aiPromptInput.value = pText;
+      runAiThemeAgent(pText);
+    });
+  });
+  const aiUndoBtn = document.getElementById('btn-ai-theme-undo');
+  if (aiUndoBtn) {
+    aiUndoBtn.addEventListener('click', () => {
+      if (aiPreviousThemeSnapshot) {
+        populateThemeConfigUI(aiPreviousThemeSnapshot);
+        showToast('↩️ បានត្រឡប់ទៅ Theme Config មុនវិញ!');
+      }
+    });
+  }
+  const aiPublishBtn = document.getElementById('btn-ai-theme-publish');
+  if (aiPublishBtn) {
+    aiPublishBtn.addEventListener('click', () => {
+      const saveBtn = document.getElementById('btn-save-theme-config');
+      if (saveBtn) saveBtn.click();
+    });
+  }
+
   const saveThemeBtn = document.getElementById('btn-save-theme-config');
   if (saveThemeBtn) {
     saveThemeBtn.addEventListener('click', async () => {
