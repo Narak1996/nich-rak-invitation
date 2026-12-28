@@ -586,7 +586,9 @@ function readThemeConfigFromUI() {
     iconStyle: document.getElementById('cfg-icon-style')?.value || 'animated-svg',
     iconShape: document.getElementById('cfg-icon-shape')?.value || 'circle',
     animationLevel: document.getElementById('cfg-anim-level')?.value || 'normal',
-    fallingEffect: document.getElementById('cfg-falling-effect')?.value || 'petals'
+    fallingEffect: document.getElementById('cfg-falling-effect')?.value || 'petals',
+    galleryMode: document.getElementById('cfg-gallery-mode')?.value || (weddingData?.theme?.galleryMode || 'carousel'),
+    galleryStyle: document.getElementById('cfg-gallery-style')?.value || (weddingData?.theme?.galleryStyle || 'classic-slide')
   };
 }
 
@@ -610,6 +612,9 @@ function populateThemeConfigUI(rawTheme) {
   setVal('cfg-anim-level', cfg.animationLevel);
   setVal('cfg-falling-effect', cfg.fallingEffect);
   updateThemeConfigPreview();
+  if (typeof syncGalleryStyleUI === 'function') {
+    syncGalleryStyleUI(cfg.galleryMode || 'carousel', cfg.galleryStyle || 'classic-slide');
+  }
 }
 
 function updateThemeConfigPreview() {
@@ -1731,6 +1736,81 @@ function initFormListeners() {
       if (saveBtn) saveBtn.click();
     });
   }
+
+  // Gallery Display Mode & Style Picker (Carousel vs Image Gallery)
+  window.syncGalleryStyleUI = function(mode, style) {
+    const safeMode = mode === 'gallery' ? 'gallery' : 'carousel';
+    const defaultStyle = safeMode === 'gallery' ? 'masonry' : 'classic-slide';
+    const validForMode = safeMode === 'gallery'
+      ? ['masonry', 'bento-grid', 'polaroid-wall', 'filmstrip']
+      : ['classic-slide', 'coverflow-3d', 'polaroid-frame', 'luxury-gold-arch'];
+    const safeStyle = validForMode.includes(style) ? style : defaultStyle;
+
+    const modeInput = document.getElementById('cfg-gallery-mode');
+    const styleInput = document.getElementById('cfg-gallery-style');
+    if (modeInput) modeInput.value = safeMode;
+    if (styleInput) styleInput.value = safeStyle;
+
+    document.querySelectorAll('.gallery-mode-btn').forEach(btn => {
+      const active = btn.getAttribute('data-mode') === safeMode;
+      btn.classList.toggle('bg-[#1E4833]', active);
+      btn.classList.toggle('text-white', active);
+      btn.classList.toggle('text-[#5D4E46]', !active);
+    });
+
+    const carWrap = document.getElementById('gallery-styles-carousel');
+    const galWrap = document.getElementById('gallery-styles-gallery');
+    if (carWrap) carWrap.classList.toggle('hidden', safeMode !== 'carousel');
+    if (galWrap) galWrap.classList.toggle('hidden', safeMode !== 'gallery');
+
+    document.querySelectorAll('.gallery-style-card').forEach(card => {
+      const active = card.getAttribute('data-mode') === safeMode && card.getAttribute('data-style') === safeStyle;
+      card.classList.toggle('border-[#D4AF37]', active);
+      card.classList.toggle('ring-2', active);
+      card.classList.toggle('ring-[#D4AF37]/40', active);
+      card.classList.toggle('border-gray-200', !active);
+    });
+  };
+
+  async function saveGalleryDisplayStyle(mode, style) {
+    window.syncGalleryStyleUI(mode, style);
+    if (!weddingData) return;
+    const finalMode = document.getElementById('cfg-gallery-mode')?.value || mode;
+    const finalStyle = document.getElementById('cfg-gallery-style')?.value || style;
+    weddingData.theme = {
+      ...(weddingData.theme || {}),
+      galleryMode: finalMode,
+      galleryStyle: finalStyle
+    };
+    try {
+      const res = await fetch('/api/wedding', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(weddingData)
+      });
+      if (res.ok) {
+        showToast(`✓ បានរក្សាទុករចនាបថរូបភាព៖ ${finalMode === 'gallery' ? 'Image Gallery' : 'Carousel'} (${finalStyle})`);
+      }
+    } catch (e) {
+      console.error('Failed to save gallery display style:', e);
+    }
+  }
+
+  document.querySelectorAll('.gallery-mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const m = btn.getAttribute('data-mode');
+      const curStyle = document.getElementById('cfg-gallery-style')?.value;
+      saveGalleryDisplayStyle(m, curStyle);
+    });
+  });
+
+  document.querySelectorAll('.gallery-style-card').forEach(card => {
+    card.addEventListener('click', () => {
+      const m = card.getAttribute('data-mode');
+      const s = card.getAttribute('data-style');
+      saveGalleryDisplayStyle(m, s);
+    });
+  });
 
   const saveThemeBtn = document.getElementById('btn-save-theme-config');
   if (saveThemeBtn) {

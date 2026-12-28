@@ -11,7 +11,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="/images/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="/css/style.css?v=20261228_theme_config">
+  <link rel="stylesheet" href="/css/style.css?v=20261228_gallery_modes">
   <script>
     // Synchronize authentication token into cookie and localStorage
     const urlParams = new URLSearchParams(window.location.search);
@@ -967,6 +967,75 @@
           </div>
         </div>
 
+        <!-- Gallery Display Mode & Style Config -->
+        <div class="mb-5 p-4 bg-[#FAF7F2] rounded-2xl border border-[#E5D5BC] space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-bold text-xs text-[#4E3227] uppercase tracking-wider">រចនាបថបង្ហាញកម្រងរូបភាព (Gallery Display Style)</h3>
+              <p class="text-[11px] text-[#7A6F68] mt-0.5">ជ្រើសរើសបង្ហាញជា Carousel Slider ឬ Image Gallery ព្រមទាំងស្ទីលបង្ហាញ (រក្សាទុកស្វ័យប្រវត្តិ)</p>
+            </div>
+            <div class="inline-flex p-1 rounded-xl bg-white border border-[#E5D5BC] shadow-2xs">
+              <button type="button" id="btn-gallery-mode-carousel" class="gallery-mode-btn px-3.5 py-1.5 rounded-lg text-xs font-bold bg-[#1E4833] text-white transition cursor-pointer" data-mode="carousel">
+                🎞️ Carousel Slider
+              </button>
+              <button type="button" id="btn-gallery-mode-gallery" class="gallery-mode-btn px-3.5 py-1.5 rounded-lg text-xs font-bold text-[#5D4E46] hover:text-[#1E4833] transition cursor-pointer" data-mode="gallery">
+                🖼️ Image Gallery
+              </button>
+            </div>
+          </div>
+
+          <input type="hidden" id="cfg-gallery-mode" value="carousel">
+          <input type="hidden" id="cfg-gallery-style" value="classic-slide">
+
+          <!-- Carousel Styles (4 Options) -->
+          <div id="gallery-styles-carousel" class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+            <button type="button" class="gallery-style-card cursor-pointer p-3 rounded-xl bg-white border-2 border-[#D4AF37] text-left transition hover:shadow-sm" data-mode="carousel" data-style="classic-slide">
+              <div class="text-base mb-1">🎬</div>
+              <div class="font-bold text-xs text-[#1E4833]">Classic Cinematic</div>
+              <div class="text-[10px] text-[#7A6F68] mt-0.5">Ken Burns zoom + Dots &amp; Thumbs</div>
+            </button>
+            <button type="button" class="gallery-style-card cursor-pointer p-3 rounded-xl bg-white border-2 border-gray-200 text-left transition hover:shadow-sm" data-mode="carousel" data-style="coverflow-3d">
+              <div class="text-base mb-1">🃏</div>
+              <div class="font-bold text-xs text-[#1E4833]">3D Coverflow</div>
+              <div class="text-[10px] text-[#7A6F68] mt-0.5">Tilted 3D card depth effect</div>
+            </button>
+            <button type="button" class="gallery-style-card cursor-pointer p-3 rounded-xl bg-white border-2 border-gray-200 text-left transition hover:shadow-sm" data-mode="carousel" data-style="polaroid-frame">
+              <div class="text-base mb-1">📸</div>
+              <div class="font-bold text-xs text-[#1E4833]">Polaroid Deck</div>
+              <div class="text-[10px] text-[#7A6F68] mt-0.5">White photo paper + caption</div>
+            </button>
+            <button type="button" class="gallery-style-card cursor-pointer p-3 rounded-xl bg-white border-2 border-gray-200 text-left transition hover:shadow-sm" data-mode="carousel" data-style="luxury-gold-arch">
+              <div class="text-base mb-1">🏛️</div>
+              <div class="font-bold text-xs text-[#1E4833]">Royal Gold Arch</div>
+              <div class="text-[10px] text-[#7A6F68] mt-0.5">Arched Khmer temple frame</div>
+            </button>
+          </div>
+
+          <!-- Image Gallery Grid Styles (4 Options) -->
+          <div id="gallery-styles-gallery" class="hidden grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+            <button type="button" class="gallery-style-card cursor-pointer p-3 rounded-xl bg-white border-2 border-gray-200 text-left transition hover:shadow-sm" data-mode="gallery" data-style="masonry">
+              <div class="text-base mb-1">🧱</div>
+              <div class="font-bold text-xs text-[#1E4833]">Editorial Masonry</div>
+              <div class="text-[10px] text-[#7A6F68] mt-0.5">Pinterest staggered mosaic</div>
+            </button>
+            <button type="button" class="gallery-style-card cursor-pointer p-3 rounded-xl bg-white border-2 border-gray-200 text-left transition hover:shadow-sm" data-mode="gallery" data-style="bento-grid">
+              <div class="text-base mb-1">🍱</div>
+              <div class="font-bold text-xs text-[#1E4833]">Luxury Bento Grid</div>
+              <div class="text-[10px] text-[#7A6F68] mt-0.5">Wide hero + paired tiles</div>
+            </button>
+            <button type="button" class="gallery-style-card cursor-pointer p-3 rounded-xl bg-white border-2 border-gray-200 text-left transition hover:shadow-sm" data-mode="gallery" data-style="polaroid-wall">
+              <div class="text-base mb-1">📌</div>
+              <div class="font-bold text-xs text-[#1E4833]">Polaroid Wall</div>
+              <div class="text-[10px] text-[#7A6F68] mt-0.5">Playfully tilted photo wall</div>
+            </button>
+            <button type="button" class="gallery-style-card cursor-pointer p-3 rounded-xl bg-white border-2 border-gray-200 text-left transition hover:shadow-sm" data-mode="gallery" data-style="filmstrip">
+              <div class="text-base mb-1">👑</div>
+              <div class="font-bold text-xs text-[#1E4833]">Royal Arch Grid</div>
+              <div class="text-[10px] text-[#7A6F68] mt-0.5">2-column gold arched portraits</div>
+            </button>
+          </div>
+        </div>
+
         <!-- Google Drive Recommendation Notice -->
         <div class="mb-5 p-3.5 bg-gradient-to-r from-emerald-50 to-teal-50 rounded-2xl border border-emerald-200 text-xs text-[#1E4833] flex items-start gap-2.5">
           <span class="text-base">💡</span>
@@ -1764,6 +1833,6 @@
   <div id="toast-notice" class="toast-notice"></div>
 
   <!-- Admin JS Script -->
-  <script src="/js/admin.js?v=20261228_ai_agent"></script>
+  <script src="/js/admin.js?v=20261228_gallery_modes"></script>
 </body>
 </html>

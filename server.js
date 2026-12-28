@@ -757,7 +757,9 @@ function normalizeAiThemeConfig(candidate, baseTheme) {
     iconStyle: iconStyles.includes(raw.iconStyle) ? raw.iconStyle : base.iconStyle,
     iconShape: iconShapes.includes(raw.iconShape) ? raw.iconShape : base.iconShape,
     animationLevel: animLevels.includes(raw.animationLevel) ? raw.animationLevel : base.animationLevel,
-    fallingEffect: fallingEffects.includes(raw.fallingEffect) ? raw.fallingEffect : base.fallingEffect
+    fallingEffect: fallingEffects.includes(raw.fallingEffect) ? raw.fallingEffect : base.fallingEffect,
+    galleryMode: ['carousel', 'gallery'].includes(raw.galleryMode) ? raw.galleryMode : (base.galleryMode || 'carousel'),
+    galleryStyle: typeof raw.galleryStyle === 'string' && raw.galleryStyle.trim() ? raw.galleryStyle.trim() : (base.galleryStyle || 'classic-slide')
   };
 }
 

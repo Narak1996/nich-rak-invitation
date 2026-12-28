@@ -15,7 +15,9 @@
     "iconStyle": "animated-svg",
     "iconShape": "circle",
     "animationLevel": "normal",
-    "fallingEffect": "petals"
+    "fallingEffect": "petals",
+    "galleryMode": "carousel",
+    "galleryStyle": "classic-slide"
   },
   "wedding": {
     "title_kh": "សិរីសួស្តី អាពាហ៍ពិពាហ៍",

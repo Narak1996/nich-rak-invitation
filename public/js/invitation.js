@@ -920,6 +920,74 @@ function renderGallery() {
   const total = uniqueGallery.length;
   if (gallerySlideIndex >= total) gallerySlideIndex = 0;
 
+  // Read Gallery Mode & Style from Theme Config
+  const rawTheme = (weddingData && weddingData.theme) || {};
+  const galleryMode = rawTheme.galleryMode === 'gallery' ? 'gallery' : 'carousel';
+  const validCarouselStyles = ['classic-slide', 'coverflow-3d', 'polaroid-frame', 'luxury-gold-arch'];
+  const validGridStyles = ['masonry', 'bento-grid', 'polaroid-wall', 'filmstrip'];
+  const galleryStyle = galleryMode === 'gallery'
+    ? (validGridStyles.includes(rawTheme.galleryStyle) ? rawTheme.galleryStyle : 'masonry')
+    : (validCarouselStyles.includes(rawTheme.galleryStyle) ? rawTheme.galleryStyle : 'classic-slide');
+
+  // Reset mode/style classes on #gallery-carousel
+  if (carouselEl) {
+    carouselEl.classList.remove(
+      'gallery-mode-carousel', 'gallery-mode-grid',
+      'gallery-style-classic-slide', 'gallery-style-coverflow-3d', 'gallery-style-polaroid-frame', 'gallery-style-luxury-gold-arch',
+      'gallery-style-masonry', 'gallery-style-bento-grid', 'gallery-style-polaroid-wall', 'gallery-style-filmstrip'
+    );
+    carouselEl.classList.add(galleryMode === 'gallery' ? 'gallery-mode-grid' : 'gallery-mode-carousel');
+    carouselEl.classList.add(`gallery-style-${galleryStyle}`);
+  }
+
+  // ---- MODE A: IMAGE GALLERY GRID (masonry | bento-grid | polaroid-wall | filmstrip) ----
+  if (galleryMode === 'gallery') {
+    if (prevBtn) prevBtn.classList.add('hidden');
+    if (nextBtn) nextBtn.classList.add('hidden');
+    if (counterEl) counterEl.classList.add('hidden');
+    if (dotsEl) dotsEl.classList.add('hidden');
+    if (thumbsEl) thumbsEl.classList.add('hidden');
+
+    const gridClassMap = {
+      'masonry': 'gallery-grid-masonry',
+      'bento-grid': 'gallery-grid-bento',
+      'polaroid-wall': 'gallery-grid-polaroid-wall',
+      'filmstrip': 'gallery-grid-filmstrip'
+    };
+    const gridWrap = document.createElement('div');
+    gridWrap.className = gridClassMap[galleryStyle] || 'gallery-grid-masonry';
+
+    uniqueGallery.forEach((img, index) => {
+      const directUrl = resolveGoogleDriveUrl(img.url);
+      const caption = isKh ? (img.caption_kh || '') : (img.caption_en || '');
+      const card = document.createElement('div');
+      card.className = 'gallery-grid-item group';
+      if (galleryStyle === 'polaroid-wall') {
+        card.innerHTML = `
+          <img src="${directUrl}" alt="${escapeHTML(img.caption_en || 'Wedding')}" onerror="this.onerror=null; this.src='/images/wedding-og-cover.jpg';" loading="lazy">
+          <div class="gallery-polaroid-label font-khmer-body">${escapeHTML(caption || 'Pre-Wedding')}</div>
+        `;
+      } else {
+        card.innerHTML = `
+          <img src="${directUrl}" alt="${escapeHTML(img.caption_en || 'Wedding')}" onerror="this.onerror=null; this.src='/images/wedding-og-cover.jpg';" loading="lazy">
+          <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent p-2.5 pt-7 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end justify-between gap-1">
+            <span class="text-white text-[10px] sm:text-xs font-khmer-body truncate">${escapeHTML(caption)}</span>
+            <span class="shrink-0 w-5 h-5 rounded-full bg-white/85 text-[#1E4833] text-[10px] flex items-center justify-center">🔍</span>
+          </div>
+        `;
+      }
+      card.addEventListener('click', () => openLightboxByIndex(index));
+      gridWrap.appendChild(card);
+    });
+
+    container.appendChild(gridWrap);
+    return;
+  }
+
+  // ---- MODE B: CAROUSEL SLIDER (classic-slide | coverflow-3d | polaroid-frame | luxury-gold-arch) ----
+  if (dotsEl) dotsEl.classList.remove('hidden');
+  if (thumbsEl) thumbsEl.classList.remove('hidden');
+
   // Autoplay Progress Bar (for multi-photo galleries)
   if (total > 1) {
     const progressTrack = document.createElement('div');

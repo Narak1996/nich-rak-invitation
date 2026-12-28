@@ -2630,6 +2630,221 @@ body.anim-none .reveal-on-scroll {
   }
 }
 
+/* ==========================================================================
+   PRE-WEDDING GALLERY MODES & STYLES
+   Carousel Styles: classic-slide, coverflow-3d, polaroid-frame, luxury-gold-arch
+   Gallery Styles:  masonry, bento-grid, polaroid-wall, filmstrip
+   ========================================================================== */
+
+/* --- Carousel Style: 3D Coverflow --- */
+#gallery-carousel.gallery-style-coverflow-3d #gallery-container {
+  background: transparent !important;
+  overflow: visible !important;
+  perspective: 1100px;
+}
+#gallery-carousel.gallery-style-coverflow-3d .gallery-slide {
+  padding: 6px 14px;
+  box-sizing: border-box;
+  transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.45s ease;
+  transform: scale(0.86) rotateY(14deg);
+  opacity: 0.55;
+}
+#gallery-carousel.gallery-style-coverflow-3d .gallery-slide.is-active {
+  transform: scale(1) rotateY(0deg);
+  opacity: 1;
+}
+#gallery-carousel.gallery-style-coverflow-3d .gallery-slide-img {
+  border-radius: 22px;
+  box-shadow: 0 18px 36px rgba(15, 23, 42, 0.25);
+  border: 2px solid color-mix(in srgb, var(--theme-accent, #C5A059) 70%, white);
+}
+
+/* --- Carousel Style: Polaroid Frame --- */
+#gallery-carousel.gallery-style-polaroid-frame #gallery-container {
+  background: transparent !important;
+  height: auto !important;
+  min-height: 360px;
+}
+#gallery-carousel.gallery-style-polaroid-frame .gallery-slide {
+  padding: 12px 12px 54px 12px;
+  background: #FFFFFF;
+  border-radius: 8px;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.14), 0 0 0 1px rgba(0, 0, 0, 0.05);
+  box-sizing: border-box;
+}
+#gallery-carousel.gallery-style-polaroid-frame .gallery-slide-img {
+  height: 310px !important;
+  border-radius: 4px;
+}
+#gallery-carousel.gallery-style-polaroid-frame .gallery-slide-caption {
+  background: transparent !important;
+  padding: 10px 14px !important;
+  bottom: 4px !important;
+}
+#gallery-carousel.gallery-style-polaroid-frame .gallery-slide-caption span:first-child {
+  color: var(--theme-primary, #1E4833) !important;
+  text-shadow: none !important;
+  font-weight: 700;
+}
+
+/* --- Carousel Style: Royal Khmer Gold Arch --- */
+#gallery-carousel.gallery-style-luxury-gold-arch > div:first-child {
+  border-radius: 220px 220px 28px 28px !important;
+  padding: 8px !important;
+  border: 2.5px solid var(--theme-accent, #C5A059) !important;
+  box-shadow: 0 18px 42px color-mix(in srgb, var(--theme-primary, #1E4833) 20%, transparent), 0 0 0 4px color-mix(in srgb, var(--theme-accent, #C5A059) 20%, transparent) inset !important;
+}
+#gallery-carousel.gallery-style-luxury-gold-arch #gallery-container {
+  border-radius: 212px 212px 22px 22px !important;
+}
+
+/* --- Image Gallery Mode Container --- */
+#gallery-carousel.gallery-mode-grid > div:first-child {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: none !important;
+  padding: 0 !important;
+  overflow: visible !important;
+}
+#gallery-carousel.gallery-mode-grid #gallery-container {
+  height: auto !important;
+  overflow: visible !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+}
+
+/* --- Grid Style 1: Editorial Masonry --- */
+.gallery-grid-masonry {
+  columns: 2;
+  column-gap: 10px;
+}
+.gallery-grid-masonry .gallery-grid-item {
+  break-inside: avoid;
+  margin-bottom: 10px;
+  border-radius: var(--theme-radius-sm, 16px);
+  overflow: hidden;
+  position: relative;
+  border: 1.5px solid color-mix(in srgb, var(--theme-accent, #C5A059) 45%, white);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+  cursor: pointer;
+  background: #FFFFFF;
+}
+.gallery-grid-masonry .gallery-grid-item img {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: cover;
+  transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.gallery-grid-masonry .gallery-grid-item:hover img {
+  transform: scale(1.06);
+}
+
+/* --- Grid Style 2: Luxury Bento Grid --- */
+.gallery-grid-bento {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+.gallery-grid-bento .gallery-grid-item {
+  position: relative;
+  border-radius: var(--theme-radius-sm, 18px);
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  border: 1.5px solid color-mix(in srgb, var(--theme-accent, #C5A059) 45%, white);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.09);
+  cursor: pointer;
+}
+.gallery-grid-bento .gallery-grid-item:nth-child(3n + 1) {
+  grid-column: span 2;
+  aspect-ratio: 16 / 10;
+}
+.gallery-grid-bento .gallery-grid-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.gallery-grid-bento .gallery-grid-item:hover img {
+  transform: scale(1.06);
+}
+
+/* --- Grid Style 3: Polaroid Scrapbook Wall --- */
+.gallery-grid-polaroid-wall {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+  padding: 6px 4px;
+}
+.gallery-grid-polaroid-wall .gallery-grid-item {
+  background: #FFFFFF;
+  padding: 7px 7px 26px 7px;
+  border-radius: 6px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(0, 0, 0, 0.05);
+  cursor: pointer;
+  position: relative;
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+}
+.gallery-grid-polaroid-wall .gallery-grid-item:nth-child(odd) {
+  transform: rotate(-2deg);
+}
+.gallery-grid-polaroid-wall .gallery-grid-item:nth-child(even) {
+  transform: rotate(2deg);
+}
+.gallery-grid-polaroid-wall .gallery-grid-item:hover {
+  transform: rotate(0deg) scale(1.04) translateY(-3px);
+  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.18);
+  z-index: 5;
+}
+.gallery-grid-polaroid-wall .gallery-grid-item img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 3px;
+  display: block;
+}
+.gallery-grid-polaroid-wall .gallery-polaroid-label {
+  position: absolute;
+  bottom: 5px;
+  left: 8px;
+  right: 8px;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--theme-primary, #1E4833);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: center;
+}
+
+/* --- Grid Style 4: Royal Arch Portraits (Filmstrip / Arch) --- */
+.gallery-grid-filmstrip {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+.gallery-grid-filmstrip .gallery-grid-item {
+  position: relative;
+  border-radius: 999px 999px 18px 18px;
+  overflow: hidden;
+  aspect-ratio: 3 / 4;
+  border: 2px solid var(--theme-accent, #C5A059);
+  box-shadow: 0 12px 24px color-mix(in srgb, var(--theme-primary, #1E4833) 14%, transparent);
+  cursor: pointer;
+  background: #FFFFFF;
+}
+.gallery-grid-filmstrip .gallery-grid-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.gallery-grid-filmstrip .gallery-grid-item:hover img {
+  transform: scale(1.07);
+}
+
 /* ================= WEDDING INTERACTIVE FX CANVAS LAYER ================= */
 #wedding-fx-canvas {
   position: fixed !important;
