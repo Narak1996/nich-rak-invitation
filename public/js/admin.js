@@ -88,30 +88,20 @@ document.addEventListener('DOMContentLoaded', async () => {
   const token = localStorage.getItem('admin_token');
   const authHeaders = token ? { 'Authorization': 'Bearer ' + token } : {};
 
-  // Check auth
+  // Single auth + profile check (saves 1 full round-trip on every admin load)
   try {
-    const authRes = await fetch('/api/auth/check', { headers: authHeaders });
-    const auth = await authRes.json();
-    if (!auth || !auth.authenticated) {
+    const meRes = await fetch('/api/auth/me', { headers: authHeaders });
+    if (!meRes.ok) {
       localStorage.removeItem('admin_token');
       window.location.href = '/login';
       return;
     }
+    currentUser = await meRes.json();
+    renderCurrentUserInfo();
   } catch (err) {
     console.error('Auth check error:', err);
     window.location.href = '/login';
     return;
-  }
-
-  // Fetch current user profile
-  try {
-    const meRes = await fetch('/api/auth/me', { headers: authHeaders });
-    if (meRes.ok) {
-      currentUser = await meRes.json();
-      renderCurrentUserInfo();
-    }
-  } catch (err) {
-    console.error('Failed to load user profile:', err);
   }
 
   initSidebarEvents();
@@ -121,14 +111,9 @@ document.addEventListener('DOMContentLoaded', async () => {
   await loadAllData();
 });
 
-// Load all initial data
+// Load critical dashboard data first, then hydrate slow diagnostic/external panels in background
 async function loadAllData() {
   await Promise.all([
-    checkDBStatus(),
-    loadDBDiagnostics(),
-    loadTelegramSettings(),
-    loadSheetsSettings(),
-    loadSettingsSheetPreview(),
     loadStats(),
     loadWeddingData(),
     loadGuests(),
@@ -136,6 +121,15 @@ async function loadAllData() {
     loadUsers()
   ]);
   renderDashboard();
+
+  // Non-blocking background hydration (DB diagnostics, Telegram, Google Sheets preview)
+  Promise.allSettled([
+    checkDBStatus(),
+    loadDBDiagnostics(),
+    loadTelegramSettings(),
+    loadSheetsSettings(),
+    loadSettingsSheetPreview()
+  ]).catch(() => {});
 }
 
 // Check Database Connection Status (MongoDB Atlas vs Local Files)

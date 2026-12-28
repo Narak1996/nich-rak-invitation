@@ -100,6 +100,7 @@ app.get('/uploads/:filename', async (req, res, next) => {
 
   // 1. If photo exists on local disk, serve immediately
   if (fs.existsSync(filePath)) {
+    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
     return res.sendFile(filePath);
   }
 
@@ -128,11 +129,16 @@ app.get('/uploads/:filename', async (req, res, next) => {
 
 app.use(express.static(path.join(__dirname, 'public'), {
   index: false,
+  etag: true,
   setHeaders: (res, filePath) => {
-    if (filePath.endsWith('.html') || filePath.endsWith('.js')) {
+    if (filePath.endsWith('.html')) {
       res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
       res.setHeader('Pragma', 'no-cache');
       res.setHeader('Expires', '0');
+    } else if (/\.(png|jpe?g|webp|gif|svg|ico|woff2?|mp3|ogg|m4a)$/i.test(filePath)) {
+      res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    } else if (filePath.endsWith('.css') || filePath.endsWith('.js')) {
+      res.setHeader('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800');
     }
   }
 }));
@@ -2327,11 +2333,13 @@ async function renderInvitationPage(req, res) {
 
     const initialScript = `<script>
     window.__INITIAL_WEDDING_DATA__ = ${JSON.stringify(safeData).replace(/<\/script>/gi, '<\\/script>')};
+    window.__INITIAL_WISHES__ = ${JSON.stringify(Array.isArray(readJSON(WISHES_FILE, [])) ? readJSON(WISHES_FILE, []).slice(0, 60) : []).replace(/<\/script>/gi, '<\\/script>')};
     ${initialGuestObj ? `window.__INITIAL_GUEST__ = ${JSON.stringify(initialGuestObj).replace(/<\/script>/gi, '<\\/script>')};` : ''}
   </script>`;
     html = html.replace(/(<\/head>)/i, `  ${initialScript}\n$1`);
 
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=15, stale-while-revalidate=120');
     res.send(html);
   } catch (err) {
     console.error('Error rendering invitation page:', err);

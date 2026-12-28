@@ -105,57 +105,71 @@ async function initDB() {
 }
 
 let lastSyncTime = 0;
-const SYNC_INTERVAL_MS = 2500; // 2.5 seconds cache TTL for near-instant DB sync
+let refreshInFlight = null;
+const SYNC_INTERVAL_MS = 30000; // 30s cache TTL (writes update cache immediately; avoids redundant MongoDB round-trips)
+const IS_SERVERLESS = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
 
-// Refresh in-memory cache directly from MongoDB (Detects manual DB deletes/edits)
+// Refresh in-memory cache directly from MongoDB (parallelized + deduplicated)
 async function refreshFromMongoDB(force = false) {
   if (!isConnected || !mongoDb) return;
   const now = Date.now();
   if (!force && (now - lastSyncTime < SYNC_INTERVAL_MS)) return;
+  if (refreshInFlight) return refreshInFlight;
+
   lastSyncTime = now;
+  refreshInFlight = (async () => {
+    try {
+      const guestsCol = mongoDb.collection('guests');
+      const weddingCol = mongoDb.collection('wedding');
+      const wishesCol = mongoDb.collection('wishes');
+      const usersCol = mongoDb.collection('users');
 
-  try {
-    // 1. GUESTS - MongoDB Atlas is the single source of truth
-    const guestsCol = mongoDb.collection('guests');
-    const dbGuests = await guestsCol.find({}, { projection: { _id: 0 } }).toArray();
-    cache.guests = Array.isArray(dbGuests) ? dbGuests : [];
-    writeLocalJSON(GUESTS_FILE, cache.guests);
+      // Run all 4 MongoDB reads in parallel (4x faster than sequential awaits)
+      const [dbGuests, dbWedding, dbWishes, dbUsers] = await Promise.all([
+        guestsCol.find({}, { projection: { _id: 0 } }).toArray(),
+        weddingCol.findOne({ _key: 'main_settings' }, { projection: { _id: 0 } }),
+        wishesCol.find({}, { projection: { _id: 0 } }).sort({ createdAt: -1 }).toArray(),
+        usersCol.find({}, { projection: { _id: 0 } }).toArray()
+      ]);
 
-    // 2. WEDDING DATA
-    const weddingCol = mongoDb.collection('wedding');
-    const dbWedding = await weddingCol.findOne({ _key: 'main_settings' }, { projection: { _id: 0 } });
-    if (!dbWedding && cache.wedding && Object.keys(cache.wedding).length > 0) {
-      console.log('[DB] First-time migration: inserting wedding settings to MongoDB...');
-      await weddingCol.updateOne(
-        { _key: 'main_settings' },
-        { $set: { _key: 'main_settings', ...cache.wedding } },
-        { upsert: true }
-      );
-    } else if (dbWedding) {
-      const { _key, ...cleanWedding } = dbWedding;
-      cache.wedding = cleanWedding;
-      writeLocalJSON(WEDDING_FILE, cache.wedding);
+      // 1. GUESTS
+      cache.guests = Array.isArray(dbGuests) ? dbGuests : [];
+      if (!IS_SERVERLESS) writeLocalJSON(GUESTS_FILE, cache.guests);
+
+      // 2. WEDDING DATA
+      if (!dbWedding && cache.wedding && Object.keys(cache.wedding).length > 0) {
+        console.log('[DB] First-time migration: inserting wedding settings to MongoDB...');
+        await weddingCol.updateOne(
+          { _key: 'main_settings' },
+          { $set: { _key: 'main_settings', ...cache.wedding } },
+          { upsert: true }
+        );
+      } else if (dbWedding) {
+        const { _key, ...cleanWedding } = dbWedding;
+        cache.wedding = cleanWedding;
+        if (!IS_SERVERLESS) writeLocalJSON(WEDDING_FILE, cache.wedding);
+      }
+
+      // 3. WISHES
+      cache.wishes = Array.isArray(dbWishes) ? dbWishes : [];
+      if (!IS_SERVERLESS) writeLocalJSON(WISHES_FILE, cache.wishes);
+
+      // 4. USERS
+      if (dbUsers && dbUsers.length > 0) {
+        cache.users = dbUsers;
+        if (!IS_SERVERLESS) writeLocalJSON(USERS_FILE, cache.users);
+      } else if (cache.users && cache.users.length > 0) {
+        console.log(`[DB] First-time migration: inserting ${cache.users.length} admin accounts to MongoDB...`);
+        await usersCol.insertMany(cache.users.map(u => ({ ...u })));
+      }
+    } catch (err) {
+      console.error('[DB] Error syncing cache with MongoDB:', err.message);
+    } finally {
+      refreshInFlight = null;
     }
+  })();
 
-    // 3. WISHES - MongoDB Atlas is the single source of truth
-    const wishesCol = mongoDb.collection('wishes');
-    const dbWishes = await wishesCol.find({}, { projection: { _id: 0 } }).sort({ createdAt: -1 }).toArray();
-    cache.wishes = Array.isArray(dbWishes) ? dbWishes : [];
-    writeLocalJSON(WISHES_FILE, cache.wishes);
-
-    // 4. USERS
-    const usersCol = mongoDb.collection('users');
-    const dbUsers = await usersCol.find({}, { projection: { _id: 0 } }).toArray();
-    if (dbUsers && dbUsers.length > 0) {
-      cache.users = dbUsers;
-      writeLocalJSON(USERS_FILE, cache.users);
-    } else if (cache.users && cache.users.length > 0) {
-      console.log(`[DB] First-time migration: inserting ${cache.users.length} admin accounts to MongoDB...`);
-      await usersCol.insertMany(cache.users.map(u => ({ ...u })));
-    }
-  } catch (err) {
-    console.error('[DB] Error syncing cache with MongoDB:', err.message);
-  }
+  return refreshInFlight;
 }
 
 // Sync MongoDB with Local Data on startup

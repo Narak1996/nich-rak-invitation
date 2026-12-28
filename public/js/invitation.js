@@ -164,7 +164,7 @@ function initMusic(musicUrl) {
     isYtMusicActive = false;
     audioPlayer.src = musicUrl;
     audioPlayer.loop = true;
-    audioPlayer.preload = 'auto';
+    audioPlayer.preload = 'none';
   }
 }
 
@@ -175,7 +175,7 @@ function toKhmerNumber(val) {
   return String(val).replace(/[0-9]/g, digit => khmerDigits[parseInt(digit, 10)]);
 }
 
-const PRELOADER_MIN_DISPLAY_MS = 1000;
+const PRELOADER_MIN_DISPLAY_MS = 260;
 const preloaderStartTime = performance.now();
 
 // Hide luxury preloader smoothly (ensuring logo is visible briefly on first load)
@@ -199,19 +199,56 @@ function hidePreloader(immediate = false) {
 // DOM Content Loaded
 document.addEventListener('DOMContentLoaded', async () => {
   resetScrollToTopInstant();
-  // Safety timeout so preloader never hangs indefinitely
-  // Instant hydration from SSR if available (eliminates old image flash)
-  if (window.__INITIAL_WEDDING_DATA__) {
+
+  const hasSSRData = Boolean(window.__INITIAL_WEDDING_DATA__);
+  const hasSSRGuest = Boolean(window.__INITIAL_GUEST__);
+
+  // Instant hydration from SSR (eliminates blocking API waterfall on guest visits)
+  if (hasSSRData) {
     weddingData = window.__INITIAL_WEDDING_DATA__;
-    if (window.__INITIAL_GUEST__) {
+    if (hasSSRGuest) {
       currentGuest = window.__INITIAL_GUEST__;
     }
+    const preloaderCouple = document.getElementById('preloader-couple');
+    if (preloaderCouple && weddingData?.wedding) {
+      const groomKh = weddingData.wedding.groom?.name_kh || 'ឡេង ចាន់ណារៈ';
+      const brideKh = weddingData.wedding.bride?.name_kh || 'នាត ស្រីនិច';
+      preloaderCouple.textContent = `${groomKh} & ${brideKh}`;
+    }
+
+    initPetals();
+    initCountdown();
+    initEventListeners();
     renderAll();
+    initBottomNavScrollSpy();
+    initScrollReveal();
+    resetScrollToTopInstant();
+    hidePreloader();
+
+    // Defer non-critical background music setup so first paint is never delayed
+    const initBgMusic = () => {
+      const musicUrl = (weddingData?.wedding && weddingData.wedding.music_url) || '/audio/wedding-music.mp3';
+      initMusic(musicUrl);
+    };
+    if ('requestIdleCallback' in window) {
+      requestIdleCallback(initBgMusic, { timeout: 1500 });
+    } else {
+      setTimeout(initBgMusic, 400);
+    }
+
+    // If URL had a guest param not hydrated by SSR, fetch silently without blocking UI
+    if (!hasSSRGuest) {
+      checkGuestParameter().then(() => {
+        if (currentGuest) renderAll();
+      }).catch(() => {});
+    }
+    return;
   }
 
+  // Fallback for non-SSR static preview
   const preloaderTimer = setTimeout(() => {
     hidePreloader(true);
-  }, 3500);
+  }, 2500);
 
   try {
     await Promise.all([
@@ -2297,21 +2334,27 @@ async function handleWishSubmit(e) {
 // Load and Render Wishes as Cute Pastel Sticky Notes
 async function loadWishes() {
   const container = document.getElementById('wishes-list');
-  if (container) {
-    const isKh = currentLang === 'kh';
-    container.innerHTML = `
-      <div class="py-8 text-center text-[#4E7D63] flex items-center justify-center gap-2">
-        <svg class="animate-spin h-5 w-5 text-[#4E7D63]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-        </svg>
-        <span class="text-xs font-khmer-body font-medium" data-kh="កំពុងផ្ទុកពាក្យជូនពរ..." data-en="Loading wishes...">${isKh ? 'កំពុងផ្ទុកពាក្យជូនពរ...' : 'Loading wishes...'}</span>
-      </div>
-    `;
-  }
   try {
-    const res = await fetch('/api/wishes');
-    const wishes = await res.json();
+    let wishes;
+    if (Array.isArray(window.__INITIAL_WISHES__)) {
+      wishes = window.__INITIAL_WISHES__;
+      window.__INITIAL_WISHES__ = null; // Use once for instant first paint; subsequent calls fetch fresh
+    } else {
+      if (container) {
+        const isKh = currentLang === 'kh';
+        container.innerHTML = `
+          <div class="py-8 text-center text-[#4E7D63] flex items-center justify-center gap-2">
+            <svg class="animate-spin h-5 w-5 text-[#4E7D63]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            </svg>
+            <span class="text-xs font-khmer-body font-medium" data-kh="កំពុងផ្ទុកពាក្យជូនពរ..." data-en="Loading wishes...">${isKh ? 'កំពុងផ្ទុកពាក្យជូនពរ...' : 'Loading wishes...'}</span>
+          </div>
+        `;
+      }
+      const res = await fetch('/api/wishes');
+      wishes = await res.json();
+    }
     if (!container) return;
     container.innerHTML = '';
 

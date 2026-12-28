@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;800;900&family=Great+Vibes&family=Kantumruy+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Koulen&family=Moul&family=Moulpali&family=Battambang:wght@400;700&family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,800;1,400;1,600&family=Siemreap&family=Noto+Serif+SC:wght@400;600;700;900&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Lobster&family=Hanuman:wght@300;400;700&family=Angkor&display=swap');
+/* Fonts are preconnected and loaded non-blocking via <link> in index.html & admin.html for faster First Paint */
 
 :root {
   --primary: #1E4833;

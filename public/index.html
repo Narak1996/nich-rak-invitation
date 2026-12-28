@@ -8,6 +8,14 @@
   <link rel="icon" type="image/png" sizes="192x192" href="/images/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
   <link rel="preload" as="image" href="/images/app-icon.jpg" fetchpriority="high">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preconnect" href="https://lh3.googleusercontent.com" crossorigin>
+  <!-- Core Wedding Fonts (Fast First Paint) -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Great+Vibes&family=Kantumruy+Pro:wght@400;500;600;700&family=Moul&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap">
+  <!-- Secondary / Theme Fonts (Non-blocking) -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Koulen&family=Moulpali&family=Battambang:wght@400;700&family=Siemreap&family=Noto+Serif+SC:wght@400;700&family=Cormorant+Garamond:ital,wght@0,600;1,400&family=Lobster&family=Hanuman:wght@400;700&family=Angkor&display=swap" media="print" onload="this.media='all'">
   <meta name="title" content="សិរីសួស្តី អាពាហ៍ពិពាហ៍ | Chan Narak & Neat SreyNich">
   <meta name="description" content="លិខិតអញ្ជើញអាពាហ៍ពិពាហ៍ ឡេង ចាន់ណារៈ & នាត ស្រីនិច — ថ្ងៃសៅរ៍ ទី២៤ ខែមករា ឆ្នាំ២០២៧ នៅ ព្រីមៀរ សែនសុខ">
   <meta name="theme-color" content="#FF8BA7">
@@ -51,16 +59,15 @@
     }
   </script>
 
-  <!-- Canvas Confetti for Celebration Feedback -->
-  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <!-- Canvas Confetti (Deferred — never blocks first paint) -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" defer></script>
 
-  <!-- Swiper 11 (3D Coverflow, Card Stack, Cube, Book Flip, Story Reels) -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css">
-  <!-- Fancybox 5 (Luxury Pinch-Zoom & Thumbnail Lightbox) -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css">
+  <!-- Swiper 11 & Fancybox 5 CSS (Non-blocking — gallery is below the fold) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css" media="print" onload="this.media='all'">
 
   <!-- Custom Stylesheet (with cache-busting version query) -->
-  <link rel="stylesheet" href="/css/style.css?v=20261228_gallery_modes_v2">
+  <link rel="stylesheet" href="/css/style.css?v=20261228_perf_v1">
 
   <!-- Critical Responsive Styles (Bypasses mobile browser cache) -->
   <style id="critical-responsive-overrides">
@@ -1047,12 +1054,12 @@
     </div>
   </div>
 
-  <!-- Swiper 11 & Fancybox 5 JS Libraries -->
-  <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.umd.js"></script>
+  <!-- Swiper 11 & Fancybox 5 JS Libraries (Deferred for instant HTML parse) -->
+  <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.umd.js" defer></script>
   <!-- Interactive Blossom Bloom & Fairy Trail Engine -->
-  <script src="/js/blossom-fx.js?v=20261027_blossom"></script>
+  <script src="/js/blossom-fx.js?v=20261027_blossom" defer></script>
   <!-- Main Invitation Logic (with cache-busting version query) -->
-  <script src="/js/invitation.js?v=20261228_gallery_modes_v2"></script>
+  <script src="/js/invitation.js?v=20261228_perf_v1" defer></script>
 </body>
 </html>
