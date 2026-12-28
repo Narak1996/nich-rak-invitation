@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&family=Moul&family=Playfair+Display:wght@600;700&display=swap">
-  <link rel="stylesheet" href="/css/style.css?v=20261228_bg10">
+  <link rel="stylesheet" href="/css/style.css?v=20261228_theme_studio_v2">
   <script>
     // Synchronize authentication token into cookie and localStorage
     const urlParams = new URLSearchParams(window.location.search);
@@ -145,7 +145,12 @@
 
         <button class="admin-tab w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-bold text-xs transition text-[#7A6F68] hover:text-[#4E3227] hover:bg-[#FAF7F2] text-left cursor-pointer" data-target="tab-wedding">
           <span class="text-base">⚙️</span>
-          <span class="flex-1 truncate">ព័ត៌មានមង្គលការ &amp; Theme</span>
+          <span class="flex-1 truncate">ព័ត៌មានមង្គលការ (Wedding Info)</span>
+        </button>
+
+        <button class="admin-tab w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-bold text-xs transition text-[#7A6F68] hover:text-[#4E3227] hover:bg-[#FAF7F2] text-left cursor-pointer" data-target="tab-theme-config">
+          <span class="text-base">🎨</span>
+          <span class="flex-1 truncate">រចនាបថ &amp; Theme (Theme Config)</span>
         </button>
 
         <button class="admin-tab w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-bold text-xs transition text-[#7A6F68] hover:text-[#4E3227] hover:bg-[#FAF7F2] text-left cursor-pointer" data-target="tab-agenda">
@@ -488,230 +493,300 @@
       </div>
     </section>
 
-    <!-- ================= TAB 2: WEDDING & THEME SETTINGS ================= -->
-    <section id="tab-wedding" class="tab-content hidden">
-      <div class="bg-white p-6 rounded-3xl border border-[#E5D5BC] shadow-xs">
-        <h2 class="font-khmer-title text-lg text-[#4E3227] mb-1">ព័ត៌មានលម្អិតពិធីមង្គលការ និង ស្បែកពណ៌</h2>
-        <p class="text-xs text-[#7A6F68] mb-6">កែសម្រួលឈ្មោះកូនកំលោះ-កូនក្រមុំ មាតាបិតា កាលបរិច្ឆេទ ទីតាំង និងស្បែកពណ៌ Theme</p>
-
-        <form id="wedding-settings-form" class="space-y-6">
-          <!-- Theme Config Studio (Unified Dynamic Theme Configuration) -->
-          <div class="p-5 bg-[#FAF7F2] rounded-2xl border border-[#E5D5BC] space-y-5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <div class="flex items-center gap-2">
-                  <h3 class="font-bold text-xs text-[#4E3227] uppercase tracking-wider">កំណត់រចនាបថសំបុត្រ (Theme Config Studio)</h3>
-                  <span class="px-2 py-0.5 rounded-full bg-[#4E3227]/10 text-[#4E3227] text-[10px] font-bold">🎨 Dynamic Config</span>
-                </div>
-                <p class="text-[11px] text-[#7A6F68] mt-0.5">កំណត់ Concept, ពណ៌, Border Radius, Border Width, Background, Icon និង Animation ដោយសេរី</p>
-              </div>
-              <div class="flex items-center gap-2">
-                <span id="current-theme-badge" class="px-3 py-1 bg-white rounded-full text-xs font-bold text-[#1E4833] border border-[#E5D5BC] shadow-2xs">
-                  🪷 Khmer Concept
-                </span>
-                <button type="button" id="btn-save-theme-config" class="px-3.5 py-1.5 rounded-full bg-[#1E4833] hover:bg-[#163626] text-white text-xs font-bold shadow-xs transition cursor-pointer">
-                  💾 រក្សាទុក Config
-                </button>
-              </div>
+    <!-- ================= TAB 2B: DEDICATED THEME CONFIG STUDIO ================= -->
+    <section id="tab-theme-config" class="tab-content hidden">
+      <div class="bg-white p-6 rounded-3xl border border-[#E5D5BC] shadow-xs space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 class="font-khmer-title text-lg text-[#4E3227]">កំណត់រចនាបថសំបុត្រ (Theme Config Studio)</h2>
+              <span class="px-2.5 py-0.5 rounded-full bg-[#4E3227]/10 text-[#4E3227] text-[10px] font-bold">🎨 Dedicated Studio</span>
             </div>
+            <p class="text-xs text-[#7A6F68] mt-0.5">ជ្រើសរើស Concept, Color Template, Box Transparency, Background Image Config, Icon និង Animation</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="current-theme-badge" class="px-3 py-1.5 bg-[#FAF7F2] rounded-full text-xs font-bold text-[#1E4833] border border-[#E5D5BC] shadow-2xs">
+              🪷 Khmer Concept
+            </span>
+            <button type="button" id="btn-save-theme-config" class="px-4 py-2 rounded-full bg-[#1E4833] hover:bg-[#163626] text-white text-xs font-bold shadow-xs transition cursor-pointer">
+              💾 រក្សាទុក Theme Config
+            </button>
+          </div>
+        </div>
 
-            <!-- 1. Concept Selector -->
+        <!-- Hidden color state inputs (populated by Color Templates / Concept Defaults / AI Studio) -->
+        <input type="hidden" id="cfg-concept" value="khmer">
+        <input type="hidden" id="cfg-color-template" value="royal-emerald">
+        <input type="hidden" id="cfg-primary-color" value="#1E4833">
+        <input type="hidden" id="cfg-accent-color" value="#C5A059">
+        <input type="hidden" id="cfg-secondary-color" value="#2D5A43">
+        <input type="hidden" id="cfg-bg-color" value="#FAF6ED">
+        <input type="hidden" id="cfg-card-bg-color" value="#FFFFFF">
+        <input type="hidden" id="cfg-text-color" value="#2C2420">
+
+        <!-- 1. Concept Selector -->
+        <div class="p-4 bg-[#FAF7F2] rounded-2xl border border-[#E5D5BC]/80">
+          <div class="flex items-center justify-between mb-2.5">
+            <label class="text-xs font-bold text-[#4E3227]">1. គំនិតរចនា (Concept)</label>
+            <button type="button" id="btn-apply-concept-starter" class="text-[11px] font-bold text-[#C5A059] hover:underline cursor-pointer">
+              ✨ អនុវត្តលំនាំដើមតាម Concept
+            </button>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+            <button type="button" class="concept-pill-btn cursor-pointer px-3 py-2.5 rounded-xl bg-white border-2 border-[#D4AF37] text-xs font-bold text-[#1E4833] flex flex-col items-center gap-1 transition hover:shadow-sm" data-concept="khmer">
+              <span class="text-lg">🪷</span>
+              <span>ខ្មែរ (Khmer)</span>
+            </button>
+            <button type="button" class="concept-pill-btn cursor-pointer px-3 py-2.5 rounded-xl bg-white border-2 border-gray-200 text-xs font-bold text-[#4E3227] flex flex-col items-center gap-1 transition hover:shadow-sm" data-concept="chinese">
+              <span class="text-lg">囍</span>
+              <span>ចិន (Chinese)</span>
+            </button>
+            <button type="button" class="concept-pill-btn cursor-pointer px-3 py-2.5 rounded-xl bg-white border-2 border-gray-200 text-xs font-bold text-[#4E3227] flex flex-col items-center gap-1 transition hover:shadow-sm" data-concept="modern">
+              <span class="text-lg">✨</span>
+              <span>ទំនើប (Modern)</span>
+            </button>
+            <button type="button" class="concept-pill-btn cursor-pointer px-3 py-2.5 rounded-xl bg-white border-2 border-gray-200 text-xs font-bold text-[#4E3227] flex flex-col items-center gap-1 transition hover:shadow-sm" data-concept="cute">
+              <span class="text-lg">🌸</span>
+              <span>គួរឱ្យស្រឡាញ់ (Cute)</span>
+            </button>
+            <button type="button" class="concept-pill-btn cursor-pointer px-3 py-2.5 rounded-xl bg-white border-2 border-gray-200 text-xs font-bold text-[#4E3227] flex flex-col items-center gap-1 transition hover:shadow-sm col-span-2 sm:col-span-1" data-concept="cartoon">
+              <span class="text-lg">🎨</span>
+              <span>តុក្កតា (Cartoon)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. Curated Color Templates (Replaces manual Colors) -->
+        <div class="p-4 bg-[#FAF7F2] rounded-2xl border border-[#E5D5BC]/80">
+          <div class="flex items-center justify-between mb-3">
             <div>
-              <div class="flex items-center justify-between mb-2">
-                <label class="text-xs font-bold text-[#4E3227]">គំនិតរចនា (Concept)</label>
-                <button type="button" id="btn-apply-concept-starter" class="text-[11px] font-bold text-[#C5A059] hover:underline cursor-pointer">
-                  ✨ អនុវត្តពណ៌លំនាំដើមតាម Concept (Apply Concept Defaults)
-                </button>
-              </div>
-              <input type="hidden" id="cfg-concept" value="khmer">
-              <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
-                <button type="button" class="concept-pill-btn cursor-pointer px-3 py-2.5 rounded-xl bg-white border-2 border-[#D4AF37] text-xs font-bold text-[#1E4833] flex flex-col items-center gap-1 transition hover:shadow-sm" data-concept="khmer">
-                  <span class="text-lg">🪷</span>
-                  <span>ខ្មែរ (Khmer)</span>
-                </button>
-                <button type="button" class="concept-pill-btn cursor-pointer px-3 py-2.5 rounded-xl bg-white border-2 border-gray-200 text-xs font-bold text-[#4E3227] flex flex-col items-center gap-1 transition hover:shadow-sm" data-concept="chinese">
-                  <span class="text-lg">囍</span>
-                  <span>ចិន (Chinese)</span>
-                </button>
-                <button type="button" class="concept-pill-btn cursor-pointer px-3 py-2.5 rounded-xl bg-white border-2 border-gray-200 text-xs font-bold text-[#4E3227] flex flex-col items-center gap-1 transition hover:shadow-sm" data-concept="modern">
-                  <span class="text-lg">✨</span>
-                  <span>ទំនើប (Modern)</span>
-                </button>
-                <button type="button" class="concept-pill-btn cursor-pointer px-3 py-2.5 rounded-xl bg-white border-2 border-gray-200 text-xs font-bold text-[#4E3227] flex flex-col items-center gap-1 transition hover:shadow-sm" data-concept="cute">
-                  <span class="text-lg">🌸</span>
-                  <span>គួរឱ្យស្រឡាញ់ (Cute)</span>
-                </button>
-                <button type="button" class="concept-pill-btn cursor-pointer px-3 py-2.5 rounded-xl bg-white border-2 border-gray-200 text-xs font-bold text-[#4E3227] flex flex-col items-center gap-1 transition hover:shadow-sm col-span-2 sm:col-span-1" data-concept="cartoon">
-                  <span class="text-lg">🎨</span>
-                  <span>តុក្កតា (Cartoon)</span>
-                </button>
-              </div>
+              <label class="block text-xs font-bold text-[#4E3227]">2. គំរូពណ៌រចនា (Color Templates)</label>
+              <p class="text-[10px] text-[#7A6F68]">ចុចជ្រើសរើសគំរូពណ៌ណាមួយដើម្បីអនុវត្តពណ៌សំបុត្រទាំងមូលភ្លាមៗ</p>
             </div>
+            <span id="cfg-active-template-label" class="px-2.5 py-1 rounded-full bg-white border border-[#E5D5BC] text-[10px] font-bold text-[#1E4833]">Royal Emerald &amp; Gold</span>
+          </div>
+          <div id="color-template-grid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+            <!-- Rendered dynamically from COLOR_TEMPLATES in admin.js -->
+          </div>
+        </div>
 
-            <!-- 2. Colors Palette -->
-            <div class="p-4 bg-white rounded-xl border border-[#E5D5BC]/80">
-              <label class="block text-xs font-bold text-[#4E3227] mb-3">ពណ៌រចនា (Colors)</label>
-              <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-                <label class="flex flex-col gap-1 text-[11px] font-semibold text-[#5D4E46]">
-                  <span>Primary</span>
-                  <div class="flex items-center gap-1.5 p-1.5 rounded-lg border border-[#E5D5BC] bg-[#FAF7F2]">
-                    <input type="color" id="cfg-primary-color" value="#1E4833" class="w-7 h-7 rounded cursor-pointer border-0 bg-transparent">
-                    <span id="cfg-primary-hex" class="font-mono text-[10px] uppercase">#1E4833</span>
-                  </div>
-                </label>
-                <label class="flex flex-col gap-1 text-[11px] font-semibold text-[#5D4E46]">
-                  <span>Accent / Border</span>
-                  <div class="flex items-center gap-1.5 p-1.5 rounded-lg border border-[#E5D5BC] bg-[#FAF7F2]">
-                    <input type="color" id="cfg-accent-color" value="#C5A059" class="w-7 h-7 rounded cursor-pointer border-0 bg-transparent">
-                    <span id="cfg-accent-hex" class="font-mono text-[10px] uppercase">#C5A059</span>
-                  </div>
-                </label>
-                <label class="flex flex-col gap-1 text-[11px] font-semibold text-[#5D4E46]">
-                  <span>Secondary</span>
-                  <div class="flex items-center gap-1.5 p-1.5 rounded-lg border border-[#E5D5BC] bg-[#FAF7F2]">
-                    <input type="color" id="cfg-secondary-color" value="#2D5A43" class="w-7 h-7 rounded cursor-pointer border-0 bg-transparent">
-                    <span id="cfg-secondary-hex" class="font-mono text-[10px] uppercase">#2D5A43</span>
-                  </div>
-                </label>
-                <label class="flex flex-col gap-1 text-[11px] font-semibold text-[#5D4E46]">
-                  <span>Page BG</span>
-                  <div class="flex items-center gap-1.5 p-1.5 rounded-lg border border-[#E5D5BC] bg-[#FAF7F2]">
-                    <input type="color" id="cfg-bg-color" value="#FAF6ED" class="w-7 h-7 rounded cursor-pointer border-0 bg-transparent">
-                    <span id="cfg-bg-hex" class="font-mono text-[10px] uppercase">#FAF6ED</span>
-                  </div>
-                </label>
-                <label class="flex flex-col gap-1 text-[11px] font-semibold text-[#5D4E46]">
-                  <span>Card BG</span>
-                  <div class="flex items-center gap-1.5 p-1.5 rounded-lg border border-[#E5D5BC] bg-[#FAF7F2]">
-                    <input type="color" id="cfg-card-bg-color" value="#FFFFFF" class="w-7 h-7 rounded cursor-pointer border-0 bg-transparent">
-                    <span id="cfg-card-bg-hex" class="font-mono text-[10px] uppercase">#FFFFFF</span>
-                  </div>
-                </label>
-                <label class="flex flex-col gap-1 text-[11px] font-semibold text-[#5D4E46]">
-                  <span>Text Color</span>
-                  <div class="flex items-center gap-1.5 p-1.5 rounded-lg border border-[#E5D5BC] bg-[#FAF7F2]">
-                    <input type="color" id="cfg-text-color" value="#2C2420" class="w-7 h-7 rounded cursor-pointer border-0 bg-transparent">
-                    <span id="cfg-text-hex" class="font-mono text-[10px] uppercase">#2C2420</span>
-                  </div>
-                </label>
+        <!-- 3. Box Style, Transparency & Glass Blur -->
+        <div class="p-4 bg-[#FAF7F2] rounded-2xl border border-[#E5D5BC]/80 space-y-3">
+          <label class="block text-xs font-bold text-[#4E3227]">3. រូបរាងប្រអប់ &amp; ភាពថ្លា (Box Style &amp; Transparency)</label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <div class="p-3 bg-white rounded-xl border border-[#E5D5BC]/60">
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="text-[11px] font-bold text-[#4E3227]">Box Transparency</label>
+                <span id="cfg-card-opacity-val" class="text-[10px] font-mono font-bold text-[#1E4833] bg-[#FAF7F2] px-2 py-0.5 rounded-full border border-[#E5D5BC]">86%</span>
               </div>
+              <input type="range" id="cfg-card-opacity" min="10" max="100" step="2" value="86" class="w-full accent-[#1E4833] cursor-pointer">
+              <div class="flex justify-between text-[9px] text-[#7A6F68] mt-0.5"><span>10% (Glass)</span><span>100% (Solid)</span></div>
             </div>
-
-            <!-- 3. Border Radius, Border Width, Border Style -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 p-4 bg-white rounded-xl border border-[#E5D5BC]/80">
-              <div>
-                <div class="flex items-center justify-between mb-1.5">
-                  <label class="text-xs font-bold text-[#4E3227]">Border Radius</label>
-                  <span id="cfg-radius-val" class="text-[11px] font-mono font-bold text-[#1E4833] bg-[#FAF7F2] px-2 py-0.5 rounded-full border border-[#E5D5BC]">24px</span>
-                </div>
-                <input type="range" id="cfg-border-radius" min="0" max="40" step="2" value="24" class="w-full accent-[#1E4833] cursor-pointer">
-                <div class="flex justify-between text-[10px] text-[#7A6F68] mt-0.5"><span>0px (Sharp)</span><span>24px</span><span>40px (Pill)</span></div>
+            <div class="p-3 bg-white rounded-xl border border-[#E5D5BC]/60">
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="text-[11px] font-bold text-[#4E3227]">Box Glass Blur</label>
+                <span id="cfg-card-blur-val" class="text-[10px] font-mono font-bold text-[#1E4833] bg-[#FAF7F2] px-2 py-0.5 rounded-full border border-[#E5D5BC]">12px</span>
               </div>
-              <div>
-                <div class="flex items-center justify-between mb-1.5">
-                  <label class="text-xs font-bold text-[#4E3227]">Border Width</label>
-                  <span id="cfg-border-width-val" class="text-[11px] font-mono font-bold text-[#1E4833] bg-[#FAF7F2] px-2 py-0.5 rounded-full border border-[#E5D5BC]">2px</span>
-                </div>
-                <input type="range" id="cfg-border-width" min="0" max="6" step="1" value="2" class="w-full accent-[#1E4833] cursor-pointer">
-                <div class="flex justify-between text-[10px] text-[#7A6F68] mt-0.5"><span>0px (None)</span><span>2px</span><span>6px (Bold)</span></div>
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-[#4E3227] mb-1.5">Border Style</label>
-                <select id="cfg-border-style" class="w-full px-3 py-2 text-xs rounded-xl border border-[#E5D5BC] bg-[#FAF7F2]">
-                  <option value="solid">Solid (បន្ទាត់ជាប់)</option>
-                  <option value="double">Double (បន្ទាត់ពីរជាន់)</option>
-                  <option value="dashed">Dashed (បន្ទាត់ដាច់ៗ)</option>
-                  <option value="dotted">Dotted (បន្ទាត់ចំណុច)</option>
-                </select>
-              </div>
+              <input type="range" id="cfg-card-blur" min="0" max="24" step="2" value="12" class="w-full accent-[#1E4833] cursor-pointer">
+              <div class="flex justify-between text-[9px] text-[#7A6F68] mt-0.5"><span>0px (Clear)</span><span>24px (Frosted)</span></div>
             </div>
-
-            <!-- 4. Background, Icons & Animations -->
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 p-4 bg-white rounded-xl border border-[#E5D5BC]/80">
-              <div>
-                <label class="block text-xs font-bold text-[#4E3227] mb-1.5">ផ្ទៃខាងក្រោយ (Background)</label>
-                <select id="cfg-bg-style" class="w-full px-3 py-2 text-xs rounded-xl border border-[#E5D5BC] bg-[#FAF7F2]">
-                  <option value="floral-glow">Floral Glow (ពន្លឺផ្កាទន់)</option>
-                  <option value="solid">Solid Color (ពណ៌សុទ្ធ)</option>
-                  <option value="gradient">Luxury Gradient (ពណ៌រលោង)</option>
-                  <option value="pattern-dots">Polka Dots (ចំណុចគួរឱ្យស្រឡាញ់)</option>
-                  <option value="pattern-grid">Modern Grid (ក្រឡាទំនើប)</option>
-                  <option value="khmer-silk">Khmer Silk (សូត្រខ្មែរ)</option>
-                  <option value="chinese-silk">Chinese Silk (សូត្រចិន)</option>
-                  <option value="khmer-kbach-gold">✨ Khmer Kbach Gold (ក្បាច់ខ្មែរមាស)</option>
-                  <option value="angkor-lotus">🪷 Royal Lotus Bloom (ផ្កាឈូករាជវាំង)</option>
-                  <option value="botanical-leaves">🌿 Botanical Garden (ស្លឹកឈើធម្មជាតិ)</option>
-                  <option value="sakura-blossom">🌸 Sakura Petals (ផ្កាសាគូរ៉ា)</option>
-                  <option value="art-deco-arch">🏛️ Art Deco Gold Fans (ក្បាច់ផ្លិតមាស)</option>
-                  <option value="champagne-bokeh">🥂 Champagne Bokeh (ពន្លឺភ្លើងរ៉ូមែនទិក)</option>
-                  <option value="starry-constellation">🌙 Starry Night Gold (ផ្កាយមាសរាត្រី)</option>
-                  <option value="damask-brocade">👑 Royal Damask Silk (សូត្រផ្កាភ្ញីរាជវង្ស)</option>
-                  <option value="watercolor-wash">🎨 Watercolor Pastel (ពណ៌ទឹកផ្អែមល្ហែម)</option>
-                  <option value="minimal-marble">🤍 Gold Vein Marble (ថ្មម៉ាបសរសៃមាស)</option>
-                  <option value="custom-image">Custom Image URL (រូបភាពផ្ទាល់ខ្លួន)</option>
-                </select>
-                <div id="cfg-bg-image-wrap" class="mt-2 hidden">
-                  <input type="text" id="cfg-bg-image" placeholder="https://... or /uploads/..." class="w-full px-2.5 py-1.5 text-[11px] rounded-lg border border-[#E5D5BC] bg-white">
-                </div>
+            <div class="p-3 bg-white rounded-xl border border-[#E5D5BC]/60">
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="text-[11px] font-bold text-[#4E3227]">Border Radius</label>
+                <span id="cfg-radius-val" class="text-[10px] font-mono font-bold text-[#1E4833] bg-[#FAF7F2] px-2 py-0.5 rounded-full border border-[#E5D5BC]">24px</span>
               </div>
-              <div>
-                <label class="block text-xs font-bold text-[#4E3227] mb-1.5">រូបតំណាង (Icon Style &amp; Shape)</label>
-                <div class="grid grid-cols-2 gap-2">
-                  <select id="cfg-icon-style" class="w-full px-2.5 py-2 text-xs rounded-xl border border-[#E5D5BC] bg-[#FAF7F2]">
-                    <option value="animated-svg">Animated Color</option>
-                    <option value="gold-outline">Antique Gold</option>
-                    <option value="pastel-pop">Pastel Pop</option>
-                    <option value="minimal-mono">Minimal Mono</option>
-                  </select>
-                  <select id="cfg-icon-shape" class="w-full px-2.5 py-2 text-xs rounded-xl border border-[#E5D5BC] bg-[#FAF7F2]">
-                    <option value="circle">Circle (មូល)</option>
-                    <option value="rounded">Squircle (ជ្រុងមូល)</option>
-                    <option value="diamond">Diamond (ពេជ្រ)</option>
-                    <option value="pill">Leaf Pill (ស្លឹក)</option>
-                    <option value="none">No Frame (គ្មានស៊ុម)</option>
-                  </select>
-                </div>
-              </div>
-              <div class="md:col-span-2 lg:col-span-1">
-                <label class="block text-xs font-bold text-[#4E3227] mb-1.5">ចលនា (Animation &amp; Particles)</label>
-                <div class="grid grid-cols-2 gap-2">
-                  <select id="cfg-anim-level" class="w-full px-2.5 py-2 text-xs rounded-xl border border-[#E5D5BC] bg-[#FAF7F2]">
-                    <option value="lively">Lively (រស់រវើក)</option>
-                    <option value="normal">Normal (ធម្មតា)</option>
-                    <option value="subtle">Subtle (ស្រាល)</option>
-                    <option value="none">None (បិទចលនា)</option>
-                  </select>
-                  <select id="cfg-falling-effect" class="w-full px-2.5 py-2 text-xs rounded-xl border border-[#E5D5BC] bg-[#FAF7F2]">
-                    <option value="petals">🌸 Petals</option>
-                    <option value="hearts">💖 Hearts</option>
-                    <option value="sparkles">✨ Sparkles</option>
-                    <option value="lanterns">🏮 Lanterns</option>
-                    <option value="confetti">🎊 Confetti</option>
-                    <option value="none">None (គ្មាន)</option>
-                  </select>
-                </div>
-              </div>
+              <input type="range" id="cfg-border-radius" min="0" max="40" step="2" value="24" class="w-full accent-[#1E4833] cursor-pointer">
+              <div class="flex justify-between text-[9px] text-[#7A6F68] mt-0.5"><span>0px</span><span>40px</span></div>
             </div>
-
-            <!-- 5. Live Mini Preview Card -->
-            <div id="theme-config-preview-stage" class="p-5 rounded-2xl border border-[#E5D5BC] transition-all duration-300" style="background: #FAF6ED;">
-              <div id="theme-config-preview-card" class="max-w-sm mx-auto p-4 transition-all duration-300 text-center" style="background: rgba(255,255,255,0.88); border-radius: 24px; border: 2px solid #C5A059;">
-                <div class="flex items-center justify-center gap-3 mb-2">
-                  <div id="preview-icon-badge" class="w-11 h-11 flex items-center justify-center bg-white transition-all" style="border-radius: 9999px; border: 2px solid #C5A059;">
-                    <img id="preview-icon-img" src="/images/khmer-icons/ring-crest.svg?v=20261228_v2" alt="Preview" class="w-7 h-7 object-contain">
-                  </div>
-                  <div class="text-left">
-                    <div id="preview-title" class="font-khmer-title text-sm font-bold" style="color: #1E4833;">សិរីសួស្តី អាពាហ៍ពិពាហ៍</div>
-                    <div id="preview-sub" class="text-[11px] font-serif" style="color: #C5A059;">Live Theme Config Preview</div>
-                  </div>
-                </div>
-                <span id="preview-btn" class="inline-block px-4 py-1.5 text-[11px] font-bold text-white shadow-xs transition-all" style="background: linear-gradient(135deg, #1E4833, #2D5A43); border-radius: 14px;">
-                  បញ្ជាក់ការចូលរួម (RSVP)
-                </span>
+            <div class="p-3 bg-white rounded-xl border border-[#E5D5BC]/60">
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="text-[11px] font-bold text-[#4E3227]">Border Width</label>
+                <span id="cfg-border-width-val" class="text-[10px] font-mono font-bold text-[#1E4833] bg-[#FAF7F2] px-2 py-0.5 rounded-full border border-[#E5D5BC]">2px</span>
               </div>
+              <input type="range" id="cfg-border-width" min="0" max="6" step="1" value="2" class="w-full accent-[#1E4833] cursor-pointer">
+              <div class="flex justify-between text-[9px] text-[#7A6F68] mt-0.5"><span>0px</span><span>6px</span></div>
+            </div>
+            <div class="p-3 bg-white rounded-xl border border-[#E5D5BC]/60">
+              <label class="block text-[11px] font-bold text-[#4E3227] mb-1.5">Border Style</label>
+              <select id="cfg-border-style" class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-[#E5D5BC] bg-[#FAF7F2]">
+                <option value="solid">Solid (បន្ទាត់ជាប់)</option>
+                <option value="double">Double (បន្ទាត់ពីរជាន់)</option>
+                <option value="dashed">Dashed (បន្ទាត់ដាច់ៗ)</option>
+                <option value="dotted">Dotted (បន្ទាត់ចំណុច)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. Background & Advanced Background Image Config -->
+        <div class="p-4 bg-[#FAF7F2] rounded-2xl border border-[#E5D5BC]/80 space-y-3.5">
+          <label class="block text-xs font-bold text-[#4E3227]">4. ផ្ទៃខាងក្រោយ &amp; ការកំណត់រូបភាព (Background &amp; Image Settings)</label>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="md:col-span-2">
+              <label class="block text-[11px] font-semibold text-[#5D4E46] mb-1">រចនាបថផ្ទៃខាងក្រោយ (Background Style)</label>
+              <select id="cfg-bg-style" class="w-full px-3 py-2 text-xs rounded-xl border border-[#E5D5BC] bg-white">
+                <option value="floral-glow">Floral Glow (ពន្លឺផ្កាទន់)</option>
+                <option value="solid">Solid Color (ពណ៌សុទ្ធ)</option>
+                <option value="gradient">Luxury Gradient (ពណ៌រលោង)</option>
+                <option value="pattern-dots">Polka Dots (ចំណុចគួរឱ្យស្រឡាញ់)</option>
+                <option value="pattern-grid">Modern Grid (ក្រឡាទំនើប)</option>
+                <option value="khmer-silk">Khmer Silk (សូត្រខ្មែរ)</option>
+                <option value="chinese-silk">Chinese Silk (សូត្រចិន)</option>
+                <option value="khmer-kbach-gold">✨ Khmer Kbach Gold (ក្បាច់ខ្មែរមាស)</option>
+                <option value="angkor-lotus">🪷 Royal Lotus Bloom (ផ្កាឈូករាជវាំង)</option>
+                <option value="botanical-leaves">🌿 Botanical Garden (ស្លឹកឈើធម្មជាតិ)</option>
+                <option value="sakura-blossom">🌸 Sakura Petals (ផ្កាសាគូរ៉ា)</option>
+                <option value="art-deco-arch">🏛️ Art Deco Gold Fans (ក្បាច់ផ្លិតមាស)</option>
+                <option value="champagne-bokeh">🥂 Champagne Bokeh (ពន្លឺភ្លើងរ៉ូមែនទិក)</option>
+                <option value="starry-constellation">🌙 Starry Night Gold (ផ្កាយមាសរាត្រី)</option>
+                <option value="damask-brocade">👑 Royal Damask Silk (សូត្រផ្កាភ្ញីរាជវង្ស)</option>
+                <option value="watercolor-wash">🎨 Watercolor Pastel (ពណ៌ទឹកផ្អែមល្ហែម)</option>
+                <option value="minimal-marble">🤍 Gold Vein Marble (ថ្មម៉ាបសរសៃមាស)</option>
+                <option value="custom-image">🖼️ Custom Image URL (រូបភាពផ្ទាល់ខ្លួន)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-[#5D4E46] mb-1">Background Size</label>
+              <select id="cfg-bg-size" class="w-full px-3 py-2 text-xs rounded-xl border border-[#E5D5BC] bg-white">
+                <option value="auto">Auto (Default)</option>
+                <option value="cover">Cover (ពេញអេក្រង់)</option>
+                <option value="contain">Contain (សមតាមរូប)</option>
+                <option value="120px">Small Tile (120px)</option>
+                <option value="180px">Medium Tile (180px)</option>
+                <option value="260px">Large Tile (260px)</option>
+                <option value="380px">XL Tile (380px)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-[#5D4E46] mb-1">Background Position</label>
+              <select id="cfg-bg-position" class="w-full px-3 py-2 text-xs rounded-xl border border-[#E5D5BC] bg-white">
+                <option value="center">Center (កណ្តាល)</option>
+                <option value="top">Top (ខាងលើ)</option>
+                <option value="bottom">Bottom (ខាងក្រោម)</option>
+                <option value="left">Left (ឆ្វេង)</option>
+                <option value="right">Right (ស្តាំ)</option>
+                <option value="top left">Top Left</option>
+                <option value="top right">Top Right</option>
+                <option value="bottom left">Bottom Left</option>
+                <option value="bottom right">Bottom Right</option>
+              </select>
             </div>
           </div>
 
+          <!-- Custom Image URL + Direct Upload -->
+          <div id="cfg-bg-image-wrap" class="hidden p-3 bg-white rounded-xl border border-[#E5D5BC]/70 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+            <input type="text" id="cfg-bg-image" placeholder="https://... or /uploads/... or Google Drive image link" class="flex-1 px-3 py-2 text-xs rounded-lg border border-[#E5D5BC] bg-[#FAF7F2]">
+            <label class="px-3.5 py-2 rounded-lg bg-[#1E4833] hover:bg-[#163626] text-white text-xs font-bold cursor-pointer text-center shrink-0 transition">
+              📤 Upload BG
+              <input type="file" id="cfg-bg-upload-input" accept="image/*" class="hidden">
+            </label>
+          </div>
+
+          <!-- Background Repeat, Attachment, Opacity, Blur -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div class="p-3 bg-white rounded-xl border border-[#E5D5BC]/60">
+              <label class="block text-[11px] font-semibold text-[#5D4E46] mb-1">Background Repeat</label>
+              <select id="cfg-bg-repeat" class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-[#E5D5BC] bg-[#FAF7F2]">
+                <option value="auto">Auto (Default)</option>
+                <option value="repeat">Repeat (តម្រៀបពេញ)</option>
+                <option value="no-repeat">No Repeat (តែមួយរូប)</option>
+                <option value="repeat-x">Repeat X (ផ្តេក)</option>
+                <option value="repeat-y">Repeat Y (បញ្ឈរ)</option>
+              </select>
+            </div>
+            <div class="p-3 bg-white rounded-xl border border-[#E5D5BC]/60">
+              <label class="block text-[11px] font-semibold text-[#5D4E46] mb-1">Scroll Behavior (Attachment)</label>
+              <select id="cfg-bg-attachment" class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-[#E5D5BC] bg-[#FAF7F2]">
+                <option value="fixed">Fixed / Parallax (នៅនឹងថ្កល់)</option>
+                <option value="scroll">Scroll (រំកិលតាមទំព័រ)</option>
+              </select>
+            </div>
+            <div class="p-3 bg-white rounded-xl border border-[#E5D5BC]/60">
+              <div class="flex items-center justify-between mb-1">
+                <label class="text-[11px] font-semibold text-[#5D4E46]">BG Opacity</label>
+                <span id="cfg-bg-opacity-val" class="text-[10px] font-mono font-bold text-[#1E4833] bg-[#FAF7F2] px-2 py-0.5 rounded-full border border-[#E5D5BC]">100%</span>
+              </div>
+              <input type="range" id="cfg-bg-opacity" min="5" max="100" step="5" value="100" class="w-full accent-[#1E4833] cursor-pointer">
+            </div>
+            <div class="p-3 bg-white rounded-xl border border-[#E5D5BC]/60">
+              <div class="flex items-center justify-between mb-1">
+                <label class="text-[11px] font-semibold text-[#5D4E46]">BG Blur</label>
+                <span id="cfg-bg-blur-val" class="text-[10px] font-mono font-bold text-[#1E4833] bg-[#FAF7F2] px-2 py-0.5 rounded-full border border-[#E5D5BC]">0px</span>
+              </div>
+              <input type="range" id="cfg-bg-blur" min="0" max="16" step="1" value="0" class="w-full accent-[#1E4833] cursor-pointer">
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. Icons & Animations -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 bg-[#FAF7F2] rounded-2xl border border-[#E5D5BC]/80">
+          <div>
+            <label class="block text-xs font-bold text-[#4E3227] mb-1.5">5. រូបតំណាង (Icon Style &amp; Shape)</label>
+            <div class="grid grid-cols-2 gap-2">
+              <select id="cfg-icon-style" class="w-full px-2.5 py-2 text-xs rounded-xl border border-[#E5D5BC] bg-white">
+                <option value="animated-svg">Animated Color</option>
+                <option value="gold-outline">Antique Gold</option>
+                <option value="pastel-pop">Pastel Pop</option>
+                <option value="minimal-mono">Minimal Mono</option>
+              </select>
+              <select id="cfg-icon-shape" class="w-full px-2.5 py-2 text-xs rounded-xl border border-[#E5D5BC] bg-white">
+                <option value="circle">Circle (មូល)</option>
+                <option value="rounded">Squircle (ជ្រុងមូល)</option>
+                <option value="diamond">Diamond (ពេជ្រ)</option>
+                <option value="pill">Leaf Pill (ស្លឹក)</option>
+                <option value="none">No Frame (គ្មានស៊ុម)</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-[#4E3227] mb-1.5">6. ចលនា (Animation &amp; Particles)</label>
+            <div class="grid grid-cols-2 gap-2">
+              <select id="cfg-anim-level" class="w-full px-2.5 py-2 text-xs rounded-xl border border-[#E5D5BC] bg-white">
+                <option value="lively">Lively (រស់រវើក)</option>
+                <option value="normal">Normal (ធម្មតា)</option>
+                <option value="subtle">Subtle (ស្រាល)</option>
+                <option value="none">None (បិទចលនា)</option>
+              </select>
+              <select id="cfg-falling-effect" class="w-full px-2.5 py-2 text-xs rounded-xl border border-[#E5D5BC] bg-white">
+                <option value="petals">🌸 Petals</option>
+                <option value="hearts">💖 Hearts</option>
+                <option value="sparkles">✨ Sparkles</option>
+                <option value="lanterns">🏮 Lanterns</option>
+                <option value="confetti">🎊 Confetti</option>
+                <option value="none">None (គ្មាន)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- 7. Live Mini Preview Card -->
+        <div id="theme-config-preview-stage" class="relative overflow-hidden p-7 rounded-2xl border border-[#E5D5BC] transition-all duration-300" style="background: #FAF6ED;">
+          <div id="theme-config-preview-bg" class="absolute inset-0 pointer-events-none transition-all duration-300"></div>
+          <div id="theme-config-preview-card" class="relative z-10 max-w-sm mx-auto p-5 transition-all duration-300 text-center" style="background: rgba(255,255,255,0.86); backdrop-filter: blur(12px); border-radius: 24px; border: 2px solid #C5A059;">
+            <div class="flex items-center justify-center gap-3 mb-3">
+              <div id="preview-icon-badge" class="w-11 h-11 flex items-center justify-center bg-white transition-all" style="border-radius: 9999px; border: 2px solid #C5A059;">
+                <img id="preview-icon-img" src="/images/khmer-icons/ring-crest.svg?v=20261228_v2" alt="Preview" class="w-7 h-7 object-contain">
+              </div>
+              <div class="text-left">
+                <div id="preview-title" class="font-khmer-title text-sm font-bold" style="color: #1E4833;">សិរីសួស្តី អាពាហ៍ពិពាហ៍</div>
+                <div id="preview-sub" class="text-[11px] font-serif" style="color: #C5A059;">Live Theme Config Preview</div>
+              </div>
+            </div>
+            <span id="preview-btn" class="inline-block px-4 py-1.5 text-[11px] font-bold text-white shadow-xs transition-all" style="background: linear-gradient(135deg, #1E4833, #2D5A43); border-radius: 14px;">
+              បញ្ជាក់ការចូលរួម (RSVP)
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TAB 2: WEDDING INFO ================= -->
+    <section id="tab-wedding" class="tab-content hidden">
+      <div class="bg-white p-6 rounded-3xl border border-[#E5D5BC] shadow-xs">
+        <h2 class="font-khmer-title text-lg text-[#4E3227] mb-1">ព័ត៌មានលម្អិតពិធីមង្គលការ (Wedding Info)</h2>
+        <p class="text-xs text-[#7A6F68] mb-6">កែសម្រួលឈ្មោះកូនកំលោះ-កូនក្រមុំ មាតាបិតា កាលបរិច្ឆេទ ទីតាំង និងចម្រៀងផ្ទៃខាងក្រោយ</p>
+
+        <form id="wedding-settings-form" class="space-y-6">
           <!-- Groom Info -->
           <div class="p-4 bg-[#FAF7F2] rounded-2xl border border-[#E5D5BC]">
             <h3 class="font-bold text-xs text-[#4E3227] uppercase tracking-wider mb-3">ព័ត៌មានខាងកូនប្រុស (Groom)</h3>
@@ -1992,6 +2067,6 @@
   <div id="toast-notice" class="toast-notice"></div>
 
   <!-- Admin JS Script -->
-  <script src="/js/admin.js?v=20261228_bg10" defer></script>
+  <script src="/js/admin.js?v=20261228_theme_studio_v2" defer></script>
 </body>
 </html>

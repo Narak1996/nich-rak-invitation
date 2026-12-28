@@ -2329,6 +2329,8 @@ body.theme-configured #welcome-khmer.pinterest-opening-poster,
 body.theme-configured .cute-pastel-card,
 body.theme-configured .polaroid-scrapbook {
   background-color: var(--theme-card-alpha) !important;
+  backdrop-filter: blur(var(--theme-card-blur, 12px)) !important;
+  -webkit-backdrop-filter: blur(var(--theme-card-blur, 12px)) !important;
   border-radius: var(--theme-radius) !important;
   border-width: var(--theme-border-width) !important;
   border-style: var(--theme-border-style) !important;
@@ -2546,6 +2548,80 @@ body.bg-style-minimal-marble.wedding-bg-pattern {
   background-image: url('/images/backgrounds/minimal-marble.svg') !important;
   background-size: 420px 420px !important;
   background-repeat: repeat !important;
+}
+
+/* --- Dedicated Background Layer (Supports Opacity, Blur, Size, Position, Repeat, Attachment) --- */
+body.theme-configured.wedding-bg-pattern {
+  background-color: var(--theme-bg) !important;
+  position: relative;
+  isolation: isolate;
+}
+body.theme-configured.wedding-bg-pattern::before {
+  content: '';
+  position: fixed;
+  inset: -24px;
+  z-index: -1;
+  pointer-events: none;
+  opacity: var(--theme-bg-opacity, 1);
+  filter: blur(var(--theme-bg-blur, 0px));
+  background-position: var(--theme-bg-position, center);
+  background-repeat: var(--theme-bg-repeat, repeat);
+  background-size: var(--theme-bg-size, auto);
+  background-image: var(--theme-bg-image, none);
+  transition: opacity 0.35s ease, filter 0.35s ease;
+}
+body.bg-attach-scroll.wedding-bg-pattern::before {
+  position: absolute !important;
+  inset: 0 !important;
+}
+
+/* Override image-based styles so ::before renders them with full opacity & blur controls */
+body.bg-style-khmer-silk.wedding-bg-pattern,
+body.bg-style-chinese-silk.wedding-bg-pattern,
+body.bg-style-custom-image.wedding-bg-pattern,
+body.bg-style-khmer-kbach-gold.wedding-bg-pattern,
+body.bg-style-angkor-lotus.wedding-bg-pattern,
+body.bg-style-botanical-leaves.wedding-bg-pattern,
+body.bg-style-sakura-blossom.wedding-bg-pattern,
+body.bg-style-art-deco-arch.wedding-bg-pattern,
+body.bg-style-champagne-bokeh.wedding-bg-pattern,
+body.bg-style-starry-constellation.wedding-bg-pattern,
+body.bg-style-damask-brocade.wedding-bg-pattern,
+body.bg-style-watercolor-wash.wedding-bg-pattern,
+body.bg-style-minimal-marble.wedding-bg-pattern {
+  background-image: none !important;
+}
+body.bg-style-khmer-silk.wedding-bg-pattern::before,
+body.bg-style-custom-image.wedding-bg-pattern::before,
+body.bg-style-watercolor-wash.wedding-bg-pattern::before {
+  background-size: var(--theme-bg-size, cover);
+  background-repeat: var(--theme-bg-repeat, no-repeat);
+}
+body.bg-style-chinese-silk.wedding-bg-pattern::before {
+  background-size: var(--theme-bg-size, 260px auto);
+}
+body.bg-style-khmer-kbach-gold.wedding-bg-pattern::before,
+body.bg-style-damask-brocade.wedding-bg-pattern::before {
+  background-size: var(--theme-bg-size, 160px 160px);
+}
+body.bg-style-angkor-lotus.wedding-bg-pattern::before {
+  background-size: var(--theme-bg-size, 180px 180px);
+}
+body.bg-style-botanical-leaves.wedding-bg-pattern::before,
+body.bg-style-starry-constellation.wedding-bg-pattern::before {
+  background-size: var(--theme-bg-size, 220px 220px);
+}
+body.bg-style-sakura-blossom.wedding-bg-pattern::before {
+  background-size: var(--theme-bg-size, 200px 200px);
+}
+body.bg-style-art-deco-arch.wedding-bg-pattern::before {
+  background-size: var(--theme-bg-size, 120px 120px);
+}
+body.bg-style-champagne-bokeh.wedding-bg-pattern::before {
+  background-size: var(--theme-bg-size, 320px 320px);
+}
+body.bg-style-minimal-marble.wedding-bg-pattern::before {
+  background-size: var(--theme-bg-size, 420px 420px);
 }
 
 /* ---------- CONCEPTS (khmer, chinese, modern, cute, cartoon) ---------- */

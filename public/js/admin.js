@@ -467,8 +467,17 @@ const DEFAULT_THEME_CONFIG = {
   borderRadius: 24,
   borderWidth: 2,
   borderStyle: 'solid',
+  colorTemplate: 'royal-emerald',
+  cardOpacity: 86,
+  cardBlur: 12,
   backgroundStyle: 'floral-glow',
   backgroundImage: '',
+  bgSize: 'auto',
+  bgPosition: 'center',
+  bgRepeat: 'auto',
+  bgAttachment: 'fixed',
+  bgOpacity: 100,
+  bgBlur: 0,
   iconStyle: 'animated-svg',
   iconShape: 'circle',
   animationLevel: 'normal',
@@ -563,9 +572,57 @@ const CONCEPT_STARTERS = {
   }
 };
 
+const COLOR_TEMPLATES = [
+  { id: 'royal-emerald', name: 'Royal Emerald & Gold', kh: 'មរកត & មាស', primaryColor: '#1E4833', accentColor: '#C5A059', secondaryColor: '#2D5A43', bgColor: '#FAF6ED', cardBgColor: '#FFFFFF', textColor: '#2C2420' },
+  { id: 'khmer-sunset', name: 'Khmer Royal Amber', kh: 'មាសទុំអង្គរ', primaryColor: '#7C2D12', accentColor: '#D97706', secondaryColor: '#9A3412', bgColor: '#FFFBEB', cardBgColor: '#FFFFFF', textColor: '#3B1E0A' },
+  { id: 'chinese-crimson', name: 'Chinese Crimson & Gold', kh: 'ក្រហមមង្គល & មាស', primaryColor: '#8C1D2F', accentColor: '#D4AF37', secondaryColor: '#B91C1C', bgColor: '#FDF6EC', cardBgColor: '#FFFBF5', textColor: '#3B181E' },
+  { id: 'romantic-rose', name: 'Romantic Rose Blush', kh: 'ផ្កាឈូករ៉ូមែនទិក', primaryColor: '#BE185D', accentColor: '#F472B6', secondaryColor: '#DB2777', bgColor: '#FFF1F5', cardBgColor: '#FFFFFF', textColor: '#4A1D33' },
+  { id: 'midnight-champagne', name: 'Midnight Navy & Gold', kh: 'ខៀវរាត្រី & សំប៉ាញ', primaryColor: '#0F172A', accentColor: '#D4AF37', secondaryColor: '#1E293B', bgColor: '#F1F5F9', cardBgColor: '#FFFFFF', textColor: '#0F172A' },
+  { id: 'sage-botanical', name: 'Sage & Ivory Garden', kh: 'ស្លឹកឈើបៃតងខ្ចី', primaryColor: '#3F6212', accentColor: '#A3B18A', secondaryColor: '#4D7C0F', bgColor: '#F7F9F4', cardBgColor: '#FFFFFF', textColor: '#263318' },
+  { id: 'lavender-dream', name: 'Lavender & Pearl', kh: 'ស្វាយផ្កាឡាវេនឌឺ', primaryColor: '#5B21B6', accentColor: '#A78BFA', secondaryColor: '#7C3AED', bgColor: '#F5F3FF', cardBgColor: '#FFFFFF', textColor: '#2E1065' },
+  { id: 'terracotta-boho', name: 'Terracotta & Sand', kh: 'ដីឥដ្ឋ & ខ្សាច់មាស', primaryColor: '#9A3412', accentColor: '#D97757', secondaryColor: '#C2410C', bgColor: '#FDF8F4', cardBgColor: '#FFFFFF', textColor: '#431407' },
+  { id: 'classic-pearl', name: 'Minimal Charcoal & Pearl', kh: 'ប្រផេះទំនើប & គុជ', primaryColor: '#1F2937', accentColor: '#9CA3AF', secondaryColor: '#374151', bgColor: '#F9FAFB', cardBgColor: '#FFFFFF', textColor: '#111827' },
+  { id: 'peach-blossom', name: 'Peach & Champagne', kh: 'ពណ៌ផ្លែប៉ែសផ្អែម', primaryColor: '#C2410C', accentColor: '#FB923C', secondaryColor: '#EA580C', bgColor: '#FFF7ED', cardBgColor: '#FFFFFF', textColor: '#431407' }
+];
+
+function renderColorTemplatesGrid() {
+  const grid = document.getElementById('color-template-grid');
+  if (!grid) return;
+  grid.innerHTML = COLOR_TEMPLATES.map(tpl => `
+    <button type="button" class="color-template-card cursor-pointer p-2.5 rounded-xl bg-white border-2 border-gray-200 text-left transition hover:shadow-sm" data-template="${tpl.id}">
+      <div class="flex items-center gap-1 mb-1.5">
+        <span class="w-4 h-4 rounded-full border border-black/10" style="background:${tpl.primaryColor}"></span>
+        <span class="w-4 h-4 rounded-full border border-black/10" style="background:${tpl.accentColor}"></span>
+        <span class="w-4 h-4 rounded-full border border-black/10" style="background:${tpl.bgColor}"></span>
+        <span class="w-4 h-4 rounded-full border border-black/10" style="background:${tpl.cardBgColor}"></span>
+      </div>
+      <div class="font-bold text-[11px] text-[#1E4833] leading-tight truncate">${tpl.name}</div>
+      <div class="text-[9px] text-[#7A6F68] truncate mt-0.5">${tpl.kh}</div>
+    </button>
+  `).join('');
+
+  grid.querySelectorAll('.color-template-card').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.getAttribute('data-template');
+      const tpl = COLOR_TEMPLATES.find(t => t.id === id);
+      if (!tpl) return;
+      const setVal = (elId, val) => { const el = document.getElementById(elId); if (el) el.value = val; };
+      setVal('cfg-color-template', tpl.id);
+      setVal('cfg-primary-color', tpl.primaryColor);
+      setVal('cfg-accent-color', tpl.accentColor);
+      setVal('cfg-secondary-color', tpl.secondaryColor);
+      setVal('cfg-bg-color', tpl.bgColor);
+      setVal('cfg-card-bg-color', tpl.cardBgColor);
+      setVal('cfg-text-color', tpl.textColor);
+      updateThemeConfigPreview();
+    });
+  });
+}
+
 function readThemeConfigFromUI() {
   return {
     concept: document.getElementById('cfg-concept')?.value || 'khmer',
+    colorTemplate: document.getElementById('cfg-color-template')?.value || 'royal-emerald',
     primaryColor: document.getElementById('cfg-primary-color')?.value || DEFAULT_THEME_CONFIG.primaryColor,
     accentColor: document.getElementById('cfg-accent-color')?.value || DEFAULT_THEME_CONFIG.accentColor,
     secondaryColor: document.getElementById('cfg-secondary-color')?.value || DEFAULT_THEME_CONFIG.secondaryColor,
@@ -575,8 +632,16 @@ function readThemeConfigFromUI() {
     borderRadius: Number(document.getElementById('cfg-border-radius')?.value ?? DEFAULT_THEME_CONFIG.borderRadius),
     borderWidth: Number(document.getElementById('cfg-border-width')?.value ?? DEFAULT_THEME_CONFIG.borderWidth),
     borderStyle: document.getElementById('cfg-border-style')?.value || 'solid',
+    cardOpacity: Number(document.getElementById('cfg-card-opacity')?.value ?? DEFAULT_THEME_CONFIG.cardOpacity),
+    cardBlur: Number(document.getElementById('cfg-card-blur')?.value ?? DEFAULT_THEME_CONFIG.cardBlur),
     backgroundStyle: document.getElementById('cfg-bg-style')?.value || 'floral-glow',
     backgroundImage: (document.getElementById('cfg-bg-image')?.value || '').trim(),
+    bgSize: document.getElementById('cfg-bg-size')?.value || 'auto',
+    bgPosition: document.getElementById('cfg-bg-position')?.value || 'center',
+    bgRepeat: document.getElementById('cfg-bg-repeat')?.value || 'auto',
+    bgAttachment: document.getElementById('cfg-bg-attachment')?.value || 'fixed',
+    bgOpacity: Number(document.getElementById('cfg-bg-opacity')?.value ?? DEFAULT_THEME_CONFIG.bgOpacity),
+    bgBlur: Number(document.getElementById('cfg-bg-blur')?.value ?? DEFAULT_THEME_CONFIG.bgBlur),
     iconStyle: document.getElementById('cfg-icon-style')?.value || 'animated-svg',
     iconShape: document.getElementById('cfg-icon-shape')?.value || 'circle',
     animationLevel: document.getElementById('cfg-anim-level')?.value || 'normal',
@@ -590,6 +655,7 @@ function populateThemeConfigUI(rawTheme) {
   const cfg = { ...DEFAULT_THEME_CONFIG, ...(rawTheme || {}) };
   const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
   setVal('cfg-concept', CONCEPT_STARTERS[cfg.concept] ? cfg.concept : 'khmer');
+  setVal('cfg-color-template', cfg.colorTemplate || 'royal-emerald');
   setVal('cfg-primary-color', cfg.primaryColor);
   setVal('cfg-accent-color', cfg.accentColor);
   setVal('cfg-secondary-color', cfg.secondaryColor);
@@ -599,8 +665,16 @@ function populateThemeConfigUI(rawTheme) {
   setVal('cfg-border-radius', cfg.borderRadius);
   setVal('cfg-border-width', cfg.borderWidth);
   setVal('cfg-border-style', cfg.borderStyle);
+  setVal('cfg-card-opacity', cfg.cardOpacity ?? 86);
+  setVal('cfg-card-blur', cfg.cardBlur ?? 12);
   setVal('cfg-bg-style', cfg.backgroundStyle);
   setVal('cfg-bg-image', cfg.backgroundImage || '');
+  setVal('cfg-bg-size', cfg.bgSize || 'auto');
+  setVal('cfg-bg-position', cfg.bgPosition || 'center');
+  setVal('cfg-bg-repeat', cfg.bgRepeat || 'auto');
+  setVal('cfg-bg-attachment', cfg.bgAttachment || 'fixed');
+  setVal('cfg-bg-opacity', cfg.bgOpacity ?? 100);
+  setVal('cfg-bg-blur', cfg.bgBlur ?? 0);
   setVal('cfg-icon-style', cfg.iconStyle);
   setVal('cfg-icon-shape', cfg.iconShape);
   setVal('cfg-anim-level', cfg.animationLevel);
@@ -611,17 +685,35 @@ function populateThemeConfigUI(rawTheme) {
   }
 }
 
+function hexToRgbaAdmin(hex, alpha) {
+  const h = String(hex || '#FFFFFF').replace('#', '');
+  const full = h.length === 3 ? h.split('').map(c => c + c).join('') : h;
+  const r = parseInt(full.slice(0, 2), 16) || 255;
+  const g = parseInt(full.slice(2, 4), 16) || 255;
+  const b = parseInt(full.slice(4, 6), 16) || 255;
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
 function updateThemeConfigPreview() {
   const cfg = readThemeConfigFromUI();
   const setText = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
-  setText('cfg-primary-hex', cfg.primaryColor);
-  setText('cfg-accent-hex', cfg.accentColor);
-  setText('cfg-secondary-hex', cfg.secondaryColor);
-  setText('cfg-bg-hex', cfg.bgColor);
-  setText('cfg-card-bg-hex', cfg.cardBgColor);
-  setText('cfg-text-hex', cfg.textColor);
   setText('cfg-radius-val', `${cfg.borderRadius}px`);
   setText('cfg-border-width-val', `${cfg.borderWidth}px`);
+  setText('cfg-card-opacity-val', `${cfg.cardOpacity}%`);
+  setText('cfg-card-blur-val', `${cfg.cardBlur}px`);
+  setText('cfg-bg-opacity-val', `${cfg.bgOpacity}%`);
+  setText('cfg-bg-blur-val', `${cfg.bgBlur}px`);
+
+  const activeTpl = COLOR_TEMPLATES.find(t => t.id === cfg.colorTemplate) || COLOR_TEMPLATES.find(t => t.primaryColor.toLowerCase() === (cfg.primaryColor || '').toLowerCase());
+  setText('cfg-active-template-label', activeTpl ? activeTpl.name : 'Custom Palette');
+
+  document.querySelectorAll('.color-template-card').forEach(card => {
+    const active = activeTpl && card.getAttribute('data-template') === activeTpl.id;
+    card.classList.toggle('border-[#D4AF37]', Boolean(active));
+    card.classList.toggle('ring-2', Boolean(active));
+    card.classList.toggle('ring-[#D4AF37]/40', Boolean(active));
+    card.classList.toggle('border-gray-200', !active);
+  });
 
   const starter = CONCEPT_STARTERS[cfg.concept] || CONCEPT_STARTERS.khmer;
   setText('current-theme-badge', starter.label);
@@ -641,6 +733,7 @@ function updateThemeConfigPreview() {
 
   // Update Live Mini Preview
   const stage = document.getElementById('theme-config-preview-stage');
+  const stageBg = document.getElementById('theme-config-preview-bg');
   const card = document.getElementById('theme-config-preview-card');
   const badge = document.getElementById('preview-icon-badge');
   const img = document.getElementById('preview-icon-img');
@@ -650,35 +743,49 @@ function updateThemeConfigPreview() {
 
   if (stage) {
     stage.style.backgroundColor = cfg.bgColor;
+  }
+  const bgLayer = stageBg || stage;
+  if (bgLayer) {
     const svgBgSet = new Set([
       'khmer-kbach-gold', 'angkor-lotus', 'botanical-leaves', 'sakura-blossom', 'art-deco-arch',
       'champagne-bokeh', 'starry-constellation', 'damask-brocade', 'watercolor-wash', 'minimal-marble'
     ]);
+    bgLayer.style.opacity = String((cfg.bgOpacity ?? 100) / 100);
+    bgLayer.style.filter = `blur(${cfg.bgBlur || 0}px)`;
+    bgLayer.style.backgroundPosition = cfg.bgPosition || 'center';
+    bgLayer.style.backgroundRepeat = cfg.bgRepeat && cfg.bgRepeat !== 'auto' ? cfg.bgRepeat : 'repeat';
+
     if (cfg.backgroundStyle === 'pattern-dots') {
-      stage.style.backgroundImage = `radial-gradient(${cfg.accentColor}55 1.5px, transparent 1.5px)`;
-      stage.style.backgroundSize = '18px 18px';
+      bgLayer.style.backgroundImage = `radial-gradient(${cfg.accentColor}55 1.5px, transparent 1.5px)`;
+      bgLayer.style.backgroundSize = cfg.bgSize !== 'auto' ? cfg.bgSize : '18px 18px';
     } else if (cfg.backgroundStyle === 'pattern-grid') {
-      stage.style.backgroundImage = `linear-gradient(to right, ${cfg.primaryColor}18 1px, transparent 1px), linear-gradient(to bottom, ${cfg.primaryColor}18 1px, transparent 1px)`;
-      stage.style.backgroundSize = '20px 20px';
+      bgLayer.style.backgroundImage = `linear-gradient(to right, ${cfg.primaryColor}18 1px, transparent 1px), linear-gradient(to bottom, ${cfg.primaryColor}18 1px, transparent 1px)`;
+      bgLayer.style.backgroundSize = cfg.bgSize !== 'auto' ? cfg.bgSize : '20px 20px';
     } else if (cfg.backgroundStyle === 'gradient') {
-      stage.style.backgroundImage = `linear-gradient(135deg, ${cfg.bgColor}, ${cfg.accentColor}30)`;
-      stage.style.backgroundSize = 'cover';
+      bgLayer.style.backgroundImage = `linear-gradient(135deg, ${cfg.bgColor}, ${cfg.accentColor}30)`;
+      bgLayer.style.backgroundSize = 'cover';
+    } else if (cfg.backgroundStyle === 'custom-image' && cfg.backgroundImage) {
+      bgLayer.style.backgroundImage = `url('${cfg.backgroundImage.replace(/'/g, "\\'")}')`;
+      bgLayer.style.backgroundSize = cfg.bgSize !== 'auto' ? cfg.bgSize : 'cover';
+      bgLayer.style.backgroundRepeat = cfg.bgRepeat !== 'auto' ? cfg.bgRepeat : 'no-repeat';
     } else if (svgBgSet.has(cfg.backgroundStyle)) {
-      stage.style.backgroundImage = `url('/images/backgrounds/${cfg.backgroundStyle}.svg')`;
-      stage.style.backgroundSize = cfg.backgroundStyle === 'watercolor-wash' ? 'cover' : '110px 110px';
-      stage.style.backgroundRepeat = cfg.backgroundStyle === 'watercolor-wash' ? 'no-repeat' : 'repeat';
+      bgLayer.style.backgroundImage = `url('/images/backgrounds/${cfg.backgroundStyle}.svg')`;
+      bgLayer.style.backgroundSize = cfg.bgSize !== 'auto' ? cfg.bgSize : (cfg.backgroundStyle === 'watercolor-wash' ? 'cover' : '110px 110px');
+      bgLayer.style.backgroundRepeat = cfg.bgRepeat !== 'auto' ? cfg.bgRepeat : (cfg.backgroundStyle === 'watercolor-wash' ? 'no-repeat' : 'repeat');
     } else if (cfg.backgroundStyle === 'khmer-silk') {
-      stage.style.backgroundImage = `url('/images/components/khmer-silk-bg.jpg')`;
-      stage.style.backgroundSize = 'cover';
+      bgLayer.style.backgroundImage = `url('/images/components/khmer-silk-bg.jpg')`;
+      bgLayer.style.backgroundSize = cfg.bgSize !== 'auto' ? cfg.bgSize : 'cover';
     } else if (cfg.backgroundStyle === 'chinese-silk') {
-      stage.style.backgroundImage = `url('/images/components/chinese-silk-bg.svg')`;
-      stage.style.backgroundSize = '120px auto';
+      bgLayer.style.backgroundImage = `url('/images/components/chinese-silk-bg.svg')`;
+      bgLayer.style.backgroundSize = cfg.bgSize !== 'auto' ? cfg.bgSize : '120px auto';
     } else {
-      stage.style.backgroundImage = 'none';
+      bgLayer.style.backgroundImage = 'none';
     }
   }
   if (card) {
-    card.style.backgroundColor = cfg.cardBgColor;
+    card.style.backgroundColor = hexToRgbaAdmin(cfg.cardBgColor, (cfg.cardOpacity ?? 86) / 100);
+    card.style.backdropFilter = `blur(${cfg.cardBlur ?? 12}px)`;
+    card.style.webkitBackdropFilter = `blur(${cfg.cardBlur ?? 12}px)`;
     card.style.borderRadius = `${cfg.borderRadius}px`;
     card.style.border = `${cfg.borderWidth}px ${cfg.borderStyle} ${cfg.concept === 'cartoon' ? cfg.primaryColor : cfg.accentColor}`;
     card.style.boxShadow = cfg.concept === 'cartoon' ? `5px 5px 0 0 ${cfg.primaryColor}` : '0 10px 26px rgba(0,0,0,0.08)';
@@ -1644,12 +1751,17 @@ function initFormListeners() {
     });
   }
 
+  // Render Curated Color Templates Grid
+  renderColorTemplatesGrid();
+
   [
     'cfg-primary-color', 'cfg-accent-color', 'cfg-secondary-color',
     'cfg-bg-color', 'cfg-card-bg-color', 'cfg-text-color',
     'cfg-border-radius', 'cfg-border-width', 'cfg-border-style',
-    'cfg-bg-style', 'cfg-bg-image', 'cfg-icon-style',
-    'cfg-icon-shape', 'cfg-anim-level', 'cfg-falling-effect'
+    'cfg-card-opacity', 'cfg-card-blur',
+    'cfg-bg-style', 'cfg-bg-image', 'cfg-bg-size', 'cfg-bg-position',
+    'cfg-bg-repeat', 'cfg-bg-attachment', 'cfg-bg-opacity', 'cfg-bg-blur',
+    'cfg-icon-style', 'cfg-icon-shape', 'cfg-anim-level', 'cfg-falling-effect'
   ].forEach(id => {
     const el = document.getElementById(id);
     if (el) {
@@ -1657,6 +1769,34 @@ function initFormListeners() {
       el.addEventListener('change', updateThemeConfigPreview);
     }
   });
+
+  // Direct Custom Background Image Upload
+  const bgUploadInput = document.getElementById('cfg-bg-upload-input');
+  if (bgUploadInput) {
+    bgUploadInput.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      showToast('⏳ កំពុងផ្ទុករូបភាពផ្ទៃខាងក្រោយ... (Uploading...)');
+      try {
+        const fd = new FormData();
+        fd.append('file', file);
+        const res = await fetch('/api/upload', { method: 'POST', body: fd });
+        const data = await res.json();
+        if (res.ok && data.url) {
+          const bgImgEl = document.getElementById('cfg-bg-image');
+          if (bgImgEl) bgImgEl.value = data.url;
+          updateThemeConfigPreview();
+          showToast('✓ បានផ្ទុករូបភាពផ្ទៃខាងក្រោយជោគជ័យ! ចុចរក្សាទុក Theme Config');
+        } else {
+          showToast(data.error || 'មិនអាចផ្ទុករូបភាពបានទេ', 'error');
+        }
+      } catch (err) {
+        showToast('Upload failed', 'error');
+      } finally {
+        bgUploadInput.value = '';
+      }
+    });
+  }
 
   // AI Theme Agent & Gemini Studio Chat Assistant state & handlers
   let aiPreviousThemeSnapshot = null;
