@@ -449,9 +449,9 @@ function renderAll() {
   const mainCoupleKhEl = document.getElementById('main-couple-kh');
   if (mainCoupleKhEl) {
     let mainConnector = `<span class="inline-block mx-2 text-[#D4AF37] font-normal text-sm font-khmer-body">និង</span>`;
-    if (themeId === 'chinese-traditional') {
+    if (cfg.concept === 'chinese') {
       mainConnector = `<span class="inline-block mx-2 text-[#FFD700] font-bold text-base">囍</span>`;
-    } else if (themeId === 'western-modern') {
+    } else if (cfg.concept === 'modern') {
       mainConnector = `<span class="inline-block mx-2 text-[#C5A059] font-serif italic text-lg">&</span>`;
     }
 
@@ -466,13 +466,13 @@ function renderAll() {
     `;
   }
 
-  // Couple English Name - Completely removed / hidden in Khmer & Chinese themes
+  // Couple English Name - Concept Tailored
   const mainCoupleEnEl = document.getElementById('main-couple-en');
   if (mainCoupleEnEl) {
-    if (themeId === 'khmer-traditional' || themeId === 'chinese-traditional') {
+    if (cfg.concept === 'khmer' || cfg.concept === 'chinese') {
       mainCoupleEnEl.style.display = 'none';
       mainCoupleEnEl.textContent = '';
-    } else if (themeId === 'western-modern') {
+    } else if (cfg.concept === 'modern') {
       mainCoupleEnEl.style.display = '';
       mainCoupleEnEl.textContent = `${w.groom.name_en.toUpperCase()} & ${w.bride.name_en.toUpperCase()}`;
     } else {
@@ -481,29 +481,29 @@ function renderAll() {
     }
   }
 
-  // Quote - Theme Tailored
+  // Quote - Concept Tailored
   const quoteEl = document.getElementById('couple-quote');
   if (quoteEl) {
-    if (themeId === 'chinese-traditional') {
+    if (cfg.concept === 'chinese') {
       quoteEl.textContent = isKh ? '«两姓联姻，一堂缔约，良缘永结，匹配同称»' : '"Two families united, a blessed bond formed for eternity."';
-    } else if (themeId === 'western-modern') {
+    } else if (cfg.concept === 'modern') {
       quoteEl.textContent = isKh ? '"Two lives, two hearts, joined together in friendship, united forever in love."' : '"Two lives, two hearts, joined together in friendship, united forever in love."';
     } else {
       quoteEl.textContent = isKh ? (w.quote_kh || '«សេចក្ដីស្រឡាញ់ គឺការរួមរស់ ផ្ដល់ក្ដីសុខ និងដើរទៅមុខជាមួយគ្នាជារៀងរហូត»') : (w.quote_en || 'Love is patient, love is kind.');
     }
   }
 
-  // Parents Headings - Theme Tailored
+  // Parents Headings - Concept Tailored
   const groomParentsH = document.getElementById('groom-parents-heading');
   const brideParentsH = document.getElementById('bride-parents-heading');
   if (groomParentsH) {
-    groomParentsH.textContent = themeId === 'chinese-traditional' ? '男方家长 (Groom\'s Parents)' : (isKh ? 'លោកឪពុក អ្នកម្តាយ ខាងកូនប្រុស' : "GROOM'S PARENTS");
+    groomParentsH.textContent = cfg.concept === 'chinese' ? '男方家长 (Groom\'s Parents)' : (isKh ? 'លោកឪពុក អ្នកម្តាយ ខាងកូនប្រុស' : "GROOM'S PARENTS");
   }
   if (brideParentsH) {
-    brideParentsH.textContent = themeId === 'chinese-traditional' ? '女方家长 (Bride\'s Parents)' : (isKh ? 'លោកឪពុក អ្នកម្តាយ ខាងកូនស្រី' : "BRIDE'S PARENTS");
+    brideParentsH.textContent = cfg.concept === 'chinese' ? '女方家长 (Bride\'s Parents)' : (isKh ? 'លោកឪពុក អ្នកម្តាយ ខាងកូនស្រី' : "BRIDE'S PARENTS");
   }
 
-  const useKhmerNames = themeId === 'khmer-traditional' || themeId === 'chinese-traditional' || isKh;
+  const useKhmerNames = cfg.concept === 'khmer' || cfg.concept === 'chinese' || isKh;
   document.getElementById('groom-father').textContent = useKhmerNames ? w.groom.father_kh : w.groom.father_en;
   document.getElementById('groom-mother').textContent = useKhmerNames ? w.groom.mother_kh : w.groom.mother_en;
   document.getElementById('groom-name-card').textContent = useKhmerNames ? w.groom.name_kh : w.groom.name_en;
@@ -1062,11 +1062,11 @@ function renderDigitalGift() {
   const isKh = currentLang === 'kh';
   const dg = weddingData.digital_gift;
 
-  const themeId = (weddingData.theme && weddingData.theme.id) || 'khmer-traditional';
-  if (themeId === 'chinese-traditional') {
+  const concept = getNormalizedThemeConfig().concept;
+  if (concept === 'chinese') {
     document.getElementById('gift-title').textContent = isKh ? '🧧 ចំណងដៃមង្គលការ (红包 / Red Packet)' : '🧧 AUSPICIOUS RED PACKET & GIFT';
     document.getElementById('gift-description').textContent = isKh ? 'ពាក្យជូនពរ និងអំណោយចំណងដៃរបស់អ្នក គឺជាពរជ័យដ៏មានតម្លៃបំផុតសម្រាប់យើងខ្ញុំទាំងពីរ។' : 'Your blessings and warm gifts are the most cherished wishes for our new journey together.';
-  } else if (themeId === 'western-modern') {
+  } else if (concept === 'modern') {
     document.getElementById('gift-title').textContent = 'WEDDING REGISTRY & GIFT';
     document.getElementById('gift-description').textContent = isKh ? 'វត្តមានរបស់អ្នក គឺជាអំណោយដ៏ធំធេងបំផុត។ ប្រសិនបើលោកអ្នកមានបំណងជូនពរតាមរយៈចំណងដៃឌីជីថល៖' : 'Your presence is the greatest gift. If you wish to celebrate with a gift, digital details are below:';
   } else {
@@ -2072,7 +2072,6 @@ function renderAttirePalette() {
   if (!container) return;
 
   const isKh = currentLang === 'kh';
-  const themeId = (weddingData?.theme?.id) || 'khmer-traditional';
 
   let colors = [
     { name_kh: 'មាសស្រាល', name_en: 'Champagne Gold', hex: '#D4AF37' },
