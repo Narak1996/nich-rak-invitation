@@ -109,6 +109,35 @@ let refreshInFlight = null;
 const SYNC_INTERVAL_MS = 30000; // 30s cache TTL (writes update cache immediately; avoids redundant MongoDB round-trips)
 const IS_SERVERLESS = Boolean(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
 
+let lastSheetsSyncTime = 0;
+let sheetsRefreshInFlight = null;
+const SHEETS_SYNC_INTERVAL_MS = 15000; // 15s TTL for Google Sheets mode across Vercel serverless instances
+
+// Refresh wedding settings directly from Google Sheets when running without MongoDB
+async function refreshFromSheets(force = false) {
+  if (isConnected || !sheets.isConfigured()) return;
+  const now = Date.now();
+  if (!force && (now - lastSheetsSyncTime < SHEETS_SYNC_INTERVAL_MS)) return;
+  if (sheetsRefreshInFlight) return sheetsRefreshInFlight;
+
+  lastSheetsSyncTime = now;
+  sheetsRefreshInFlight = (async () => {
+    try {
+      const sheetWedding = await sheets.fetchWeddingFromSheet();
+      if (sheetWedding && typeof sheetWedding === 'object' && Object.keys(sheetWedding).length > 0) {
+        cache.wedding = { ...cache.wedding, ...sheetWedding };
+        if (!IS_SERVERLESS) writeLocalJSON(WEDDING_FILE, cache.wedding);
+      }
+    } catch (err) {
+      console.warn('[DB] Error refreshing wedding settings from Google Sheets:', err.message);
+    } finally {
+      sheetsRefreshInFlight = null;
+    }
+  })();
+
+  return sheetsRefreshInFlight;
+}
+
 // Refresh in-memory cache directly from MongoDB (parallelized + deduplicated)
 async function refreshFromMongoDB(force = false) {
   if (!isConnected || !mongoDb) return;
@@ -282,6 +311,7 @@ function getWedding() {
 
 async function saveWedding(newWedding) {
   cache.wedding = newWedding || {};
+  lastSheetsSyncTime = Date.now();
   if (!IS_SERVERLESS) writeLocalJSON(WEDDING_FILE, cache.wedding);
 
   if (isConnected && mongoDb) {
@@ -495,6 +525,7 @@ module.exports = {
   getDBDiagnostics,
   syncWithMongoDB,
   refreshFromMongoDB,
+  refreshFromSheets,
   isDBConnected,
   getConnectionError,
   getDatabaseName,

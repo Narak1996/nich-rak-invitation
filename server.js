@@ -617,7 +617,10 @@ app.delete('/api/users/:id', requireSuperAdmin, async (req, res) => {
 });
 
 // Public: Get Wedding Details
-app.get('/api/wedding', (req, res) => {
+app.get('/api/wedding', async (req, res) => {
+  if (!db.isDBConnected() && sheets.isConfigured()) {
+    await db.refreshFromSheets(req.query.fresh === '1');
+  }
   res.set('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
   res.set('Pragma', 'no-cache');
   res.set('Expires', '0');
@@ -1411,6 +1414,9 @@ function renderNotInvitedPage(req, res, slug) {
 
 // Render Friendly Invitation Page with Dynamic Open Graph Preview & Couple Cover Photo
 async function renderInvitationPage(req, res) {
+  if (!db.isDBConnected() && sheets.isConfigured()) {
+    await db.refreshFromSheets(false);
+  }
   let guestName = '';
 
   const rawParam = req.params.guest || req.params.slug || req.query.to || req.query.guest;

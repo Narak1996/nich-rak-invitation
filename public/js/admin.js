@@ -920,7 +920,7 @@ function updateThemeConfigPreview() {
 // Load wedding details & populate form
 async function loadWeddingData() {
   try {
-    const res = await fetch('/api/wedding');
+    const res = await fetch('/api/wedding?fresh=1&_t=' + Date.now(), { cache: 'no-store' });
     weddingData = await res.json();
     const w = weddingData.wedding;
 
