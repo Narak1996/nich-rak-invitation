@@ -835,6 +835,57 @@ window.openAddAgendaModal = function() {
   document.getElementById('modal-agenda').classList.add('active');
 };
 
+// Resolve authentic Khmer SVG icon slug for an agenda item (supports new keys + smart fallback for legacy keys)
+function resolveAdminKhmerAgendaIcon(item) {
+  const validKhmerIcons = new Set([
+    'krong-peali',
+    'monk-blessing',
+    'khan-sla',
+    'dining-tray',
+    'gift-tray',
+    'procession',
+    'chapei',
+    'ring-crest',
+    'romduol',
+    'popil',
+    'roneat',
+    'apsara'
+  ]);
+  const rawIcon = String(item?.icon || '').trim().toLowerCase();
+  if (validKhmerIcons.has(rawIcon)) return rawIcon;
+
+  const text = `${item?.title_kh || ''} ${item?.title_en || ''}`.toLowerCase();
+  if (/ក្រុងពាលី|krong\s*peali/.test(text)) return 'krong-peali';
+  if (/សូត្រមន្ត|ព្រះបរិត្ត|monk|chant/.test(text)) return 'monk-blessing';
+  if (/ខាន់ស្លា|khan\s*sla|dowry/.test(text)) return 'khan-sla';
+  if (/រៀបចំហែជំនូន|ជួបជុំ|gather/.test(text)) return 'gift-tray';
+  if (/ហែជំនូន|កំណត់|procession|chomnoun/.test(text)) return 'procession';
+  if (/ចៅមហា|ជើងការ|រាប់ផ្លែឈើ|proposal|counting/.test(text)) return 'chapei';
+  if (/ចិញ្ចៀន|ring\s*exchange/.test(text)) return 'ring-crest';
+  if (/កាត់សក់|បង្កក់សិរី|hair\s*cut|gaat\s*sahk/.test(text)) return 'romduol';
+  if (/ពពិល|សំពះផ្ទឹម|ចងដៃ|popil|wrist/.test(text)) return 'popil';
+  if (/ថ្ងៃត្រង់|lunch/.test(text)) return 'roneat';
+  if (/ភោជនាហារ|លៀងសាយភោជន៍|banquet/.test(text)) return 'apsara';
+  if (/ពិសាអាហារ|dinner|meal|reception/.test(text)) return 'dining-tray';
+
+  const legacyIconMap = {
+    'gift': 'gift-tray',
+    'hands-praying': 'monk-blessing',
+    'scissors': 'romduol',
+    'ring': 'ring-crest',
+    'camera': 'apsara',
+    'utensils': 'dining-tray'
+  };
+  return legacyIconMap[rawIcon] || 'romduol';
+}
+
+window.updateModalAgendaIconPreview = function(slug) {
+  const preview = document.getElementById('modal-agenda-icon-preview');
+  if (preview && slug) {
+    preview.style.setProperty('--icon-url', `url('/images/khmer-icons/${slug}.svg')`);
+  }
+};
+
 // Open Edit Agenda Modal
 window.openEditAgendaModal = function(idx) {
   const item = weddingData.agenda[idx];
@@ -849,18 +900,11 @@ window.openEditAgendaModal = function(idx) {
   document.getElementById('modal-agenda-desc-kh').value = item.desc_kh || '';
   document.getElementById('modal-agenda-desc-en').value = item.desc_en || '';
   document.getElementById('modal-agenda-location-kh').value = item.location_kh || '';
-  const legacyIconMap = {
-    'gift': 'gift-tray',
-    'hands-praying': 'monk-blessing',
-    'scissors': 'romduol',
-    'ring': 'ring-crest',
-    'camera': 'apsara',
-    'utensils': 'dining-tray'
-  };
   const iconSelect = document.getElementById('modal-agenda-icon');
-  const resolvedIcon = legacyIconMap[item.icon] || item.icon || 'gift-tray';
+  const resolvedIcon = resolveAdminKhmerAgendaIcon(item);
   iconSelect.value = resolvedIcon;
   if (!iconSelect.value) iconSelect.value = 'gift-tray';
+  window.updateModalAgendaIconPreview(iconSelect.value);
   document.getElementById('modal-agenda').classList.add('active');
 };
 
@@ -871,16 +915,23 @@ function renderAdminAgenda() {
   if (!weddingData || !weddingData.agenda) return;
 
   weddingData.agenda.forEach((item, index) => {
+    const iconSlug = resolveAdminKhmerAgendaIcon(item);
+    const iconUrl = `/images/khmer-icons/${iconSlug}.svg`;
     const el = document.createElement('div');
     el.className = 'p-4 rounded-2xl bg-[#FAF7F2] border border-[#E5D5BC] flex items-center justify-between gap-4';
     const periodLabel = item.period === 'evening' ? '🌙 ពេលល្ងាច' : '☀️ ពេលព្រឹក';
     el.innerHTML = `
-      <div class="flex items-center gap-4 flex-wrap">
-        <span class="px-3 py-1 bg-white font-mono text-xs font-bold text-[#4E3227] rounded-full border border-[#E5D5BC]">${item.time}</span>
-        <span class="px-2.5 py-0.5 bg-amber-50 text-amber-800 text-[10px] font-bold rounded-full border border-amber-200">${periodLabel}</span>
-        <div>
-          <h4 class="font-bold text-xs text-[#4E3227]">${escapeHTML(item.title_kh)} <span class="text-[#7A6F68] font-normal">(${escapeHTML(item.title_en || '')})</span></h4>
-          <p class="text-[11px] text-[#7A6F68] mt-0.5">${escapeHTML(item.desc_kh || '')} ${item.location_kh ? `• 📍 ${escapeHTML(item.location_kh)}` : ''}</p>
+      <div class="flex items-center gap-3.5 min-w-0 flex-1">
+        <div class="w-11 h-11 rounded-full bg-white border-2 border-[#C5A059] shadow-xs flex items-center justify-center shrink-0 ring-2 ring-[#1E4833]/10" title="${escapeHTML(iconSlug)}">
+          <span class="khmer-agenda-icon text-[#1E4833]" style="width: 30px; height: 30px; --icon-url: url('${iconUrl}');" role="img" aria-label="${escapeHTML(item.title_en || iconSlug)}"></span>
+        </div>
+        <div class="flex items-center gap-3 flex-wrap min-w-0 flex-1">
+          <span class="px-3 py-1 bg-white font-mono text-xs font-bold text-[#4E3227] rounded-full border border-[#E5D5BC]">${escapeHTML(item.time || '')}</span>
+          <span class="px-2.5 py-0.5 bg-amber-50 text-amber-800 text-[10px] font-bold rounded-full border border-amber-200">${periodLabel}</span>
+          <div class="min-w-0">
+            <h4 class="font-bold text-xs text-[#4E3227]">${escapeHTML(item.title_kh)} <span class="text-[#7A6F68] font-normal">(${escapeHTML(item.title_en || '')})</span></h4>
+            <p class="text-[11px] text-[#7A6F68] mt-0.5">${escapeHTML(item.desc_kh || '')} ${item.location_kh ? `• 📍 ${escapeHTML(item.location_kh)}` : ''}</p>
+          </div>
         </div>
       </div>
       <div class="flex items-center gap-1.5 shrink-0">
