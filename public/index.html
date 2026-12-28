@@ -786,22 +786,6 @@
         <!-- Thumbnail Strip -->
         <div id="gallery-thumbs" class="flex items-center gap-2 mt-3 overflow-x-auto pb-1 px-1 justify-start sm:justify-center"></div>
       </div>
-
-      <!-- Video Embed (Optional) -->
-      <div id="video-container" class="mt-8 cute-pastel-card p-4 sm:p-5 hidden">
-        <div class="flex items-center justify-between mb-3 px-1">
-          <h4 class="font-khmer-title text-sm text-[#1E4833] flex items-center gap-1.5">
-            <img src="/images/ui-icons/video-reel.svg" alt="" class="ui-svg-icon w-5 h-5">
-            <span data-kh="វីដេអូអនុស្សាវរីយ៍ (Our Story)" data-en="Love Story Video">វីដេអូអនុស្សាវរីយ៍ (Our Story)</span>
-          </h4>
-          <button id="btn-toggle-video-aspect" onclick="toggleVideoAspect()" class="text-[11px] font-bold px-3 py-1 rounded-full bg-white text-[#1E4833] border border-[#FF8BA7]/40 transition cursor-pointer shadow-2xs flex items-center gap-1" title="ប្តូរទំហំវីដេអូ">
-            <span id="video-aspect-label">📱 ទំហំវែង (Tall)</span>
-          </button>
-        </div>
-        <div id="video-player-wrapper" class="w-full rounded-2xl overflow-hidden shadow-xl bg-black flex items-center justify-center relative min-h-[280px] sm:min-h-[380px] md:min-h-[440px] h-[300px] sm:h-[400px] md:h-[460px] transition-all duration-300">
-          <iframe id="wedding-video-iframe" class="w-full h-full" src="" title="Wedding Video" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
-        </div>
-      </div>
     </section>
 
     <!-- ================= 8. DIGITAL GIFTING SECTION (KHQR) ================= -->
@@ -1060,6 +1044,6 @@
   <!-- Interactive Blossom Bloom & Fairy Trail Engine -->
   <script src="/js/blossom-fx.js?v=20261027_blossom" defer></script>
   <!-- Main Invitation Logic (with cache-busting version query) -->
-  <script src="/js/invitation.js?v=20261228_opacity0" defer></script>
+  <script src="/js/invitation.js?v=20261228_no_video" defer></script>
 </body>
 </html>

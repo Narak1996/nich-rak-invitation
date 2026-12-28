@@ -712,26 +712,6 @@ function renderAll() {
   document.getElementById('btn-google-maps').href = w.map_url;
   document.getElementById('map-iframe').src = w.map_embed;
 
-  // Video embed
-  if (w.video_embed) {
-    const isShorts = String(w.video_embed).includes('/shorts/');
-    const wrapper = document.getElementById('video-player-wrapper');
-    const label = document.getElementById('video-aspect-label');
-    if (isShorts) {
-      currentVideoAspect = 'portrait';
-      if (wrapper) wrapper.className = 'w-full max-w-sm mx-auto rounded-2xl overflow-hidden shadow-2xl bg-black flex items-center justify-center relative min-h-[460px] sm:min-h-[520px] h-[480px] sm:h-[540px] transition-all duration-300';
-      if (label) label.textContent = '🎬 ទំហំកុន (Wide)';
-    } else {
-      currentVideoAspect = 'cinema';
-      if (wrapper) wrapper.className = 'w-full rounded-2xl overflow-hidden shadow-xl bg-black flex items-center justify-center relative min-h-[280px] sm:min-h-[380px] md:min-h-[440px] h-[300px] sm:h-[400px] md:h-[460px] transition-all duration-300';
-      if (label) label.textContent = '📱 ទំហំវែង (Tall)';
-    }
-    document.getElementById('video-container').classList.remove('hidden');
-    document.getElementById('wedding-video-iframe').src = formatYouTubeEmbedUrl(w.video_embed);
-  } else {
-    document.getElementById('video-container').classList.add('hidden');
-  }
-
   // Render Agenda / Schedule
   renderAgenda();
 

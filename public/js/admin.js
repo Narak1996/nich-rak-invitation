@@ -980,7 +980,6 @@ async function loadWeddingData() {
 
     // Music & Video
     document.getElementById('music-url').value = w.music_url || '';
-    document.getElementById('video-url').value = w.video_embed || '';
 
     // Digital Gift
     if (weddingData.digital_gift) {
@@ -2047,7 +2046,7 @@ function initFormListeners() {
           map_url: document.getElementById('map-url').value.trim(),
           map_embed: document.getElementById('map-embed-url').value.trim(),
           music_url: document.getElementById('music-url').value.trim(),
-          video_embed: formatYouTubeEmbedUrl(document.getElementById('video-url').value.trim())
+          video_embed: ''
         }
       };
 
