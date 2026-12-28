@@ -390,13 +390,105 @@ h4.font-khmer-title {
 
 /* Luxury Preloader */
 #app-preloader {
-  transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.7s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: opacity, visibility;
+  transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, visibility, transform;
 }
 #app-preloader.loaded {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
+  transform: scale(1.03);
+}
+.preloader-logo-stage {
+  width: 146px;
+  height: 146px;
+}
+.preloader-logo-glow {
+  position: absolute;
+  inset: -6px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(197, 160, 89, 0.36) 0%, rgba(30, 72, 51, 0.14) 55%, transparent 74%);
+  animation: preloaderGlowPulse 2.4s ease-in-out infinite;
+}
+.preloader-logo-ring {
+  position: absolute;
+  inset: 2px;
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  border-top-color: #C5A059;
+  border-right-color: rgba(30, 72, 51, 0.35);
+  border-bottom-color: rgba(197, 160, 89, 0.35);
+  animation: preloaderRingSpin 3.6s linear infinite;
+}
+.preloader-logo-medallion {
+  animation: preloaderLogoEnter 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+  box-shadow: 0 14px 36px rgba(30, 72, 51, 0.24), 0 0 0 3px rgba(255, 255, 255, 0.75);
+}
+.preloader-fade-up {
+  animation: preloaderFadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both;
+}
+.preloader-progress-bar {
+  background: linear-gradient(90deg, #1E4833 0%, #C5A059 45%, #E5C384 55%, #2D5A43 100%);
+  background-size: 200% 100%;
+  animation: preloaderShimmer 1.5s ease-in-out infinite;
+}
+@keyframes preloaderLogoEnter {
+  0% {
+    opacity: 0;
+    transform: scale(0.84);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes preloaderGlowPulse {
+  0%, 100% {
+    opacity: 0.65;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+@keyframes preloaderRingSpin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+@keyframes preloaderFadeUp {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes preloaderShimmer {
+  0% { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
+}
+
+/* Authentic Khmer SVG Agenda Timeline Icons (CSS Mask inherits theme color) */
+.khmer-agenda-icon {
+  display: inline-block;
+  width: 34px;
+  height: 34px;
+  background-color: currentColor;
+  -webkit-mask-image: var(--icon-url);
+  mask-image: var(--icon-url);
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.group:hover .khmer-agenda-icon {
+  transform: scale(1.1);
 }
 
 /* Envelope Cover Overlay */

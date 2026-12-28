@@ -60,7 +60,7 @@
       "desc_en": "Traditional offering ceremony asking blessings and protection from the earth spirits and ancestors for a harmonious wedding.",
       "location_kh": "គេហដ្ឋានខាងស្រី ភូមិថ្នល់ ឃុំល្វែងឫស្សី ស្រុកជីក្រែង ខេត្តសៀមរាប",
       "location_en": "Bride's Residence, Thnal Village, Lveaeng Ruessei, Chi Kraeng, Siem Reap",
-      "icon": "hands-praying"
+      "icon": "krong-peali"
     },
     {
       "id": 2,
@@ -72,7 +72,7 @@
       "desc_en": "Buddhist monks chant sacred blessings and sprinkle holy water to bring peace, luck, and prosperity to the couple and both families.",
       "location_kh": "គេហដ្ឋានខាងស្រី ភូមិថ្នល់ ឃុំល្វែងឫស្សី ស្រុកជីក្រែង ខេត្តសៀមរាប",
       "location_en": "Bride's Residence, Thnal Village, Lveaeng Ruessei, Chi Kraeng, Siem Reap",
-      "icon": "hands-praying"
+      "icon": "monk-blessing"
     },
     {
       "id": 3,
@@ -84,7 +84,7 @@
       "desc_en": "Traditional presentation of the betel-nut tray and dowry gifts symbolizing respect and the union of both families.",
       "location_kh": "គេហដ្ឋានខាងស្រី ភូមិថ្នល់ ឃុំល្វែងឫស្សី ស្រុកជីក្រែង ខេត្តសៀមរាប",
       "location_en": "Bride's Residence, Thnal Village, Lveaeng Ruessei, Chi Kraeng, Siem Reap",
-      "icon": "gift"
+      "icon": "khan-sla"
     },
     {
       "id": 4,
@@ -96,7 +96,7 @@
       "desc_en": "Warm evening dinner reception welcoming family and honorable guests to celebrate and dine together.",
       "location_kh": "គេហដ្ឋានខាងស្រី ភូមិថ្នល់ ឃុំល្វែងឫស្សី ស្រុកជីក្រែង ខេត្តសៀមរាប",
       "location_en": "Bride's Residence, Thnal Village, Lveaeng Ruessei, Chi Kraeng, Siem Reap",
-      "icon": "utensils"
+      "icon": "dining-tray"
     },
     {
       "id": 5,
@@ -108,7 +108,7 @@
       "desc_en": "Friends, relatives, and the groom’s family gather to arrange fruit platters and wedding gifts for the procession.",
       "location_kh": "គេហដ្ឋានខាងស្រី ភូមិថ្នល់ ឃុំល្វែងឫស្សី ស្រុកជីក្រែង ខេត្តសៀមរាប",
       "location_en": "Bride's Residence, Thnal Village, Lveaeng Ruessei, Chi Kraeng, Siem Reap",
-      "icon": "gift"
+      "icon": "gift-tray"
     },
     {
       "id": 6,
@@ -120,7 +120,7 @@
       "desc_en": "Joyful traditional procession carrying ceremonial fruits and gifts accompanied by Khmer music to the bride’s home.",
       "location_kh": "គេហដ្ឋានខាងស្រី ភូមិថ្នល់ ឃុំល្វែងឫស្សី ស្រុកជីក្រែង ខេត្តសៀមរាប",
       "location_en": "Bride's Residence, Thnal Village, Lveaeng Ruessei, Chi Kraeng, Siem Reap",
-      "icon": "gift"
+      "icon": "procession"
     },
     {
       "id": 7,
@@ -132,7 +132,7 @@
       "desc_en": "Elders from both families exchange formal blessings, formally ask for the bride’s hand, and present the counted gift platters.",
       "location_kh": "គេហដ្ឋានខាងស្រី ភូមិថ្នល់ ឃុំល្វែងឫស្សី ស្រុកជីក្រែង ខេត្តសៀមរាប",
       "location_en": "Bride's Residence, Thnal Village, Lveaeng Ruessei, Chi Kraeng, Siem Reap",
-      "icon": "hands-praying"
+      "icon": "chapei"
     },
     {
       "id": 8,
@@ -144,7 +144,7 @@
       "desc_en": "The bride and groom exchange wedding rings as a timeless symbol of love, trust, and lifelong commitment.",
       "location_kh": "គេហដ្ឋានខាងស្រី ភូមិថ្នល់ ឃុំល្វែងឫស្សី ស្រុកជីក្រែង ខេត្តសៀមរាប",
       "location_en": "Bride's Residence, Thnal Village, Lveaeng Ruessei, Chi Kraeng, Siem Reap",
-      "icon": "ring"
+      "icon": "ring-crest"
     },
     {
       "id": 9,
@@ -156,7 +156,7 @@
       "desc_en": "Symbolic hair-cutting ritual blessing the newlyweds by cleansing the past and welcoming happiness and a bright future.",
       "location_kh": "គេហដ្ឋានខាងស្រី ភូមិថ្នល់ ឃុំល្វែងឫស្សី ស្រុកជីក្រែង ខេត្តសៀមរាប",
       "location_en": "Bride's Residence, Thnal Village, Lveaeng Ruessei, Chi Kraeng, Siem Reap",
-      "icon": "scissors"
+      "icon": "romduol"
     },
     {
       "id": 10,
@@ -168,7 +168,7 @@
       "desc_en": "Sacred passing of the glowing candle (Popil) and tying of blessed red threads around the couple’s wrists by loved ones.",
       "location_kh": "គេហដ្ឋានខាងស្រី ភូមិថ្នល់ ឃុំល្វែងឫស្សី ស្រុកជីក្រែង ខេត្តសៀមរាប",
       "location_en": "Bride's Residence, Thnal Village, Lveaeng Ruessei, Chi Kraeng, Siem Reap",
-      "icon": "ring"
+      "icon": "popil"
     },
     {
       "id": 11,
@@ -180,7 +180,7 @@
       "desc_en": "Delicious midday lunch reception celebrating with family and friends after the morning traditional ceremonies.",
       "location_kh": "គេហដ្ឋានខាងស្រី ភូមិថ្នល់ ឃុំល្វែងឫស្សី ស្រុកជីក្រែង ខេត្តសៀមរាប",
       "location_en": "Bride's Residence, Thnal Village, Lveaeng Ruessei, Chi Kraeng, Siem Reap",
-      "icon": "utensils"
+      "icon": "roneat"
     },
     {
       "id": 12,
@@ -192,7 +192,7 @@
       "desc_en": "Grand evening wedding banquet welcoming all guests for photos, music, dining, and joyful celebration.",
       "location_kh": "គេហដ្ឋានខាងស្រី ភូមិថ្នល់ ឃុំល្វែងឫស្សី ស្រុកជីក្រែង ខេត្តសៀមរាប",
       "location_en": "Bride's Residence, Thnal Village, Lveaeng Ruessei, Chi Kraeng, Siem Reap",
-      "icon": "utensils"
+      "icon": "apsara"
     }
   ],
   "gallery": [

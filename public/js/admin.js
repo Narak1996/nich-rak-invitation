@@ -849,7 +849,18 @@ window.openEditAgendaModal = function(idx) {
   document.getElementById('modal-agenda-desc-kh').value = item.desc_kh || '';
   document.getElementById('modal-agenda-desc-en').value = item.desc_en || '';
   document.getElementById('modal-agenda-location-kh').value = item.location_kh || '';
-  document.getElementById('modal-agenda-icon').value = item.icon || 'gift';
+  const legacyIconMap = {
+    'gift': 'gift-tray',
+    'hands-praying': 'monk-blessing',
+    'scissors': 'romduol',
+    'ring': 'ring-crest',
+    'camera': 'apsara',
+    'utensils': 'dining-tray'
+  };
+  const iconSelect = document.getElementById('modal-agenda-icon');
+  const resolvedIcon = legacyIconMap[item.icon] || item.icon || 'gift-tray';
+  iconSelect.value = resolvedIcon;
+  if (!iconSelect.value) iconSelect.value = 'gift-tray';
   document.getElementById('modal-agenda').classList.add('active');
 };
 

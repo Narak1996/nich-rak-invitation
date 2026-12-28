@@ -7,6 +7,7 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="/images/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+  <link rel="preload" as="image" href="/images/app-icon.jpg" fetchpriority="high">
   <meta name="title" content="សិរីសួស្តី អាពាហ៍ពិពាហ៍ | Chan Narak & Neat SreyNich">
   <meta name="description" content="លិខិតអញ្ជើញអាពាហ៍ពិពាហ៍ ឡេង ចាន់ណារៈ & នាត ស្រីនិច — ថ្ងៃសៅរ៍ ទី២៤ ខែមករា ឆ្នាំ២០២៧ នៅ ព្រីមៀរ សែនសុខ">
   <meta name="theme-color" content="#FF8BA7">
@@ -54,7 +55,7 @@
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
 
   <!-- Custom Stylesheet (with cache-busting version query) -->
-  <link rel="stylesheet" href="/css/style.css?v=20261226_4themes">
+  <link rel="stylesheet" href="/css/style.css?v=20261228_khmer_icons">
 
   <!-- Critical Responsive Styles (Bypasses mobile browser cache) -->
   <style id="critical-responsive-overrides">
@@ -342,20 +343,27 @@
 
   <!-- ================= MODERN NATURE PRELOADER ================= -->
   <div id="app-preloader" class="fixed inset-0 z-[2000] flex flex-col items-center justify-center bg-[#FAF8F5] transition-all duration-700">
-    <div class="relative flex items-center justify-center mb-5">
-      <div class="w-20 h-20 rounded-full border-3 border-[#4E7D63]/25 border-t-[#4E7D63] animate-spin"></div>
-      <div class="absolute inset-0 flex items-center justify-center">
-        <span class="text-3xl animate-bounce">💍</span>
+    <div class="preloader-logo-stage relative flex items-center justify-center mb-5">
+      <div class="preloader-logo-glow" aria-hidden="true"></div>
+      <div class="preloader-logo-ring" aria-hidden="true"></div>
+      <div class="preloader-logo-medallion relative w-28 h-28 sm:w-32 sm:h-32 rounded-full overflow-hidden border-2 border-[#C5A059]/85 shadow-xl bg-[#1E4833]">
+        <img
+          src="/images/app-icon.jpg"
+          alt="ឡេង ចាន់ណារៈ & នាត ស្រីនិច Logo"
+          class="w-full h-full object-cover"
+          fetchpriority="high"
+          decoding="sync"
+        >
       </div>
     </div>
-    <h2 class="font-khmer-title text-base sm:text-lg text-[#1E4833] font-bold tracking-wide mb-1 text-center px-4" id="preloader-couple">
+    <h2 class="font-khmer-title text-base sm:text-lg text-[#1E4833] font-bold tracking-wide mb-1 text-center px-4 preloader-fade-up" id="preloader-couple">
       ឡេង ចាន់ណារៈ & នាត ស្រីនិច
     </h2>
-    <p class="text-xs text-[#C5A059] font-khmer-body tracking-wider uppercase text-center px-4 mt-0.5" id="preloader-text">
+    <p class="text-xs text-[#C5A059] font-khmer-body tracking-wider uppercase text-center px-4 mt-0.5 preloader-fade-up" id="preloader-text">
       កំពុងរៀបចំសំបុត្រអញ្ជើញ...
     </p>
-    <div class="w-36 h-1.5 bg-[#4E7D63]/20 rounded-full overflow-hidden mt-4">
-      <div class="h-full w-full bg-gradient-to-r from-[#1E4833] via-[#C5A059] to-[#4E7D63] rounded-full animate-pulse"></div>
+    <div class="w-40 h-1.5 bg-[#4E7D63]/15 rounded-full overflow-hidden mt-4">
+      <div class="preloader-progress-bar h-full w-full rounded-full"></div>
     </div>
   </div>
 
@@ -1024,6 +1032,6 @@
   <!-- Interactive Blossom Bloom & Fairy Trail Engine -->
   <script src="/js/blossom-fx.js?v=20261027_blossom"></script>
   <!-- Main Invitation Logic (with cache-busting version query) -->
-  <script src="/js/invitation.js?v=20261226_lb_anim"></script>
+  <script src="/js/invitation.js?v=20261228_khmer_icons"></script>
 </body>
 </html>

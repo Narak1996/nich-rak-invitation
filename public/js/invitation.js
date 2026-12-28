@@ -175,15 +175,25 @@ function toKhmerNumber(val) {
   return String(val).replace(/[0-9]/g, digit => khmerDigits[parseInt(digit, 10)]);
 }
 
-// Hide luxury preloader smoothly
-function hidePreloader() {
+const PRELOADER_MIN_DISPLAY_MS = 1000;
+const preloaderStartTime = performance.now();
+
+// Hide luxury preloader smoothly (ensuring logo is visible briefly on first load)
+function hidePreloader(immediate = false) {
   const preloader = document.getElementById('app-preloader');
-  if (preloader && !preloader.classList.contains('loaded')) {
-    preloader.classList.add('loaded');
-    setTimeout(() => {
-      try { preloader.remove(); } catch (e) {}
-    }, 750);
-  }
+  if (!preloader || preloader.classList.contains('loaded')) return;
+
+  const elapsed = performance.now() - preloaderStartTime;
+  const remaining = immediate ? 0 : Math.max(0, PRELOADER_MIN_DISPLAY_MS - elapsed);
+
+  setTimeout(() => {
+    if (preloader && !preloader.classList.contains('loaded')) {
+      preloader.classList.add('loaded');
+      setTimeout(() => {
+        try { preloader.remove(); } catch (e) {}
+      }, 750);
+    }
+  }, remaining);
 }
 
 // DOM Content Loaded
@@ -200,7 +210,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
 
   const preloaderTimer = setTimeout(() => {
-    hidePreloader();
+    hidePreloader(true);
   }, 3500);
 
   try {
@@ -622,6 +632,51 @@ function renderAll() {
 }
 
 // Render Agenda
+function resolveKhmerAgendaIcon(item) {
+  const validKhmerIcons = new Set([
+    'krong-peali',
+    'monk-blessing',
+    'khan-sla',
+    'dining-tray',
+    'gift-tray',
+    'procession',
+    'chapei',
+    'ring-crest',
+    'romduol',
+    'popil',
+    'roneat',
+    'apsara'
+  ]);
+
+  const rawIcon = String(item?.icon || '').trim().toLowerCase();
+  if (validKhmerIcons.has(rawIcon)) return rawIcon;
+
+  // Smart-match ceremony title so existing Google Sheets / legacy icon keys get the exact fitting Khmer SVG
+  const text = `${item?.title_kh || ''} ${item?.title_en || ''}`.toLowerCase();
+  if (/ក្រុងពាលី|krong\s*peali/.test(text)) return 'krong-peali';
+  if (/សូត្រមន្ត|ព្រះបរិត្ត|monk|chant/.test(text)) return 'monk-blessing';
+  if (/ខាន់ស្លា|khan\s*sla|dowry/.test(text)) return 'khan-sla';
+  if (/រៀបចំហែជំនូន|ជួបជុំ|gather/.test(text)) return 'gift-tray';
+  if (/ហែជំនូន|កំណត់|procession|chomnoun/.test(text)) return 'procession';
+  if (/ចៅមហា|ជើងការ|រាប់ផ្លែឈើ|proposal|counting/.test(text)) return 'chapei';
+  if (/ចិញ្ចៀន|ring\s*exchange/.test(text)) return 'ring-crest';
+  if (/កាត់សក់|បង្កក់សិរី|hair\s*cut|gaat\s*sahk/.test(text)) return 'romduol';
+  if (/ពពិល|សំពះផ្ទឹម|ចងដៃ|popil|wrist/.test(text)) return 'popil';
+  if (/ថ្ងៃត្រង់|lunch/.test(text)) return 'roneat';
+  if (/ភោជនាហារ|លៀងសាយភោជន៍|banquet/.test(text)) return 'apsara';
+  if (/ពិសាអាហារ|dinner|meal|reception/.test(text)) return 'dining-tray';
+
+  const legacyFallback = {
+    'gift': 'gift-tray',
+    'hands-praying': 'monk-blessing',
+    'scissors': 'romduol',
+    'ring': 'ring-crest',
+    'camera': 'apsara',
+    'utensils': 'dining-tray'
+  };
+  return legacyFallback[rawIcon] || 'romduol';
+}
+
 function renderAgenda() {
   const container = document.getElementById('agenda-container');
   container.innerHTML = '';
@@ -629,21 +684,14 @@ function renderAgenda() {
 
   if (!weddingData.agenda) return;
 
-  const iconsMap = {
-    'gift': `<svg class="w-6 h-6 text-[#C5A059]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v13m0-13V3.5a2.5 2.5 0 115 0V8h-5zm0 0H7.5A2.5 2.5 0 105 10.5V13h7V8zm0 5h7a2 2 0 012 2v5a2 2 0 01-2 2h-7v-9z"/></svg>`,
-    'hands-praying': `<svg class="w-6 h-6 text-[#C5A059]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 11.5V14m0-2.5v-6a1.5 1.5 0 113 0m-3 6a1.5 1.5 0 00-3 0v2a7.5 7.5 0 0015 0v-5a1.5 1.5 0 00-3 0m-6-3V11m0-5.5v-1a1.5 1.5 0 013 0v1m0 0V11m0-5.5a1.5 1.5 0 013 0v3m0 0V11"/></svg>`,
-    'scissors': `<svg class="w-6 h-6 text-[#C5A059]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.121 14.121L19 19m-7-7l7-7m-7 7l-2.879 2.879a3 3 0 11-4.242-4.242 3 3 0 014.242 0L12 12zm0 0l-2.879-2.879a3 3 0 10-4.242 4.242 3 3 0 004.242 0L12 12z"/></svg>`,
-    'ring': `<svg class="w-6 h-6 text-[#C5A059]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" stroke-width="2"/><path stroke-linecap="round" stroke-width="2" d="M9 5l3-3 3 3"/></svg>`,
-    'camera': `<svg class="w-6 h-6 text-[#C5A059]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><circle cx="12" cy="13" r="4" stroke-width="2"/></svg>`,
-    'utensils': `<svg class="w-6 h-6 text-[#C5A059]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>`
-  };
-
   weddingData.agenda.forEach(item => {
-    const iconHtml = iconsMap[item.icon] || iconsMap['gift'];
+    const iconSlug = resolveKhmerAgendaIcon(item);
+    const iconUrl = `/images/khmer-icons/${iconSlug}.svg`;
+    const iconHtml = `<span class="khmer-agenda-icon text-[#1E4833]" style="--icon-url: url('${iconUrl}');" role="img" aria-label="${escapeHTML(item.title_en || iconSlug)}"></span>`;
     const el = document.createElement('div');
     el.className = 'relative flex items-start gap-3.5 mb-6 group';
     el.innerHTML = `
-      <div class="relative z-10 flex items-center justify-center w-12 h-12 rounded-full bg-white/80 backdrop-blur-md border-2 border-[#1E4833] shadow-md shrink-0 ring-4 ring-[#1E4833]/15">
+      <div class="relative z-10 flex items-center justify-center w-12 h-12 rounded-full bg-white/85 backdrop-blur-md border-2 border-[#C5A059] shadow-md shrink-0 ring-4 ring-[#1E4833]/15">
         ${iconHtml}
       </div>
       <div class="bg-white/70 backdrop-blur-xl p-5 rounded-3xl border border-white/85 shadow-sm ring-1 ring-[#4E7D63]/15 flex-1 transition-all duration-300 hover:shadow-lg hover:bg-white/80">
