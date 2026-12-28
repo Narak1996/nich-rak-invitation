@@ -2666,6 +2666,146 @@ body.concept-cartoon #bottom-nav-dock {
   box-shadow: 4px 4px 0px 0px var(--theme-primary) !important;
 }
 
+/* ---------- CONCEPT 6: 3D SPATIAL (Sculpted Depth + Interactive Tilt) ---------- */
+body.concept-3d .cute-pastel-card,
+body.concept-3d #welcome-khmer.pinterest-opening-poster {
+  border-color: color-mix(in srgb, var(--theme-accent) 65%, white) !important;
+  box-shadow:
+    0 9px 0 color-mix(in srgb, var(--theme-accent) 45%, var(--theme-primary)),
+    0 24px 48px -10px color-mix(in srgb, var(--theme-primary) 28%, transparent),
+    inset 0 2px 0 rgba(255, 255, 255, 0.92) !important;
+  transform: perspective(1100px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+  transform-style: preserve-3d;
+  transition: transform 0.22s ease-out, box-shadow 0.3s ease !important;
+  will-change: transform;
+}
+body.concept-3d .agenda-icon-medallion,
+body.concept-3d #qr-card-groom,
+body.concept-3d #qr-card-bride {
+  box-shadow:
+    0 6px 0 color-mix(in srgb, var(--theme-accent) 42%, var(--theme-primary)),
+    0 14px 24px rgba(15, 23, 42, 0.16),
+    inset 0 2px 0 rgba(255, 255, 255, 0.9) !important;
+}
+body.concept-3d button[type="submit"],
+body.concept-3d .nav-rsvp-btn,
+body.concept-3d #btn-open-invitation {
+  box-shadow:
+    0 5px 0 color-mix(in srgb, var(--theme-primary) 65%, black),
+    0 12px 22px color-mix(in srgb, var(--theme-primary) 30%, transparent),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.45) !important;
+  transition: transform 0.14s ease, box-shadow 0.14s ease !important;
+}
+body.concept-3d button[type="submit"]:active,
+body.concept-3d .nav-rsvp-btn:active,
+body.concept-3d #btn-open-invitation:active {
+  transform: translateY(4px) !important;
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--theme-primary) 65%, black) !important;
+}
+body.concept-3d #bottom-nav-dock {
+  box-shadow:
+    0 7px 0 color-mix(in srgb, var(--theme-accent) 38%, var(--theme-primary)),
+    0 18px 34px rgba(15, 23, 42, 0.24),
+    inset 0 2px 0 rgba(255, 255, 255, 0.95) !important;
+}
+
+/* ---------- CONCEPT 7: PARALLAX DEPTH (Multi-Layer Scroll Motion + Luminous Glass) ---------- */
+body.concept-parallax.wedding-bg-pattern::before {
+  transform: translate3d(0, var(--parallax-bg-y, 0px), 0) scale(1.12);
+  will-change: transform;
+}
+body.concept-parallax .cute-pastel-card,
+body.concept-parallax #welcome-khmer.pinterest-opening-poster {
+  backdrop-filter: blur(var(--theme-card-blur, 18px)) saturate(175%) !important;
+  -webkit-backdrop-filter: blur(var(--theme-card-blur, 18px)) saturate(175%) !important;
+  border-color: rgba(255, 255, 255, 0.72) !important;
+  box-shadow:
+    0 26px 56px -14px color-mix(in srgb, var(--theme-primary) 20%, transparent),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.88),
+    inset 0 -1px 0 color-mix(in srgb, var(--theme-accent) 20%, transparent) !important;
+}
+body.concept-parallax .cover-portrait-card {
+  transform: translate3d(0, var(--parallax-card-y, 0px), 0);
+  transition: transform 0.18s ease-out;
+}
+body.concept-parallax #bottom-nav-dock {
+  backdrop-filter: blur(22px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
+  box-shadow: 0 20px 44px -8px rgba(15, 23, 42, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
+}
+
+/* ---------- CONCEPT 8: FLAT DESIGN (Zero Shadows, Crisp Swiss Geometry, Matte Surfaces) ---------- */
+body.concept-flat .cute-pastel-card,
+body.concept-flat #welcome-khmer.pinterest-opening-poster,
+body.concept-flat #agenda-container > div > div:last-child,
+body.concept-flat #qr-card-groom,
+body.concept-flat #qr-card-bride,
+body.concept-flat .agenda-icon-medallion,
+body.concept-flat #bottom-nav-dock {
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-color: var(--theme-accent) !important;
+}
+body.concept-flat button[type="submit"],
+body.concept-flat .nav-rsvp-btn,
+body.concept-flat #btn-open-invitation {
+  background-image: none !important;
+  background-color: var(--theme-primary) !important;
+  box-shadow: none !important;
+  border: 2px solid var(--theme-primary) !important;
+}
+body.concept-flat .ambient-glow-orb {
+  display: none !important;
+}
+
+/* ---------- CONCEPT 9: ROYAL LUXURY (Haute-Couture Gold Foil Shimmer + Double Filigree) ---------- */
+@keyframes luxuryGoldShimmer {
+  0% { background-position: -220% center; }
+  100% { background-position: 220% center; }
+}
+body.concept-luxury .cute-pastel-card,
+body.concept-luxury #welcome-khmer.pinterest-opening-poster {
+  border: 3px double var(--theme-accent) !important;
+  outline: 1px solid color-mix(in srgb, var(--theme-accent) 45%, transparent);
+  outline-offset: -8px;
+  box-shadow:
+    0 24px 54px -12px color-mix(in srgb, var(--theme-primary) 26%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--theme-accent) 35%, transparent) inset,
+    0 0 28px color-mix(in srgb, var(--theme-accent) 16%, transparent) !important;
+}
+body.concept-luxury h1,
+body.concept-luxury h2,
+body.concept-luxury h3,
+body.concept-luxury .couple-names-khmer {
+  background: linear-gradient(
+    110deg,
+    var(--theme-primary) 20%,
+    var(--theme-accent) 45%,
+    #FFF4CE 50%,
+    var(--theme-accent) 55%,
+    var(--theme-primary) 80%
+  );
+  background-size: 240% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+  animation: luxuryGoldShimmer 5.5s linear infinite;
+}
+body.concept-luxury button[type="submit"],
+body.concept-luxury .nav-rsvp-btn,
+body.concept-luxury #btn-open-invitation {
+  background: linear-gradient(120deg, var(--theme-primary) 0%, color-mix(in srgb, var(--theme-accent) 60%, var(--theme-primary)) 50%, var(--theme-primary) 100%) !important;
+  background-size: 220% auto !important;
+  border: 1.5px solid var(--theme-accent) !important;
+  box-shadow: 0 12px 28px color-mix(in srgb, var(--theme-accent) 32%, transparent) !important;
+  animation: luxuryGoldShimmer 4.5s linear infinite;
+}
+body.concept-luxury #bottom-nav-dock {
+  border: 2px solid var(--theme-accent) !important;
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.22), 0 0 0 3px color-mix(in srgb, var(--theme-accent) 18%, transparent) !important;
+}
+
 /* ---------- ICON STYLES ---------- */
 body.icon-style-gold-outline .khmer-agenda-icon,
 body.icon-style-gold-outline .ui-svg-icon,

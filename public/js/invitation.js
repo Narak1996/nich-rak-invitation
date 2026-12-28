@@ -393,7 +393,7 @@ function hexToRgba(hex, alpha) {
 
 function getNormalizedThemeConfig() {
   const raw = (weddingData && weddingData.theme) || {};
-  const concept = ['khmer', 'chinese', 'modern', 'cute', 'cartoon'].includes(raw.concept) ? raw.concept : DEFAULT_THEME_CONFIG.concept;
+  const concept = ['khmer', 'chinese', 'modern', 'cute', 'cartoon', '3d', 'parallax', 'flat', 'luxury'].includes(raw.concept) ? raw.concept : DEFAULT_THEME_CONFIG.concept;
   const borderRadius = Number.isFinite(Number(raw.borderRadius)) ? Math.max(0, Math.min(40, Number(raw.borderRadius))) : DEFAULT_THEME_CONFIG.borderRadius;
   const borderWidth = Number.isFinite(Number(raw.borderWidth)) ? Math.max(0, Math.min(6, Number(raw.borderWidth))) : DEFAULT_THEME_CONFIG.borderWidth;
   const borderStyle = ['solid', 'double', 'dashed', 'dotted'].includes(raw.borderStyle) ? raw.borderStyle : DEFAULT_THEME_CONFIG.borderStyle;
@@ -519,7 +519,77 @@ function applyThemeConfig() {
     currentLang === 'en' ? 'lang-en' : 'lang-kh'
   ].join(' ');
 
+  if (typeof initConceptSignatureEffects === 'function') {
+    initConceptSignatureEffects(cfg.concept);
+  }
   return cfg;
+}
+
+let conceptFxCleanup = null;
+function initConceptSignatureEffects(concept) {
+  if (typeof conceptFxCleanup === 'function') {
+    conceptFxCleanup();
+    conceptFxCleanup = null;
+  }
+  const root = document.documentElement;
+  root.style.removeProperty('--parallax-bg-y');
+  root.style.removeProperty('--parallax-card-y');
+
+  // 1. 3D Spatial Concept: Interactive Pointer Tilt on Cards
+  if (concept === '3d') {
+    const cards = Array.from(document.querySelectorAll('.cute-pastel-card, #welcome-khmer.pinterest-opening-poster'));
+    const handlers = [];
+    cards.forEach(card => {
+      const onMove = (e) => {
+        const rect = card.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const nx = (e.clientX - rect.left) / rect.width - 0.5;
+        const ny = (e.clientY - rect.top) / rect.height - 0.5;
+        card.style.setProperty('--tilt-x', `${(-ny * 5.5).toFixed(2)}deg`);
+        card.style.setProperty('--tilt-y', `${(nx * 5.5).toFixed(2)}deg`);
+      };
+      const onLeave = () => {
+        card.style.setProperty('--tilt-x', '0deg');
+        card.style.setProperty('--tilt-y', '0deg');
+      };
+      card.addEventListener('pointermove', onMove, { passive: true });
+      card.addEventListener('pointerleave', onLeave, { passive: true });
+      handlers.push({ card, onMove, onLeave });
+    });
+    conceptFxCleanup = () => {
+      handlers.forEach(({ card, onMove, onLeave }) => {
+        card.removeEventListener('pointermove', onMove);
+        card.removeEventListener('pointerleave', onLeave);
+        card.style.removeProperty('--tilt-x');
+        card.style.removeProperty('--tilt-y');
+      });
+    };
+    return;
+  }
+
+  // 2. Parallax Depth Concept: Multi-Layer Scroll Parallax
+  if (concept === 'parallax') {
+    let rafId = null;
+    const onScroll = () => {
+      if (rafId) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = null;
+        const y = window.scrollY || window.pageYOffset || 0;
+        const bgOffset = Math.max(-160, Math.min(160, -(y * 0.14)));
+        const cardOffset = Math.max(-14, Math.min(14, (y * 0.03) % 14 - 7));
+        root.style.setProperty('--parallax-bg-y', `${bgOffset.toFixed(1)}px`);
+        root.style.setProperty('--parallax-card-y', `${cardOffset.toFixed(1)}px`);
+      });
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    conceptFxCleanup = () => {
+      window.removeEventListener('scroll', onScroll);
+      if (rafId) cancelAnimationFrame(rafId);
+      root.style.removeProperty('--parallax-bg-y');
+      root.style.removeProperty('--parallax-card-y');
+    };
+  }
 }
 
 // Render dynamic content
@@ -555,6 +625,8 @@ function renderAll() {
       mainConnector = `<span class="inline-block mx-2 text-[#FFD700] font-bold text-base">囍</span>`;
     } else if (cfg.concept === 'modern') {
       mainConnector = `<span class="inline-block mx-2 text-[#C5A059] font-serif italic text-lg">&</span>`;
+    } else if (cfg.concept === 'luxury') {
+      mainConnector = `<span class="inline-block mx-2 text-[#C5A059] font-serif text-base">✦</span>`;
     }
 
     mainCoupleKhEl.innerHTML = `

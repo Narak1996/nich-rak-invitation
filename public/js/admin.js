@@ -555,6 +555,7 @@ const CONCEPT_STARTERS = {
   },
   cartoon: {
     label: '🎨 Cartoon Concept',
+    colorTemplate: 'peach-blossom',
     primaryColor: '#1D4ED8',
     accentColor: '#F59E0B',
     secondaryColor: '#EF4444',
@@ -564,11 +565,94 @@ const CONCEPT_STARTERS = {
     borderRadius: 20,
     borderWidth: 4,
     borderStyle: 'solid',
+    cardOpacity: 98,
+    cardBlur: 0,
     backgroundStyle: 'pattern-dots',
     iconStyle: 'pastel-pop',
     iconShape: 'rounded',
     animationLevel: 'lively',
     fallingEffect: 'confetti'
+  },
+  '3d': {
+    label: '🧊 3D Spatial Concept',
+    colorTemplate: 'midnight-champagne',
+    primaryColor: '#0F172A',
+    accentColor: '#D4AF37',
+    secondaryColor: '#1E293B',
+    bgColor: '#F1F5F9',
+    cardBgColor: '#FFFFFF',
+    textColor: '#0F172A',
+    borderRadius: 26,
+    borderWidth: 2,
+    borderStyle: 'solid',
+    cardOpacity: 94,
+    cardBlur: 10,
+    backgroundStyle: 'art-deco-arch',
+    iconStyle: 'animated-svg',
+    iconShape: 'rounded',
+    animationLevel: 'lively',
+    fallingEffect: 'sparkles'
+  },
+  parallax: {
+    label: '🌌 Parallax Depth Concept',
+    colorTemplate: 'sage-botanical',
+    primaryColor: '#3F6212',
+    accentColor: '#A3B18A',
+    secondaryColor: '#4D7C0F',
+    bgColor: '#F7F9F4',
+    cardBgColor: '#FFFFFF',
+    textColor: '#263318',
+    borderRadius: 28,
+    borderWidth: 1,
+    borderStyle: 'solid',
+    cardOpacity: 74,
+    cardBlur: 18,
+    backgroundStyle: 'watercolor-wash',
+    bgAttachment: 'fixed',
+    iconStyle: 'animated-svg',
+    iconShape: 'circle',
+    animationLevel: 'normal',
+    fallingEffect: 'petals'
+  },
+  flat: {
+    label: '📐 Flat Design Concept',
+    colorTemplate: 'terracotta-boho',
+    primaryColor: '#9A3412',
+    accentColor: '#D97757',
+    secondaryColor: '#C2410C',
+    bgColor: '#FDF8F4',
+    cardBgColor: '#FFFFFF',
+    textColor: '#431407',
+    borderRadius: 8,
+    borderWidth: 2,
+    borderStyle: 'solid',
+    cardOpacity: 100,
+    cardBlur: 0,
+    backgroundStyle: 'solid',
+    iconStyle: 'minimal-mono',
+    iconShape: 'rounded',
+    animationLevel: 'subtle',
+    fallingEffect: 'none'
+  },
+  luxury: {
+    label: '👑 Royal Luxury Concept',
+    colorTemplate: 'royal-emerald',
+    primaryColor: '#1E4833',
+    accentColor: '#C5A059',
+    secondaryColor: '#12281D',
+    bgColor: '#FAF6ED',
+    cardBgColor: '#FFFDF8',
+    textColor: '#2C2420',
+    borderRadius: 22,
+    borderWidth: 3,
+    borderStyle: 'double',
+    cardOpacity: 92,
+    cardBlur: 12,
+    backgroundStyle: 'khmer-kbach-gold',
+    iconStyle: 'gold-outline',
+    iconShape: 'diamond',
+    animationLevel: 'normal',
+    fallingEffect: 'sparkles'
   }
 };
 
@@ -784,11 +868,29 @@ function updateThemeConfigPreview() {
   }
   if (card) {
     card.style.backgroundColor = hexToRgbaAdmin(cfg.cardBgColor, (cfg.cardOpacity ?? 86) / 100);
-    card.style.backdropFilter = `blur(${cfg.cardBlur ?? 12}px)`;
-    card.style.webkitBackdropFilter = `blur(${cfg.cardBlur ?? 12}px)`;
+    card.style.backdropFilter = cfg.concept === 'flat' ? 'none' : `blur(${cfg.cardBlur ?? 12}px)`;
+    card.style.webkitBackdropFilter = cfg.concept === 'flat' ? 'none' : `blur(${cfg.cardBlur ?? 12}px)`;
     card.style.borderRadius = `${cfg.borderRadius}px`;
     card.style.border = `${cfg.borderWidth}px ${cfg.borderStyle} ${cfg.concept === 'cartoon' ? cfg.primaryColor : cfg.accentColor}`;
-    card.style.boxShadow = cfg.concept === 'cartoon' ? `5px 5px 0 0 ${cfg.primaryColor}` : '0 10px 26px rgba(0,0,0,0.08)';
+    if (cfg.concept === 'cartoon') {
+      card.style.boxShadow = `5px 5px 0 0 ${cfg.primaryColor}`;
+      card.style.transform = 'none';
+    } else if (cfg.concept === '3d') {
+      card.style.boxShadow = `0 8px 0 ${cfg.accentColor}55, 0 22px 38px rgba(15,23,42,0.22), inset 0 2px 0 rgba(255,255,255,0.9)`;
+      card.style.transform = 'perspective(700px) rotateX(4deg) translateY(-2px)';
+    } else if (cfg.concept === 'parallax') {
+      card.style.boxShadow = `0 24px 48px -12px rgba(15,23,42,0.18), inset 0 1px 0 rgba(255,255,255,0.85)`;
+      card.style.transform = 'translateY(-3px)';
+    } else if (cfg.concept === 'flat') {
+      card.style.boxShadow = 'none';
+      card.style.transform = 'none';
+    } else if (cfg.concept === 'luxury') {
+      card.style.boxShadow = `0 20px 44px -10px ${cfg.primaryColor}33, 0 0 0 3px ${cfg.accentColor}40 inset, 0 0 18px ${cfg.accentColor}30`;
+      card.style.transform = 'none';
+    } else {
+      card.style.boxShadow = '0 10px 26px rgba(0,0,0,0.08)';
+      card.style.transform = 'none';
+    }
   }
   if (badge) {
     const shapeRadius = { circle: '9999px', rounded: '12px', diamond: '10px', pill: '18px 6px 18px 6px', none: '0' }[cfg.iconShape] || '9999px';
