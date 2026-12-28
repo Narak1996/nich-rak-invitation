@@ -1,1 +1,69 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 250"><path d="m150.3,161.67c3.47-6.01,1.92-13.49-3.3-17.72-1.29.97-9.44,6.95-14.95,7.18.53-.81,5.26-7.7,13.64-9.32-1.09-6.61-6.81-11.66-13.75-11.65-6.95.01-12.68,5.1-13.75,11.73,1.48.62,10.63,4.63,13.63,9.24-.65-.03-9.26-.55-14.96-7.11-5.2,4.26-6.73,11.73-3.26,17.72,3.48,6,10.75,8.39,17.05,5.99-.2-1.6-1.3-11.62,1.26-16.49.01.02.03.03.04.05,0,0,.03-.05.04-.06.23.44,4.18,8.22,1.3,16.51,6.29,2.36,13.54-.06,17.01-6.07Z"/><path d="m131.94,126.09s11.61-.16,18.2,11.62c0,0,7.78-30.12-18.21-37.58,0,0-21.95,5.58-17.14,37.64,0,0,5.68-12.47,17.15-11.69Z"/><path d="m110.37,163.78s-5.92-9.94,1.02-21.54c0,0-30.04,8.38-23.56,34.56,0,0,15.79,16.16,41.25-4.07,0,0-13.67,1.35-18.71-8.95Z"/><path d="m152.3,142.87s7.99,11.13,1.56,20.64c0,0-5.68,10.1-19.22,9.91,0,0,22.26,21.74,41.77,3.02,0,0,6.16-21.74-24.1-33.58Z"/><path d="m153.35,117.07s3.26,7.76.86,18.41l38.39-16.65-36.86,21.01c1.7.81,4.09,2.08,6.43,3.7,2.57,1.5,5.56,3.43,8.85,5.99,7.49-3.8,33.73-18.36,40.39-39,0,0-27.42-12.55-58.06,6.54Z"/><path d="m108.23,139.29l-35.75-20.24,38.4,16.51c-2.41-10.64.85-18.41.85-18.41-30.65-18.97-58.07-6.32-58.07-6.32,6.31,19.49,30.18,33.51,39.09,38.17,5.73-5.55,12.25-8.49,15.48-9.7Z"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  
+  <defs>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFF2B8"/>
+      <stop offset="45%" stop-color="#D9A84E"/>
+      <stop offset="100%" stop-color="#9A6B1E"/>
+    </linearGradient>
+    <linearGradient id="goldV" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFF3C4"/>
+      <stop offset="50%" stop-color="#D4A244"/>
+      <stop offset="100%" stop-color="#8C5E14"/>
+    </linearGradient>
+    <linearGradient id="emerald" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#357A56"/>
+      <stop offset="55%" stop-color="#1E4833"/>
+      <stop offset="100%" stop-color="#102B1D"/>
+    </linearGradient>
+    <linearGradient id="crimson" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#E85D75"/>
+      <stop offset="100%" stop-color="#9E1B32"/>
+    </linearGradient>
+    <linearGradient id="lotus" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFD6E4"/>
+      <stop offset="55%" stop-color="#F28FB0"/>
+      <stop offset="100%" stop-color="#C94B75"/>
+    </linearGradient>
+    <linearGradient id="flame" x1="0%" y1="100%" x2="0%" y2="0%">
+      <stop offset="0%" stop-color="#FF6B00"/>
+      <stop offset="55%" stop-color="#FFB800"/>
+      <stop offset="100%" stop-color="#FFF9C4"/>
+    </linearGradient>
+    <linearGradient id="cream" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFDF7"/>
+      <stop offset="100%" stop-color="#F2E2B8"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFE082" stop-opacity="0.75"/>
+      <stop offset="65%" stop-color="#D9A84E" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#D9A84E" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <style>
+    .bladeL { animation: snipL 2.8s ease-in-out infinite; transform-origin: 32px 34px; }
+    .bladeR { animation: snipR 2.8s ease-in-out infinite; transform-origin: 32px 34px; }
+    .flower { animation: bloom 3s ease-in-out infinite; transform-origin: 32px 17px; }
+    @keyframes snipL { 0%,100%{transform:rotate(0deg);} 40%{transform:rotate(7deg);} 60%{transform:rotate(-3deg);} }
+    @keyframes snipR { 0%,100%{transform:rotate(0deg);} 40%{transform:rotate(-7deg);} 60%{transform:rotate(3deg);} }
+    @keyframes bloom { 0%,100%{transform:scale(0.95);} 50%{transform:scale(1.08);} }
+  </style>
+  <circle cx="32" cy="32" r="24" fill="url(#halo)"/>
+  <!-- Blooming Romduol National Flower at top -->
+  <g class="flower">
+    <path d="M32 9 C35 13, 35 17, 32 19 C29 17, 29 13, 32 9 Z" fill="url(#cream)" stroke="#D9A84E" stroke-width="1"/>
+    <path d="M23 19 C27 16, 30 17, 32 19 C29 22, 26 22, 23 19 Z" fill="url(#cream)" stroke="#D9A84E" stroke-width="1"/>
+    <path d="M41 19 C37 16, 34 17, 32 19 C35 22, 38 22, 41 19 Z" fill="url(#cream)" stroke="#D9A84E" stroke-width="1"/>
+    <circle cx="32" cy="18.5" r="2.6" fill="url(#gold)"/>
+  </g>
+  <!-- Golden Ceremonial Scissors -->
+  <g class="bladeL">
+    <path d="M22 22 L39 45" stroke="url(#gold)" stroke-width="3.4" stroke-linecap="round"/>
+    <circle cx="43" cy="49" r="5.5" fill="none" stroke="url(#emerald)" stroke-width="3"/>
+  </g>
+  <g class="bladeR">
+    <path d="M42 22 L25 45" stroke="url(#goldV)" stroke-width="3.4" stroke-linecap="round"/>
+    <circle cx="21" cy="49" r="5.5" fill="none" stroke="url(#emerald)" stroke-width="3"/>
+  </g>
+  <circle cx="32" cy="34" r="2.5" fill="url(#crimson)" stroke="#FFF2B8" stroke-width="1"/>
+</svg>

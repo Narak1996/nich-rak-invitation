@@ -882,7 +882,7 @@ function resolveAdminKhmerAgendaIcon(item) {
 window.updateModalAgendaIconPreview = function(slug) {
   const preview = document.getElementById('modal-agenda-icon-preview');
   if (preview && slug) {
-    preview.style.setProperty('--icon-url', `url('/images/khmer-icons/${slug}.svg')`);
+    preview.src = `/images/khmer-icons/${slug}.svg?v=20261228_v2`;
   }
 };
 
@@ -916,14 +916,14 @@ function renderAdminAgenda() {
 
   weddingData.agenda.forEach((item, index) => {
     const iconSlug = resolveAdminKhmerAgendaIcon(item);
-    const iconUrl = `/images/khmer-icons/${iconSlug}.svg`;
+    const iconUrl = `/images/khmer-icons/${iconSlug}.svg?v=20261228_v2`;
     const el = document.createElement('div');
-    el.className = 'p-4 rounded-2xl bg-[#FAF7F2] border border-[#E5D5BC] flex items-center justify-between gap-4';
+    el.className = 'p-4 rounded-2xl bg-[#FAF7F2] border border-[#E5D5BC] flex items-center justify-between gap-4 group';
     const periodLabel = item.period === 'evening' ? '🌙 ពេលល្ងាច' : '☀️ ពេលព្រឹក';
     el.innerHTML = `
       <div class="flex items-center gap-3.5 min-w-0 flex-1">
-        <div class="w-11 h-11 rounded-full bg-white border-2 border-[#C5A059] shadow-xs flex items-center justify-center shrink-0 ring-2 ring-[#1E4833]/10" title="${escapeHTML(iconSlug)}">
-          <span class="khmer-agenda-icon text-[#1E4833]" style="width: 30px; height: 30px; --icon-url: url('${iconUrl}');" role="img" aria-label="${escapeHTML(item.title_en || iconSlug)}"></span>
+        <div class="agenda-icon-medallion w-12 h-12 shrink-0" title="${escapeHTML(iconSlug)}">
+          <img src="${iconUrl}" alt="${escapeHTML(item.title_en || iconSlug)}" class="khmer-agenda-icon" style="width: 36px; height: 36px;" loading="lazy" decoding="async">
         </div>
         <div class="flex items-center gap-3 flex-wrap min-w-0 flex-1">
           <span class="px-3 py-1 bg-white font-mono text-xs font-bold text-[#4E3227] rounded-full border border-[#E5D5BC]">${escapeHTML(item.time || '')}</span>

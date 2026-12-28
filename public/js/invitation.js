@@ -686,12 +686,12 @@ function renderAgenda() {
 
   weddingData.agenda.forEach(item => {
     const iconSlug = resolveKhmerAgendaIcon(item);
-    const iconUrl = `/images/khmer-icons/${iconSlug}.svg`;
-    const iconHtml = `<span class="khmer-agenda-icon text-[#1E4833]" style="--icon-url: url('${iconUrl}');" role="img" aria-label="${escapeHTML(item.title_en || iconSlug)}"></span>`;
+    const iconUrl = `/images/khmer-icons/${iconSlug}.svg?v=20261228_v2`;
+    const iconHtml = `<img src="${iconUrl}" alt="${escapeHTML(item.title_en || iconSlug)}" class="khmer-agenda-icon" loading="lazy" decoding="async">`;
     const el = document.createElement('div');
     el.className = 'relative flex items-start gap-3.5 mb-6 group';
     el.innerHTML = `
-      <div class="relative z-10 flex items-center justify-center w-12 h-12 rounded-full bg-white/85 backdrop-blur-md border-2 border-[#C5A059] shadow-md shrink-0 ring-4 ring-[#1E4833]/15">
+      <div class="agenda-icon-medallion relative z-10 w-13 h-13 shrink-0" style="width: 52px; height: 52px;">
         ${iconHtml}
       </div>
       <div class="bg-white/70 backdrop-blur-xl p-5 rounded-3xl border border-white/85 shadow-sm ring-1 ring-[#4E7D63]/15 flex-1 transition-all duration-300 hover:shadow-lg hover:bg-white/80">
