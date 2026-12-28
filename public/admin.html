@@ -553,9 +553,20 @@
               </div>
 
               <!-- Conversational AI Chat Thread -->
-              <div id="ai-chat-thread" class="hidden max-h-52 overflow-y-auto space-y-2 p-2.5 rounded-xl bg-black/20 border border-white/15 text-xs"></div>
+              <div id="ai-chat-thread" class="hidden max-h-80 overflow-y-auto space-y-2 p-2.5 rounded-xl bg-black/20 border border-white/15 text-xs"></div>
+
+              <!-- Reference Image Attachment Preview -->
+              <div id="ai-ref-preview-wrap" class="hidden flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-black/25 border border-[#C5A059]/40 text-[11px] w-fit">
+                <img id="ai-ref-preview-img" src="" alt="Ref" class="w-8 h-8 rounded-lg object-cover border border-white/40">
+                <span class="text-[#FFF2B8] font-semibold">📎 Reference image attached</span>
+                <button type="button" id="btn-ai-clear-ref" class="text-white/75 hover:text-white font-bold px-1 cursor-pointer" title="Remove">✕</button>
+              </div>
 
               <div class="flex flex-col sm:flex-row gap-2">
+                <label class="px-3 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-bold flex items-center justify-center cursor-pointer shrink-0 transition" title="ភ្ជាប់រូបភាពគំរូ (Attach Reference Image for Gemini Vision)">
+                  <span>📎</span>
+                  <input type="file" id="ai-ref-image-input" accept="image/*" class="hidden">
+                </label>
                 <input
                   type="text"
                   id="ai-theme-prompt-input"
@@ -579,6 +590,7 @@
                 <button type="button" class="ai-prompt-chip px-2.5 py-1 rounded-full bg-white/12 hover:bg-white/22 border border-white/20 text-[10px] font-semibold text-white transition cursor-pointer" data-prompt="Playful cartoon wedding, bold thick borders, colorful polka dots, confetti falling, lively animation">🎨 Cartoon Pop</button>
                 <button type="button" class="ai-prompt-chip px-2.5 py-1 rounded-full bg-white/12 hover:bg-white/22 border border-white/20 text-[10px] font-semibold text-white transition cursor-pointer" data-prompt="Clean modern minimalist editorial wedding, sharp corners, thin border, grid background, mono icons, subtle animation">🤍 Minimal Modern</button>
                 <button type="button" class="ai-prompt-chip px-2.5 py-1 rounded-full bg-white/12 hover:bg-white/22 border border-white/20 text-[10px] font-semibold text-white transition cursor-pointer" data-prompt="Royal Khmer traditional emerald green and gold, khmer silk background, petals falling">🪷 Royal Khmer</button>
+                <button type="button" class="ai-prompt-chip px-2.5 py-1 rounded-full bg-[#D4AF37]/25 hover:bg-[#D4AF37]/40 border border-[#D4AF37]/60 text-[10px] font-bold text-[#FFF2B8] transition cursor-pointer" data-prompt="Design a luxury Khmer emerald and gold floral wedding background image">🖼️ Design Background</button>
               </div>
 
               <!-- AI Agent Response Banner -->
@@ -1862,6 +1874,6 @@
   <div id="toast-notice" class="toast-notice"></div>
 
   <!-- Admin JS Script -->
-  <script src="/js/admin.js?v=20261228_ai_chat"></script>
+  <script src="/js/admin.js?v=20261228_gemini_studio"></script>
 </body>
 </html>

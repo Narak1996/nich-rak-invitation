@@ -997,55 +997,171 @@ function generateThemeWithBuiltInAgent(prompt, currentTheme) {
   return { shouldUpdateTheme: true, theme: normalizeAiThemeConfig(next, currentTheme), reply };
 }
 
-async function generateThemeWithLLM(prompt, currentTheme, apiKeyOverride, modelOverride, history) {
-  const systemPrompt = `You are a friendly, creative Wedding Invitation AI Assistant & Theme Designer.
-You can BOTH:
-1. Chat naturally and answer questions in Khmer or English (wedding advice, color pairings, Khmer/English romantic quotes, gallery layout tips, explaining the current theme).
-2. Design or modify the wedding invitation's theme config when the user asks to change, create, or apply a style.
+function buildFallbackSvgArtwork(prompt, theme) {
+  const t = normalizeAiThemeConfig({}, theme);
+  const text = String(prompt || '').toLowerCase();
+  const isDark = /dark|night|midnight|navy/.test(text);
+  const bg1 = isDark ? '#0B1324' : t.bgColor;
+  const bg2 = isDark ? '#162747' : t.accentColor;
+  const primary = isDark ? '#E5C384' : t.primaryColor;
+  const accent = t.accentColor || '#C5A059';
+  const isPink = /pink|sakura|rose|cute|blush/.test(text);
+  const c1 = isPink ? '#FFF0F5' : bg1;
+  const c2 = isPink ? '#FBCFE8' : bg2;
+  const cAccent = isPink ? '#EC4899' : accent;
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <radialGradient id="g1" cx="50%" cy="42%" r="68%">
+      <stop offset="0%" stop-color="${c1}"/>
+      <stop offset="100%" stop-color="${c2}" stop-opacity="0.38"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFF2B8"/>
+      <stop offset="50%" stop-color="${cAccent}"/>
+      <stop offset="100%" stop-color="${primary}"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="${c1}"/>
+  <rect width="1024" height="1024" fill="url(#g1)"/>
+  <g fill="none" stroke="url(#gold)" stroke-width="4" opacity="0.55">
+    <rect x="44" y="44" width="936" height="936" rx="48"/>
+    <rect x="64" y="64" width="896" height="896" rx="38" stroke-dasharray="10 8"/>
+  </g>
+  <g fill="none" stroke="url(#gold)" stroke-width="5" opacity="0.45">
+    <path d="M90 220 C140 120, 240 110, 290 190 C220 210, 170 250, 140 310"/>
+    <path d="M934 220 C884 120, 784 110, 734 190 C804 210, 854 250, 884 310"/>
+    <path d="M90 804 C140 904, 240 914, 290 834 C220 814, 170 774, 140 714"/>
+    <path d="M934 804 C884 904, 784 914, 734 834 C804 814, 854 774, 884 714"/>
+  </g>
+  <g fill="url(#gold)" opacity="0.72">
+    <path d="M512 140 L526 178 L564 192 L526 206 L512 244 L498 206 L460 192 L498 178 Z"/>
+    <path d="M512 780 L526 818 L564 832 L526 846 L512 884 L498 846 L460 832 L498 818 Z"/>
+    <circle cx="220" cy="512" r="7"/><circle cx="804" cy="512" r="7"/>
+  </g>
+  <circle cx="512" cy="512" r="210" fill="none" stroke="url(#gold)" stroke-width="3" opacity="0.4"/>
+  <circle cx="512" cy="512" r="236" fill="none" stroke="url(#gold)" stroke-width="1.5" stroke-dasharray="6 10" opacity="0.35"/>
+</svg>`;
+  return 'data:image/svg+xml;base64,' + Buffer.from(svg, 'utf8').toString('base64');
+}
+
+async function generateImageWithGemini(prompt, apiKeyOverride, currentTheme) {
+  const geminiKey = String(apiKeyOverride || process.env.GEMINI_API_KEY || '').trim();
+  const enhancedPrompt = `Luxury wedding invitation artwork: ${prompt}. High aesthetic quality, clean composition, no garbled text.`;
+
+  if (geminiKey) {
+    // Try Gemini native image generation models in order
+    const imageModels = [
+      'gemini-2.5-flash-image-preview',
+      'gemini-2.0-flash-preview-image-generation',
+      'gemini-2.0-flash-exp-image-generation'
+    ];
+    for (const model of imageModels) {
+      try {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(geminiKey)}`;
+        const r = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ role: 'user', parts: [{ text: enhancedPrompt }] }],
+            generationConfig: { responseModalities: ['TEXT', 'IMAGE'] }
+          })
+        });
+        if (!r.ok) continue;
+        const data = await r.json();
+        const parts = data?.candidates?.[0]?.content?.parts || [];
+        const imgPart = parts.find(pt => pt.inlineData && pt.inlineData.data);
+        if (imgPart) {
+          const mime = imgPart.inlineData.mimeType || 'image/png';
+          return {
+            provider: 'gemini-image',
+            imageUrl: `data:${mime};base64,${imgPart.inlineData.data}`,
+            caption: (parts.find(pt => pt.text)?.text || '').trim() || '✨ Generated with Gemini Image Studio'
+          };
+        }
+      } catch (e) {
+        console.warn(`[AI Image] ${model} failed:`, e.message);
+      }
+    }
+
+    // Fallback to Imagen 3 predict endpoint if available on the key
+    try {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict?key=${encodeURIComponent(geminiKey)}`;
+      const r = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          instances: [{ prompt: enhancedPrompt }],
+          parameters: { sampleCount: 1 }
+        })
+      });
+      if (r.ok) {
+        const data = await r.json();
+        const b64 = data?.predictions?.[0]?.bytesBase64Encoded;
+        if (b64) {
+          return {
+            provider: 'imagen-3',
+            imageUrl: `data:image/png;base64,${b64}`,
+            caption: '✨ Generated with Google Imagen 3'
+          };
+        }
+      }
+    } catch (e) {
+      console.warn('[AI Image] imagen-3 failed:', e.message);
+    }
+  }
+
+  // Always-on bespoke SVG artwork fallback so image design works even without image-model quota
+  return {
+    provider: 'svg-studio',
+    imageUrl: buildFallbackSvgArtwork(prompt, currentTheme),
+    caption: geminiKey
+      ? '🎨 Created bespoke vector wedding artwork (Gemini image model unavailable on current key tier)'
+      : '🎨 Created bespoke vector wedding artwork — connect a Gemini Key with image generation enabled for photorealistic AI images!'
+  };
+}
+
+async function generateThemeWithLLM(prompt, currentTheme, apiKeyOverride, modelOverride, history, referenceImage) {
+  const systemPrompt = `You are a Gemini-powered Wedding Invitation AI Studio Assistant (like gemini.google.com).
+You can:
+1. Chat naturally and answer any questions in Khmer or English (wedding planning, design advice, Khmer/English quotes, colors, gallery tips).
+2. Design & apply full theme configs (colors, concept, borderRadius, borderWidth, borderStyle, backgroundStyle, iconStyle, iconShape, animationLevel, fallingEffect, galleryMode, galleryStyle).
+3. Analyze an attached reference image (if provided) and extract its colors/vibe into a matching wedding theme.
+4. Trigger custom image generation when the user asks to design/draw/create/generate a wedding background, floral pattern, banner, or illustration.
+5. Write and directly apply Khmer & English couple quotes when asked.
 
 Always reply with ONLY a valid JSON object:
 {
   "reply": "Warm, helpful conversational answer in the user's language (Khmer or English)",
   "shouldUpdateTheme": true or false,
-  "theme": {
-    "concept": "khmer" | "chinese" | "modern" | "cute" | "cartoon",
-    "primaryColor": "#RRGGBB",
-    "accentColor": "#RRGGBB",
-    "secondaryColor": "#RRGGBB",
-    "bgColor": "#RRGGBB",
-    "cardBgColor": "#RRGGBB",
-    "textColor": "#RRGGBB",
-    "borderRadius": 0..40,
-    "borderWidth": 0..6,
-    "borderStyle": "solid" | "double" | "dashed" | "dotted",
-    "backgroundStyle": "floral-glow" | "solid" | "gradient" | "pattern-dots" | "pattern-grid" | "khmer-silk" | "chinese-silk",
-    "iconStyle": "animated-svg" | "gold-outline" | "pastel-pop" | "minimal-mono",
-    "iconShape": "circle" | "rounded" | "diamond" | "pill" | "none",
-    "animationLevel": "lively" | "normal" | "subtle" | "none",
-    "fallingEffect": "petals" | "hearts" | "sparkles" | "lanterns" | "confetti" | "none",
-    "galleryMode": "carousel" | "gallery",
-    "galleryStyle": "classic-slide" | "coverflow-3d" | "polaroid-frame" | "luxury-gold-arch" | "masonry" | "bento-grid" | "polaroid-wall" | "filmstrip"
-  }
+  "theme": { ...full theme object if shouldUpdateTheme is true, otherwise null },
+  "generateImagePrompt": "Detailed English image generation prompt ONLY if user asked to design/create/generate an image, otherwise null",
+  "imageTarget": "background" | "gallery" | "couple_photo" | null,
+  "updateQuotes": { "quote_kh": "...", "quote_en": "..." } or null
 }
-Rules:
-- Set "shouldUpdateTheme": false when the user is only asking a question or chatting; set "theme": null.
-- Set "shouldUpdateTheme": true when the user asks to design, change, tweak, or apply a theme/color/border/gallery/animation.
-- Ensure high contrast between textColor/primaryColor and cardBgColor/bgColor.`;
+Theme schema keys: concept ("khmer"|"chinese"|"modern"|"cute"|"cartoon"), primaryColor, accentColor, secondaryColor, bgColor, cardBgColor, textColor (all #RRGGBB), borderRadius (0..40), borderWidth (0..6), borderStyle ("solid"|"double"|"dashed"|"dotted"), backgroundStyle ("floral-glow"|"solid"|"gradient"|"pattern-dots"|"pattern-grid"|"khmer-silk"|"chinese-silk"), iconStyle ("animated-svg"|"gold-outline"|"pastel-pop"|"minimal-mono"), iconShape ("circle"|"rounded"|"diamond"|"pill"|"none"), animationLevel ("lively"|"normal"|"subtle"|"none"), fallingEffect ("petals"|"hearts"|"sparkles"|"lanterns"|"confetti"|"none"), galleryMode ("carousel"|"gallery"), galleryStyle ("classic-slide"|"coverflow-3d"|"polaroid-frame"|"luxury-gold-arch"|"masonry"|"bento-grid"|"polaroid-wall"|"filmstrip").`;
 
   const recentHistory = Array.isArray(history) ? history.slice(-8) : [];
   const historyText = recentHistory.map(m => `${m.role === 'user' ? 'User' : 'Assistant'}: ${m.text}`).join('\n');
   const userMsg = `Current theme config: ${JSON.stringify(currentTheme || AI_THEME_DEFAULTS)}\n${historyText ? `Recent conversation:\n${historyText}\n` : ''}Latest user message: ${prompt}`;
 
-  // 1. Try Gemini API if configured
+  // 1. Try Gemini API (supports multimodal text + reference image!)
   const geminiKey = String(apiKeyOverride || process.env.GEMINI_API_KEY || '').trim();
   if (geminiKey) {
     const model = String(modelOverride || process.env.GEMINI_MODEL || 'gemini-2.5-flash').trim();
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(geminiKey)}`;
+    const parts = [{ text: `${systemPrompt}\n\n${userMsg}` }];
+    if (referenceImage && typeof referenceImage === 'string' && referenceImage.startsWith('data:image/')) {
+      const match = referenceImage.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+      if (match) {
+        parts.push({ inlineData: { mimeType: match[1], data: match[2] } });
+      }
+    }
     const r = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        contents: [{ role: 'user', parts: [{ text: `${systemPrompt}\n\n${userMsg}` }] }],
+        contents: [{ role: 'user', parts }],
         generationConfig: { responseMimeType: 'application/json', temperature: 0.7 }
       })
     });
@@ -1058,6 +1174,9 @@ Rules:
         provider: 'gemini',
         shouldUpdateTheme: shouldUpdate,
         theme: shouldUpdate ? normalizeAiThemeConfig(parsed.theme, currentTheme) : null,
+        generateImagePrompt: typeof parsed.generateImagePrompt === 'string' && parsed.generateImagePrompt.trim() ? parsed.generateImagePrompt.trim() : null,
+        imageTarget: parsed.imageTarget || 'background',
+        updateQuotes: parsed.updateQuotes && (parsed.updateQuotes.quote_kh || parsed.updateQuotes.quote_en) ? parsed.updateQuotes : null,
         reply: parsed.reply || parsed.summary || '✨ Done!'
       };
     } else {
@@ -1093,6 +1212,9 @@ Rules:
         provider: 'openai',
         shouldUpdateTheme: shouldUpdate,
         theme: shouldUpdate ? normalizeAiThemeConfig(parsed.theme, currentTheme) : null,
+        generateImagePrompt: typeof parsed.generateImagePrompt === 'string' && parsed.generateImagePrompt.trim() ? parsed.generateImagePrompt.trim() : null,
+        imageTarget: parsed.imageTarget || 'background',
+        updateQuotes: parsed.updateQuotes && (parsed.updateQuotes.quote_kh || parsed.updateQuotes.quote_en) ? parsed.updateQuotes : null,
         reply: parsed.reply || parsed.summary || '✨ Done!'
       };
     }
@@ -1132,6 +1254,20 @@ app.post('/api/ai/config', requireAdmin, async (req, res) => {
   }
 });
 
+app.post('/api/ai/generate-image', requireAdmin, async (req, res) => {
+  try {
+    const prompt = String(req.body?.prompt || '').trim();
+    if (!prompt) return res.status(400).json({ error: 'Please provide an image prompt' });
+    const stored = readJSON(WEDDING_FILE) || {};
+    const apiKeyOverride = String(req.body?.apiKey || stored.ai?.geminiApiKey || '').trim();
+    const imgResult = await generateImageWithGemini(prompt, apiKeyOverride, stored.theme);
+    return res.json({ success: true, ...imgResult });
+  } catch (err) {
+    console.error('[AI Image] Error:', err);
+    return res.status(500).json({ error: 'Failed to generate image' });
+  }
+});
+
 app.post('/api/ai/theme-agent', requireAdmin, async (req, res) => {
   try {
     const prompt = String(req.body?.prompt || '').trim();
@@ -1143,19 +1279,39 @@ app.post('/api/ai/theme-agent', requireAdmin, async (req, res) => {
     const apiKeyOverride = String(req.body?.apiKey || stored.ai?.geminiApiKey || '').trim();
     const modelOverride = String(req.body?.model || stored.ai?.model || '').trim();
     const history = Array.isArray(req.body?.history) ? req.body.history : [];
+    const referenceImage = typeof req.body?.referenceImage === 'string' ? req.body.referenceImage : null;
 
     let result = null;
     let llmError = null;
     try {
-      result = await generateThemeWithLLM(prompt, currentTheme, apiKeyOverride, modelOverride, history);
+      result = await generateThemeWithLLM(prompt, currentTheme, apiKeyOverride, modelOverride, history, referenceImage);
     } catch (err) {
       llmError = err.message;
       console.warn('[AI Theme Agent] LLM fallback triggered:', err.message);
     }
 
     if (!result) {
-      const builtIn = generateThemeWithBuiltInAgent(prompt, currentTheme);
-      result = { provider: 'builtin-agent', ...builtIn };
+      const wantsImage = /(design|generate|create|draw|make).*(image|background|wallpaper|banner|art|photo|illustration|រូបភាព|ផ្ទៃខាងក្រោយ)|បង្កើតរូប|រចនារូប/i.test(prompt);
+      if (wantsImage) {
+        result = {
+          provider: 'builtin-agent',
+          shouldUpdateTheme: false,
+          theme: null,
+          generateImagePrompt: prompt,
+          imageTarget: /gallery|រូបភាព/i.test(prompt) ? 'gallery' : 'background',
+          reply: '🎨 កំពុងរចនារូបភាពជូនអ្នក! អ្នកអាចចុចប៊ូតុងខាងក្រោមដើម្បីដាក់ប្រើក្នុងសំបុត្រផ្ទាល់តែម្តង។ (Designed your custom image — click any button below to implement it into your invitation!)'
+        };
+      } else {
+        const builtIn = generateThemeWithBuiltInAgent(prompt, currentTheme);
+        result = { provider: 'builtin-agent', ...builtIn };
+      }
+    }
+
+    // If AI requested an image to be designed, generate it right away!
+    let generatedImage = null;
+    if (result.generateImagePrompt) {
+      generatedImage = await generateImageWithGemini(result.generateImagePrompt, apiKeyOverride, result.theme || currentTheme);
+      generatedImage.target = result.imageTarget || 'background';
     }
 
     return res.json({
@@ -1163,6 +1319,8 @@ app.post('/api/ai/theme-agent', requireAdmin, async (req, res) => {
       provider: result.provider,
       shouldUpdateTheme: Boolean(result.shouldUpdateTheme && result.theme),
       theme: result.theme || null,
+      updateQuotes: result.updateQuotes || null,
+      generatedImage,
       reply: result.reply,
       summary: result.reply,
       warning: llmError ? `Gemini API note: ${llmError}` : undefined

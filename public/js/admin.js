@@ -1650,9 +1650,83 @@ function initFormListeners() {
     }
   });
 
-  // AI Theme Agent & Chat Assistant state & handlers
+  // AI Theme Agent & Gemini Studio Chat Assistant state & handlers
   let aiPreviousThemeSnapshot = null;
   let aiChatHistory = [];
+  let aiAttachedRefImage = null;
+
+  // Helper: upload a dataURL (AI generated image) to /api/upload so it becomes a clean URL, or fallback to dataURL
+  async function persistAiImageUrl(dataUrl) {
+    try {
+      const resp = await fetch(dataUrl);
+      const blob = await resp.blob();
+      const ext = blob.type.includes('svg') ? 'svg' : (blob.type.includes('jpeg') ? 'jpg' : 'png');
+      const fd = new FormData();
+      fd.append('file', new File([blob], `ai-design-${Date.now()}.${ext}`, { type: blob.type || 'image/png' }));
+      const up = await fetch('/api/upload', { method: 'POST', body: fd });
+      const data = await up.json();
+      if (up.ok && data.url) return data.url;
+    } catch (e) {
+      console.warn('AI image upload fallback to inline dataURL:', e);
+    }
+    return dataUrl;
+  }
+
+  // 1-Click Implement AI Generated Image into the live Wedding Invitation
+  window.implementAiGeneratedImage = async function(msgIdx, target) {
+    const msg = aiChatHistory[msgIdx];
+    if (!msg || !msg.imageUrl || !weddingData) return;
+
+    showToast('⏳ កំពុងអនុវត្តរូបភាពចូលក្នុងសំបុត្រ... (Implementing to app...)');
+    const savedUrl = await persistAiImageUrl(msg.imageUrl);
+
+    try {
+      if (target === 'background') {
+        const bgStyleEl = document.getElementById('cfg-bg-style');
+        const bgImgEl = document.getElementById('cfg-bg-image');
+        if (bgStyleEl) bgStyleEl.value = 'custom-image';
+        if (bgImgEl) bgImgEl.value = savedUrl;
+        updateThemeConfigPreview();
+        weddingData.theme = readThemeConfigFromUI();
+        weddingData.theme.backgroundStyle = 'custom-image';
+        weddingData.theme.backgroundImage = savedUrl;
+      } else if (target === 'gallery') {
+        if (!Array.isArray(weddingData.gallery)) weddingData.gallery = [];
+        weddingData.gallery.unshift({
+          id: Date.now(),
+          url: savedUrl,
+          caption_kh: 'រចនាដោយ AI Studio',
+          caption_en: 'Designed by AI Studio'
+        });
+      } else if (target === 'couple_photo') {
+        weddingData.wedding.couple_photo = savedUrl;
+        const cpInput = document.getElementById('couple-photo-url');
+        if (cpInput) cpInput.value = savedUrl;
+      }
+
+      const res = await fetch('/api/wedding', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(weddingData)
+      });
+      if (res.ok) {
+        if (target === 'gallery' && typeof renderAdminGallery === 'function') {
+          renderAdminGallery();
+        }
+        const labelMap = {
+          background: 'ផ្ទៃខាងក្រោយសំបុត្រ (Page Background)',
+          gallery: 'កម្រងរូបភាព Pre-Wedding Gallery',
+          couple_photo: 'រូបថតគូស្នេហ៍ចម្បង (Couple Photo)'
+        };
+        showToast(`✓ បានដាក់រូបភាពចូល ${labelMap[target] || target} ជោគជ័យ!`);
+      } else {
+        showToast('មិនអាចរក្សាទុករូបភាពបានទេ', 'error');
+      }
+    } catch (err) {
+      console.error('Implement AI image error:', err);
+      showToast('មានបញ្ហាក្នុងការដាក់រូបភាពចូលសំបុត្រ', 'error');
+    }
+  };
 
   function renderAiChatThread() {
     const thread = document.getElementById('ai-chat-thread');
@@ -1663,16 +1737,60 @@ function initFormListeners() {
       return;
     }
     thread.classList.remove('hidden');
-    thread.innerHTML = aiChatHistory.map(m => {
+    thread.innerHTML = aiChatHistory.map((m, idx) => {
       const isUser = m.role === 'user';
+      const refThumbHtml = m.refImage
+        ? `<img src="${m.refImage}" alt="Reference" class="w-20 h-20 rounded-xl object-cover border border-white/40 mb-1.5">`
+        : '';
+      const genImgHtml = m.imageUrl
+        ? `
+          <div class="mt-2 rounded-xl overflow-hidden border border-[#C5A059]/60 bg-black/30 p-1.5 space-y-2">
+            <img src="${m.imageUrl}" alt="AI Designed Artwork" class="w-full max-w-[260px] max-h-56 object-cover rounded-lg mx-auto shadow-md">
+            ${m.imageCaption ? `<div class="text-[10px] text-[#FFF2B8]/90 text-center">${escapeHTML(m.imageCaption)}</div>` : ''}
+            <div class="flex flex-wrap gap-1.5 justify-center pt-1">
+              <button type="button" onclick="implementAiGeneratedImage(${idx}, 'background')" class="px-2.5 py-1 rounded-lg bg-[#D4AF37] hover:bg-[#E5C384] text-[#1E4833] text-[10px] font-bold transition cursor-pointer">🖼️ Set Background</button>
+              <button type="button" onclick="implementAiGeneratedImage(${idx}, 'gallery')" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-[10px] font-bold transition cursor-pointer">📸 Add to Gallery</button>
+              <button type="button" onclick="implementAiGeneratedImage(${idx}, 'couple_photo')" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-[10px] font-bold transition cursor-pointer">💑 Couple Photo</button>
+              <a href="${m.imageUrl}" download="ai-wedding-design.png" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white text-[10px] font-semibold transition">⬇️ Download</a>
+            </div>
+          </div>`
+        : '';
       return `
         <div class="flex ${isUser ? 'justify-end' : 'justify-start'}">
-          <div class="${isUser ? 'bg-[#D4AF37] text-[#1E4833] font-semibold' : 'bg-white/12 text-[#FFF8DC] border border-white/15'} max-w-[88%] px-3 py-1.5 rounded-2xl leading-relaxed whitespace-pre-wrap break-words">
-            ${escapeHTML(m.text)}
+          <div class="${isUser ? 'bg-[#D4AF37] text-[#1E4833] font-semibold' : 'bg-white/12 text-[#FFF8DC] border border-white/15'} max-w-[92%] px-3 py-2 rounded-2xl leading-relaxed whitespace-pre-wrap break-words">
+            ${refThumbHtml}
+            <div>${escapeHTML(m.text)}</div>
+            ${genImgHtml}
           </div>
         </div>`;
     }).join('');
     thread.scrollTop = thread.scrollHeight;
+  }
+
+  // Reference image upload handler (Gemini Vision)
+  const aiRefInput = document.getElementById('ai-ref-image-input');
+  const aiRefWrap = document.getElementById('ai-ref-preview-wrap');
+  const aiRefImg = document.getElementById('ai-ref-preview-img');
+  const aiClearRefBtn = document.getElementById('btn-ai-clear-ref');
+  if (aiRefInput) {
+    aiRefInput.addEventListener('change', () => {
+      const file = aiRefInput.files && aiRefInput.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        aiAttachedRefImage = reader.result;
+        if (aiRefImg) aiRefImg.src = aiAttachedRefImage;
+        if (aiRefWrap) aiRefWrap.classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+  if (aiClearRefBtn) {
+    aiClearRefBtn.addEventListener('click', () => {
+      aiAttachedRefImage = null;
+      if (aiRefInput) aiRefInput.value = '';
+      if (aiRefWrap) aiRefWrap.classList.add('hidden');
+    });
   }
 
   async function runAiThemeAgent(promptText) {
@@ -1685,14 +1803,20 @@ function initFormListeners() {
     const publishBtn = document.getElementById('btn-ai-theme-publish');
     const finalPrompt = String(promptText !== undefined ? promptText : (promptInput?.value || '')).trim();
 
-    if (!finalPrompt) {
-      showToast('សូមវាយសារ ឬពាក្យបញ្ជាសម្រាប់ AI ជាមុនសិន!', 'info');
+    if (!finalPrompt && !aiAttachedRefImage) {
+      showToast('សូមវាយសារ ឬភ្ជាប់រូបភាពគំរូសម្រាប់ AI ជាមុនសិន!', 'info');
       if (promptInput) promptInput.focus();
       return;
     }
 
+    const usedPrompt = finalPrompt || 'Match my wedding theme colors and style to this reference image';
+    const attachedNow = aiAttachedRefImage;
     if (promptInput && promptText === undefined) promptInput.value = '';
-    aiChatHistory.push({ role: 'user', text: finalPrompt });
+    aiAttachedRefImage = null;
+    if (aiRefInput) aiRefInput.value = '';
+    if (aiRefWrap) aiRefWrap.classList.add('hidden');
+
+    aiChatHistory.push({ role: 'user', text: usedPrompt, refImage: attachedNow });
     renderAiChatThread();
 
     const snapshotBefore = readThemeConfigFromUI();
@@ -1703,9 +1827,10 @@ function initFormListeners() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          prompt: finalPrompt,
+          prompt: usedPrompt,
           currentTheme: snapshotBefore,
-          history: aiChatHistory.slice(-10),
+          history: aiChatHistory.slice(-10).map(m => ({ role: m.role, text: m.text })),
+          referenceImage: attachedNow,
           apiKey: localStorage.getItem('gemini_theme_api_key') || '',
           model: localStorage.getItem('gemini_theme_model') || 'gemini-2.5-flash'
         })
@@ -1713,12 +1838,27 @@ function initFormListeners() {
       const data = await res.json();
       if (res.ok && data.success) {
         const replyText = data.reply || data.summary || '✨ រួចរាល់!';
-        aiChatHistory.push({ role: 'assistant', text: replyText });
+        aiChatHistory.push({
+          role: 'assistant',
+          text: replyText,
+          imageUrl: data.generatedImage?.imageUrl || null,
+          imageCaption: data.generatedImage?.caption || null
+        });
         renderAiChatThread();
 
         if (provBadge) {
           const labels = { gemini: '✨ Gemini AI', openai: '✨ OpenAI', 'builtin-agent': '🤖 Smart AI Agent' };
           provBadge.textContent = labels[data.provider] || '🤖 AI Agent';
+        }
+
+        if (data.updateQuotes) {
+          if (data.updateQuotes.quote_kh && document.getElementById('quote-kh')) {
+            document.getElementById('quote-kh').value = data.updateQuotes.quote_kh;
+          }
+          if (data.updateQuotes.quote_en && document.getElementById('quote-en')) {
+            document.getElementById('quote-en').value = data.updateQuotes.quote_en;
+          }
+          showToast('✍️ AI បានបំពេញ Couple Quotes រួចរាល់!');
         }
 
         if (data.shouldUpdateTheme && data.theme) {
@@ -1730,7 +1870,7 @@ function initFormListeners() {
           if (respBox) respBox.classList.remove('hidden');
           showToast('✨ AI បានប្តូរ Theme Preview រួចរាល់ — ចុច Save Live ដើម្បីអនុវត្ត!');
         } else {
-          if (respText) respText.textContent = data.warning ? `⚠️ ${data.warning}` : '💬 AI បានឆ្លើយតបខាងលើ (មិនបានប្តូរ Theme ទេ)';
+          if (respText) respText.textContent = data.warning ? `⚠️ ${data.warning}` : (data.generatedImage ? '🖼️ ចុចប៊ូតុងក្រោមរូបភាពដើម្បីដាក់ប្រើក្នុងសំបុត្រ!' : '💬 AI បានឆ្លើយតបខាងលើ');
           if (undoBtn) undoBtn.classList.add('hidden');
           if (publishBtn) publishBtn.classList.add('hidden');
           if (respBox) respBox.classList.remove('hidden');
