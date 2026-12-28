@@ -462,48 +462,238 @@ function formatYouTubeEmbedUrl(url) {
   return String(url).trim();
 }
 
-const THEME_PRESETS = {
-  'khmer-traditional': {
-    id: 'khmer-traditional',
-    name: '🌿 ខ្មែរប្រពៃណី',
+const DEFAULT_THEME_CONFIG = {
+  concept: 'khmer',
+  primaryColor: '#1E4833',
+  accentColor: '#C5A059',
+  secondaryColor: '#2D5A43',
+  bgColor: '#FAF6ED',
+  cardBgColor: '#FFFFFF',
+  textColor: '#2C2420',
+  borderRadius: 24,
+  borderWidth: 2,
+  borderStyle: 'solid',
+  backgroundStyle: 'floral-glow',
+  backgroundImage: '',
+  iconStyle: 'animated-svg',
+  iconShape: 'circle',
+  animationLevel: 'normal',
+  fallingEffect: 'petals'
+};
+
+const CONCEPT_STARTERS = {
+  khmer: {
+    label: '🪷 Khmer Concept',
     primaryColor: '#1E4833',
     accentColor: '#C5A059',
     secondaryColor: '#2D5A43',
     bgColor: '#FAF6ED',
-    emblem: 'romduol',
-    sealEmblem: 'romduol'
+    cardBgColor: '#FFFFFF',
+    textColor: '#2C2420',
+    borderRadius: 24,
+    borderWidth: 2,
+    borderStyle: 'solid',
+    backgroundStyle: 'floral-glow',
+    iconStyle: 'animated-svg',
+    iconShape: 'circle',
+    animationLevel: 'normal',
+    fallingEffect: 'petals'
   },
-  'romantic-rose': {
-    id: 'romantic-rose',
-    name: '🌸 កុលាបស៊ីជម្ពូ',
-    primaryColor: '#9D174D',
-    accentColor: '#D4A373',
-    secondaryColor: '#BE185D',
-    bgColor: '#FFF5F7',
-    emblem: 'rose',
-    sealEmblem: 'rose'
-  },
-  'royal-midnight': {
-    id: 'royal-midnight',
-    name: '✨ រាត្រីមាសអធិរាជ',
-    primaryColor: '#0F1B33',
-    accentColor: '#E5C384',
-    secondaryColor: '#1E3A5F',
-    bgColor: '#0B1324',
-    emblem: 'star',
-    sealEmblem: 'star'
-  },
-  'imperial-crimson': {
-    id: 'imperial-crimson',
-    name: '囍 សិរីមង្គលក្រហមមាស',
+  chinese: {
+    label: '囍 Chinese Concept',
     primaryColor: '#8C1D2F',
     accentColor: '#D4AF37',
-    secondaryColor: '#A62639',
+    secondaryColor: '#B91C1C',
     bgColor: '#FDF6EC',
-    emblem: 'crimson',
-    sealEmblem: 'crimson'
+    cardBgColor: '#FFFBF5',
+    textColor: '#3B181E',
+    borderRadius: 16,
+    borderWidth: 3,
+    borderStyle: 'double',
+    backgroundStyle: 'chinese-silk',
+    iconStyle: 'gold-outline',
+    iconShape: 'diamond',
+    animationLevel: 'normal',
+    fallingEffect: 'lanterns'
+  },
+  modern: {
+    label: '✨ Modern Concept',
+    primaryColor: '#0F172A',
+    accentColor: '#94A3B8',
+    secondaryColor: '#334155',
+    bgColor: '#F8FAFC',
+    cardBgColor: '#FFFFFF',
+    textColor: '#1E293B',
+    borderRadius: 14,
+    borderWidth: 1,
+    borderStyle: 'solid',
+    backgroundStyle: 'pattern-grid',
+    iconStyle: 'minimal-mono',
+    iconShape: 'rounded',
+    animationLevel: 'subtle',
+    fallingEffect: 'sparkles'
+  },
+  cute: {
+    label: '🌸 Cute Concept',
+    primaryColor: '#DB2777',
+    accentColor: '#F472B6',
+    secondaryColor: '#EC4899',
+    bgColor: '#FFF5F8',
+    cardBgColor: '#FFFFFF',
+    textColor: '#4A1D33',
+    borderRadius: 34,
+    borderWidth: 2,
+    borderStyle: 'dashed',
+    backgroundStyle: 'pattern-dots',
+    iconStyle: 'pastel-pop',
+    iconShape: 'pill',
+    animationLevel: 'lively',
+    fallingEffect: 'hearts'
+  },
+  cartoon: {
+    label: '🎨 Cartoon Concept',
+    primaryColor: '#1D4ED8',
+    accentColor: '#F59E0B',
+    secondaryColor: '#EF4444',
+    bgColor: '#FEFCE8',
+    cardBgColor: '#FFFFFF',
+    textColor: '#111827',
+    borderRadius: 20,
+    borderWidth: 4,
+    borderStyle: 'solid',
+    backgroundStyle: 'pattern-dots',
+    iconStyle: 'pastel-pop',
+    iconShape: 'rounded',
+    animationLevel: 'lively',
+    fallingEffect: 'confetti'
   }
 };
+
+function readThemeConfigFromUI() {
+  return {
+    concept: document.getElementById('cfg-concept')?.value || 'khmer',
+    primaryColor: document.getElementById('cfg-primary-color')?.value || DEFAULT_THEME_CONFIG.primaryColor,
+    accentColor: document.getElementById('cfg-accent-color')?.value || DEFAULT_THEME_CONFIG.accentColor,
+    secondaryColor: document.getElementById('cfg-secondary-color')?.value || DEFAULT_THEME_CONFIG.secondaryColor,
+    bgColor: document.getElementById('cfg-bg-color')?.value || DEFAULT_THEME_CONFIG.bgColor,
+    cardBgColor: document.getElementById('cfg-card-bg-color')?.value || DEFAULT_THEME_CONFIG.cardBgColor,
+    textColor: document.getElementById('cfg-text-color')?.value || DEFAULT_THEME_CONFIG.textColor,
+    borderRadius: Number(document.getElementById('cfg-border-radius')?.value ?? DEFAULT_THEME_CONFIG.borderRadius),
+    borderWidth: Number(document.getElementById('cfg-border-width')?.value ?? DEFAULT_THEME_CONFIG.borderWidth),
+    borderStyle: document.getElementById('cfg-border-style')?.value || 'solid',
+    backgroundStyle: document.getElementById('cfg-bg-style')?.value || 'floral-glow',
+    backgroundImage: (document.getElementById('cfg-bg-image')?.value || '').trim(),
+    iconStyle: document.getElementById('cfg-icon-style')?.value || 'animated-svg',
+    iconShape: document.getElementById('cfg-icon-shape')?.value || 'circle',
+    animationLevel: document.getElementById('cfg-anim-level')?.value || 'normal',
+    fallingEffect: document.getElementById('cfg-falling-effect')?.value || 'petals'
+  };
+}
+
+function populateThemeConfigUI(rawTheme) {
+  const cfg = { ...DEFAULT_THEME_CONFIG, ...(rawTheme || {}) };
+  const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
+  setVal('cfg-concept', CONCEPT_STARTERS[cfg.concept] ? cfg.concept : 'khmer');
+  setVal('cfg-primary-color', cfg.primaryColor);
+  setVal('cfg-accent-color', cfg.accentColor);
+  setVal('cfg-secondary-color', cfg.secondaryColor);
+  setVal('cfg-bg-color', cfg.bgColor);
+  setVal('cfg-card-bg-color', cfg.cardBgColor);
+  setVal('cfg-text-color', cfg.textColor);
+  setVal('cfg-border-radius', cfg.borderRadius);
+  setVal('cfg-border-width', cfg.borderWidth);
+  setVal('cfg-border-style', cfg.borderStyle);
+  setVal('cfg-bg-style', cfg.backgroundStyle);
+  setVal('cfg-bg-image', cfg.backgroundImage || '');
+  setVal('cfg-icon-style', cfg.iconStyle);
+  setVal('cfg-icon-shape', cfg.iconShape);
+  setVal('cfg-anim-level', cfg.animationLevel);
+  setVal('cfg-falling-effect', cfg.fallingEffect);
+  updateThemeConfigPreview();
+}
+
+function updateThemeConfigPreview() {
+  const cfg = readThemeConfigFromUI();
+  const setText = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+  setText('cfg-primary-hex', cfg.primaryColor);
+  setText('cfg-accent-hex', cfg.accentColor);
+  setText('cfg-secondary-hex', cfg.secondaryColor);
+  setText('cfg-bg-hex', cfg.bgColor);
+  setText('cfg-card-bg-hex', cfg.cardBgColor);
+  setText('cfg-text-hex', cfg.textColor);
+  setText('cfg-radius-val', `${cfg.borderRadius}px`);
+  setText('cfg-border-width-val', `${cfg.borderWidth}px`);
+
+  const starter = CONCEPT_STARTERS[cfg.concept] || CONCEPT_STARTERS.khmer;
+  setText('current-theme-badge', starter.label);
+
+  // Highlight active concept pill
+  document.querySelectorAll('.concept-pill-btn').forEach(btn => {
+    const active = btn.getAttribute('data-concept') === cfg.concept;
+    btn.classList.toggle('border-[#D4AF37]', active);
+    btn.classList.toggle('ring-2', active);
+    btn.classList.toggle('ring-[#D4AF37]/40', active);
+    btn.classList.toggle('border-gray-200', !active);
+  });
+
+  // Toggle custom background image URL field
+  const bgImgWrap = document.getElementById('cfg-bg-image-wrap');
+  if (bgImgWrap) bgImgWrap.classList.toggle('hidden', cfg.backgroundStyle !== 'custom-image');
+
+  // Update Live Mini Preview
+  const stage = document.getElementById('theme-config-preview-stage');
+  const card = document.getElementById('theme-config-preview-card');
+  const badge = document.getElementById('preview-icon-badge');
+  const img = document.getElementById('preview-icon-img');
+  const title = document.getElementById('preview-title');
+  const sub = document.getElementById('preview-sub');
+  const btn = document.getElementById('preview-btn');
+
+  if (stage) {
+    stage.style.backgroundColor = cfg.bgColor;
+    if (cfg.backgroundStyle === 'pattern-dots') {
+      stage.style.backgroundImage = `radial-gradient(${cfg.accentColor}55 1.5px, transparent 1.5px)`;
+      stage.style.backgroundSize = '18px 18px';
+    } else if (cfg.backgroundStyle === 'pattern-grid') {
+      stage.style.backgroundImage = `linear-gradient(to right, ${cfg.primaryColor}18 1px, transparent 1px), linear-gradient(to bottom, ${cfg.primaryColor}18 1px, transparent 1px)`;
+      stage.style.backgroundSize = '20px 20px';
+    } else if (cfg.backgroundStyle === 'gradient') {
+      stage.style.backgroundImage = `linear-gradient(135deg, ${cfg.bgColor}, ${cfg.accentColor}30)`;
+      stage.style.backgroundSize = 'cover';
+    } else {
+      stage.style.backgroundImage = 'none';
+    }
+  }
+  if (card) {
+    card.style.backgroundColor = cfg.cardBgColor;
+    card.style.borderRadius = `${cfg.borderRadius}px`;
+    card.style.border = `${cfg.borderWidth}px ${cfg.borderStyle} ${cfg.concept === 'cartoon' ? cfg.primaryColor : cfg.accentColor}`;
+    card.style.boxShadow = cfg.concept === 'cartoon' ? `5px 5px 0 0 ${cfg.primaryColor}` : '0 10px 26px rgba(0,0,0,0.08)';
+  }
+  if (badge) {
+    const shapeRadius = { circle: '9999px', rounded: '12px', diamond: '10px', pill: '18px 6px 18px 6px', none: '0' }[cfg.iconShape] || '9999px';
+    badge.style.borderRadius = shapeRadius;
+    badge.style.border = cfg.iconShape === 'none' ? 'none' : `${Math.max(1, cfg.borderWidth)}px ${cfg.borderStyle} ${cfg.accentColor}`;
+    badge.style.background = cfg.iconShape === 'none' ? 'transparent' : '#FFFFFF';
+    badge.style.transform = cfg.iconShape === 'diamond' ? 'rotate(45deg)' : 'none';
+  }
+  if (img) {
+    img.style.transform = cfg.iconShape === 'diamond' ? 'rotate(-45deg)' : 'none';
+    const filterMap = {
+      'animated-svg': 'none',
+      'gold-outline': 'sepia(0.85) saturate(1.45)',
+      'pastel-pop': 'saturate(1.45) brightness(1.06)',
+      'minimal-mono': 'grayscale(1) contrast(1.15)'
+    };
+    img.style.filter = filterMap[cfg.iconStyle] || 'none';
+  }
+  if (title) title.style.color = cfg.primaryColor;
+  if (sub) sub.style.color = cfg.accentColor;
+  if (btn) {
+    btn.style.background = `linear-gradient(135deg, ${cfg.primaryColor}, ${cfg.secondaryColor})`;
+    btn.style.borderRadius = `${Math.max(6, Math.round(cfg.borderRadius * 0.65))}px`;
+  }
+}
 
 // Load wedding details & populate form
 async function loadWeddingData() {
@@ -521,10 +711,8 @@ async function loadWeddingData() {
     const dashBanner = document.getElementById('dash-banner-sub');
     if (dashBanner) dashBanner.textContent = `ពិធីមង្គលការ ${w.groom.name_kh || ''} & ${w.bride.name_kh || ''} (${coupleText})`;
 
-    // Theme preset
-    const currentThemeId = (weddingData.theme && weddingData.theme.id) || 'khmer-traditional';
-    document.getElementById('selected-theme-id').value = currentThemeId;
-    updateThemeSelectionUI(currentThemeId);
+    // Theme Config Studio
+    populateThemeConfigUI(weddingData.theme);
 
     // Groom
     document.getElementById('groom-name-kh').value = w.groom.name_kh || '';
@@ -1424,31 +1612,64 @@ function initFormListeners() {
   document.getElementById('guest-filter-status').addEventListener('change', renderGuestsTable);
   document.getElementById('guest-filter-side').addEventListener('change', renderGuestsTable);
 
-  // Theme cards click - Auto-save immediately
-  document.querySelectorAll('.theme-select-card').forEach(card => {
-    card.addEventListener('click', async () => {
-      const themeId = card.getAttribute('data-theme');
-      document.getElementById('selected-theme-id').value = themeId;
-      updateThemeSelectionUI(themeId);
-
-      const themeObj = THEME_PRESETS[themeId] || THEME_PRESETS['khmer-traditional'];
-      if (weddingData) {
-        weddingData.theme = { ...themeObj };
-        try {
-          const res = await fetch('/api/wedding', {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(weddingData)
-          });
-          if (res.ok) {
-            showToast(`បានប្តូរ និងរក្សាទុកស្បែក៖ ${themeObj.name}`);
-          }
-        } catch (err) {
-          console.error('Failed to auto-save theme:', err);
-        }
-      }
+  // Theme Config Studio live listeners
+  document.querySelectorAll('.concept-pill-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const concept = btn.getAttribute('data-concept');
+      document.getElementById('cfg-concept').value = concept;
+      updateThemeConfigPreview();
     });
   });
+
+  const applyStarterBtn = document.getElementById('btn-apply-concept-starter');
+  if (applyStarterBtn) {
+    applyStarterBtn.addEventListener('click', () => {
+      const concept = document.getElementById('cfg-concept').value || 'khmer';
+      const starter = CONCEPT_STARTERS[concept] || CONCEPT_STARTERS.khmer;
+      populateThemeConfigUI({ ...starter, concept });
+      showToast(`✨ បានអនុវត្តលំនាំដើម ${starter.label} — ចុចរក្សាទុកដើម្បីបង្ហាញលើសំបុត្រ`);
+    });
+  }
+
+  [
+    'cfg-primary-color', 'cfg-accent-color', 'cfg-secondary-color',
+    'cfg-bg-color', 'cfg-card-bg-color', 'cfg-text-color',
+    'cfg-border-radius', 'cfg-border-width', 'cfg-border-style',
+    'cfg-bg-style', 'cfg-bg-image', 'cfg-icon-style',
+    'cfg-icon-shape', 'cfg-anim-level', 'cfg-falling-effect'
+  ].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.addEventListener('input', updateThemeConfigPreview);
+      el.addEventListener('change', updateThemeConfigPreview);
+    }
+  });
+
+  const saveThemeBtn = document.getElementById('btn-save-theme-config');
+  if (saveThemeBtn) {
+    saveThemeBtn.addEventListener('click', async () => {
+      if (!weddingData) return;
+      setButtonLoading(saveThemeBtn, true, 'កំពុងរក្សាទុក...');
+      try {
+        weddingData.theme = readThemeConfigFromUI();
+        const res = await fetch('/api/wedding', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(weddingData)
+        });
+        if (res.ok) {
+          showToast('✓ បានរក្សាទុក Theme Config ជោគជ័យ!');
+        } else {
+          showToast('មិនអាចរក្សាទុក Theme Config បានទេ', 'error');
+        }
+      } catch (err) {
+        console.error('Failed to save theme config:', err);
+        showToast('មានបញ្ហាក្នុងការរក្សាទុក Theme Config', 'error');
+      } finally {
+        setButtonLoading(saveThemeBtn, false);
+      }
+    });
+  }
 
   // Wedding settings save
   document.getElementById('wedding-settings-form').addEventListener('submit', async (e) => {
@@ -1457,8 +1678,7 @@ function initFormListeners() {
     setButtonLoading(submitBtn, true, 'កំពុងរក្សាទុក... (Saving...)');
 
     try {
-      const selThemeId = document.getElementById('selected-theme-id').value || 'khmer-traditional';
-      const themeObj = THEME_PRESETS[selThemeId] || THEME_PRESETS['khmer-traditional'];
+      const themeObj = readThemeConfigFromUI();
       const updated = {
         ...weddingData,
         theme: {
@@ -2542,25 +2762,7 @@ window.uploadGalleryFiles = async function(fileInput) {
   }
 };
 
-function updateThemeSelectionUI(themeId) {
-  const safeId = THEME_PRESETS[themeId] ? themeId : 'khmer-traditional';
-  document.querySelectorAll('.theme-select-card').forEach(c => {
-    const isActive = c.getAttribute('data-theme') === safeId;
-    const pill = c.querySelector('.theme-active-pill');
-    if (isActive) {
-      c.classList.add('border-[#D4AF37]', 'ring-2', 'ring-[#D4AF37]/50');
-      c.classList.remove('border-gray-200');
-      if (pill) pill.classList.remove('hidden');
-    } else {
-      c.classList.remove('border-[#D4AF37]', 'ring-2', 'ring-[#D4AF37]/50');
-      c.classList.add('border-gray-200');
-      if (pill) pill.classList.add('hidden');
-    }
-  });
-  const themeObj = THEME_PRESETS[safeId];
-  const badge = document.getElementById('current-theme-badge');
-  if (badge) badge.textContent = themeObj.name;
-}
+// updateThemeSelectionUI replaced by updateThemeConfigPreview
 
 window.uploadAudio = async function(fileInput, targetInputId) {
   if (!fileInput.files || !fileInput.files[0]) return;

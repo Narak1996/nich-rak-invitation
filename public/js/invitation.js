@@ -258,12 +258,6 @@ async function checkGuestParameter() {
   const urlParams = new URLSearchParams(window.location.search);
   let guestSlug = urlParams.get('to') || urlParams.get('guest');
 
-  // Check explicit ?theme= URL parameter (supports template20, template11, template3, etc.)
-  const requestedTheme = urlParams.get('theme');
-  if (requestedTheme && THEME_DATA_MAP[requestedTheme] && weddingData) {
-    weddingData.theme = { ...THEME_DATA_MAP[requestedTheme] };
-  }
-
   // Check friendly pathnames: /to/:guest, /invite/:guest, /invitation/:slug
   const pathParts = window.location.pathname.split('/').filter(Boolean);
   if (pathParts.length >= 2) {
@@ -323,55 +317,129 @@ async function checkGuestParameter() {
   }
 }
 
+const DEFAULT_THEME_CONFIG = {
+  concept: 'khmer',
+  primaryColor: '#1E4833',
+  accentColor: '#C5A059',
+  secondaryColor: '#2D5A43',
+  bgColor: '#FAF6ED',
+  cardBgColor: '#FFFFFF',
+  textColor: '#2C2420',
+  borderRadius: 24,
+  borderWidth: 2,
+  borderStyle: 'solid',
+  backgroundStyle: 'floral-glow',
+  backgroundImage: '',
+  iconStyle: 'animated-svg',
+  iconShape: 'circle',
+  animationLevel: 'normal',
+  fallingEffect: 'petals'
+};
+
+function hexToRgba(hex, alpha) {
+  const clean = String(hex || '#FFFFFF').replace('#', '').trim();
+  const full = clean.length === 3 ? clean.split('').map(c => c + c).join('') : clean;
+  if (!/^[0-9a-fA-F]{6}$/.test(full)) return `rgba(255, 255, 255, ${alpha})`;
+  const r = parseInt(full.slice(0, 2), 16);
+  const g = parseInt(full.slice(2, 4), 16);
+  const b = parseInt(full.slice(4, 6), 16);
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+function getNormalizedThemeConfig() {
+  const raw = (weddingData && weddingData.theme) || {};
+  const concept = ['khmer', 'chinese', 'modern', 'cute', 'cartoon'].includes(raw.concept) ? raw.concept : DEFAULT_THEME_CONFIG.concept;
+  const borderRadius = Number.isFinite(Number(raw.borderRadius)) ? Math.max(0, Math.min(40, Number(raw.borderRadius))) : DEFAULT_THEME_CONFIG.borderRadius;
+  const borderWidth = Number.isFinite(Number(raw.borderWidth)) ? Math.max(0, Math.min(6, Number(raw.borderWidth))) : DEFAULT_THEME_CONFIG.borderWidth;
+  const borderStyle = ['solid', 'double', 'dashed', 'dotted'].includes(raw.borderStyle) ? raw.borderStyle : DEFAULT_THEME_CONFIG.borderStyle;
+  const backgroundStyle = ['floral-glow', 'solid', 'gradient', 'pattern-dots', 'pattern-grid', 'khmer-silk', 'chinese-silk', 'custom-image'].includes(raw.backgroundStyle) ? raw.backgroundStyle : DEFAULT_THEME_CONFIG.backgroundStyle;
+  const iconStyle = ['animated-svg', 'gold-outline', 'pastel-pop', 'minimal-mono'].includes(raw.iconStyle) ? raw.iconStyle : DEFAULT_THEME_CONFIG.iconStyle;
+  const iconShape = ['circle', 'rounded', 'diamond', 'pill', 'none'].includes(raw.iconShape) ? raw.iconShape : DEFAULT_THEME_CONFIG.iconShape;
+  const animationLevel = ['lively', 'normal', 'subtle', 'none'].includes(raw.animationLevel) ? raw.animationLevel : DEFAULT_THEME_CONFIG.animationLevel;
+  const fallingEffect = ['petals', 'hearts', 'sparkles', 'lanterns', 'confetti', 'none'].includes(raw.fallingEffect) ? raw.fallingEffect : DEFAULT_THEME_CONFIG.fallingEffect;
+
+  return {
+    concept,
+    primaryColor: raw.primaryColor || DEFAULT_THEME_CONFIG.primaryColor,
+    accentColor: raw.accentColor || DEFAULT_THEME_CONFIG.accentColor,
+    secondaryColor: raw.secondaryColor || DEFAULT_THEME_CONFIG.secondaryColor,
+    bgColor: raw.bgColor || DEFAULT_THEME_CONFIG.bgColor,
+    cardBgColor: raw.cardBgColor || DEFAULT_THEME_CONFIG.cardBgColor,
+    textColor: raw.textColor || DEFAULT_THEME_CONFIG.textColor,
+    borderRadius,
+    borderWidth,
+    borderStyle,
+    backgroundStyle,
+    backgroundImage: raw.backgroundImage || '',
+    iconStyle,
+    iconShape,
+    animationLevel,
+    fallingEffect
+  };
+}
+
+function applyThemeConfig() {
+  const cfg = getNormalizedThemeConfig();
+  const root = document.documentElement;
+
+  root.style.setProperty('--theme-primary', cfg.primaryColor);
+  root.style.setProperty('--primary', cfg.primaryColor);
+  root.style.setProperty('--theme-accent', cfg.accentColor);
+  root.style.setProperty('--accent', cfg.accentColor);
+  root.style.setProperty('--theme-secondary', cfg.secondaryColor);
+  root.style.setProperty('--theme-bg', cfg.bgColor);
+  root.style.setProperty('--bg-cream', cfg.bgColor);
+  root.style.setProperty('--theme-card-bg', cfg.cardBgColor);
+  root.style.setProperty('--theme-card-alpha', hexToRgba(cfg.cardBgColor, cfg.concept === 'cartoon' ? 0.98 : 0.84));
+  root.style.setProperty('--theme-text', cfg.textColor);
+  root.style.setProperty('--theme-radius', `${cfg.borderRadius}px`);
+  root.style.setProperty('--theme-radius-sm', `${Math.max(4, Math.round(cfg.borderRadius * 0.6))}px`);
+  root.style.setProperty('--theme-border-width', `${cfg.borderWidth}px`);
+  root.style.setProperty('--theme-border-style', cfg.borderStyle);
+
+  if (cfg.backgroundStyle === 'custom-image' && cfg.backgroundImage) {
+    const resolvedBg = resolveGoogleDriveUrl(cfg.backgroundImage);
+    root.style.setProperty('--theme-bg-image', `url('${resolvedBg.replace(/'/g, "\\'")}')`);
+  } else {
+    root.style.removeProperty('--theme-bg-image');
+  }
+
+  document.body.className = [
+    'wedding-bg-pattern',
+    'min-h-screen',
+    'relative',
+    'theme-configured',
+    `concept-${cfg.concept}`,
+    `bg-style-${cfg.backgroundStyle}`,
+    `icon-style-${cfg.iconStyle}`,
+    `icon-shape-${cfg.iconShape}`,
+    `anim-${cfg.animationLevel}`,
+    currentLang === 'en' ? 'lang-en' : 'lang-kh'
+  ].join(' ');
+
+  return cfg;
+}
+
 // Render dynamic content
 function renderAll() {
   if (!weddingData) return;
   const w = weddingData.wedding;
-
-  // Set Theme Class on Body
-  const themeId = (weddingData.theme && weddingData.theme.id) || 'khmer-traditional';
-  document.body.className = `wedding-bg-pattern min-h-screen relative text-[#2C2420] theme-${themeId} ${currentLang === 'en' ? 'lang-en' : 'lang-kh'}`;
-
-  if (weddingData.theme) {
-    document.documentElement.style.setProperty('--primary', weddingData.theme.primaryColor || '#1E4833');
-    document.documentElement.style.setProperty('--accent', weddingData.theme.accentColor || '#C5A059');
-  }
-
-  // Update top bar theme switcher display
-  const themeIconEl = document.getElementById('active-theme-icon');
-  if (themeIconEl) {
-    if (themeId === 'western-modern') {
-      themeIconEl.textContent = '💍';
-    } else if (themeId === 'chinese-traditional') {
-      themeIconEl.textContent = '囍';
-    } else {
-      themeIconEl.innerHTML = '<img src="/images/components/romduol-flower.svg" class="w-3.5 h-3.5 object-contain" alt="Romduol">';
-    }
-  }
-  const themeLabelEl = document.getElementById('active-theme-label');
-  if (themeLabelEl) {
-    const labelMap = { 
-      'khmer-traditional': 'ខ្មែរ', 
-      'western-modern': 'សម័យថ្មី', 
-      'chinese-traditional': 'ចិន' 
-    };
-    themeLabelEl.textContent = labelMap[themeId] || 'ខ្មែរ';
-  }
+  const cfg = applyThemeConfig();
 
   // Language based text rendering
   const isKh = currentLang === 'kh';
 
-  // ------------------ RENDER THEME WELCOME CARDS ------------------
-  renderThemeWelcome(themeId, w, isKh);
+  // ------------------ RENDER WELCOME COVER ------------------
+  renderThemeWelcome(cfg.concept, w, isKh);
 
-  // Main Page Header Titles - Theme Tailored
+  // Main Page Header Titles - Concept Tailored
   const mainTitleEl = document.getElementById('main-wedding-title');
   if (mainTitleEl) {
-    if (themeId === 'chinese-traditional') {
+    if (cfg.concept === 'chinese') {
       mainTitleEl.innerHTML = isKh
         ? `<span class="kh-title-line">សិរីសួស្តី អាពាហ៍ពិពាហ៍</span><span class="cn-title-line">囍 喜结良缘 囍</span>`
         : `<span class="kh-title-line">WEDDING CELEBRATION</span><span class="cn-title-line">囍 DOUBLE HAPPINESS 囍</span>`;
-    } else if (themeId === 'western-modern') {
+    } else if (cfg.concept === 'modern') {
       mainTitleEl.textContent = isKh ? (w.title_kh || 'សិរីសួស្តី អាពាហ៍ពិពាហ៍') : (w.title_en || 'THE WEDDING CELEBRATION');
     } else {
       mainTitleEl.textContent = isKh ? (w.title_kh || 'សិរីសួស្តី អាពាហ៍ពិពាហ៍ប្រពៃណីខ្មែរ') : (w.title_en || 'Traditional Khmer Wedding');
@@ -1712,8 +1780,37 @@ const THEME_FALLING_GENERATORS = {
 // Aliases for falling generators
 
 function initPetals() {
-  // Falling objects disabled per user preference for a clean, peaceful layout
   document.querySelectorAll('.falling-object-wrap').forEach(el => el.remove());
+  const cfg = getNormalizedThemeConfig();
+  if (cfg.fallingEffect === 'none' || cfg.animationLevel === 'none') return;
+
+  const symbolsMap = {
+    petals: ['🌸', '❀', '✿'],
+    hearts: ['💖', '💗', '💕'],
+    sparkles: ['✦', '✧', '✨'],
+    lanterns: ['🏮', '✨', '囍'],
+    confetti: ['🎊', '⭐', '💛', '💚']
+  };
+  const symbols = symbolsMap[cfg.fallingEffect] || symbolsMap.petals;
+  const count = cfg.animationLevel === 'lively' ? 16 : cfg.animationLevel === 'subtle' ? 6 : 10;
+
+  for (let i = 0; i < count; i++) {
+    const wrap = document.createElement('div');
+    wrap.className = 'falling-object-wrap';
+    wrap.setAttribute('aria-hidden', 'true');
+    wrap.style.cssText = `
+      position: fixed;
+      top: -40px;
+      left: ${Math.random() * 100}vw;
+      z-index: 5;
+      pointer-events: none;
+      font-size: ${12 + Math.random() * 10}px;
+      opacity: ${0.35 + Math.random() * 0.4};
+      animation: fallPetal ${8 + Math.random() * 8}s linear ${Math.random() * 8}s infinite;
+    `;
+    wrap.textContent = symbols[i % symbols.length];
+    document.body.appendChild(wrap);
+  }
 }
 
 // Add to Calendar
@@ -1967,50 +2064,7 @@ function updateUITranslations() {
   });
 }
 
-// Live Theme Switcher for Invitation
-const THEME_DATA_MAP = {
-  'khmer-traditional': {
-    id: 'khmer-traditional',
-    name: 'ខ្មែរប្រពៃណី',
-    primaryColor: '#1E4833',
-    accentColor: '#C5A059',
-    secondaryColor: '#2D5A43',
-    bgColor: '#FAF6ED',
-    emblem: 'romduol',
-    sealEmblem: 'romduol'
-  }
-};
-
-// Aliases for quick links and direct template references
-
-window.switchThemeLive = async function(themeId) {
-  const themeObj = THEME_DATA_MAP[themeId];
-  if (!themeObj || !weddingData) return;
-  weddingData.theme = { ...themeObj };
-
-  // Set Theme Class on Body
-  document.body.className = `wedding-bg-pattern min-h-screen relative text-[#2C2420] theme-${themeId}`;
-  document.documentElement.style.setProperty('--primary', themeObj.primaryColor);
-  document.documentElement.style.setProperty('--accent', themeObj.accentColor);
-
-  // Clear falling objects from previous theme
-  document.querySelectorAll('.falling-object-wrap').forEach(el => el.remove());
-
-  renderAll();
-
-  showToast(`បានប្តូររចនាបថ៖ ${themeObj.name}`);
-
-  // Persist to server
-  try {
-    await fetch('/api/wedding/quick-style', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ theme: weddingData.theme })
-    });
-  } catch (err) {
-    console.error('Failed to auto-save theme:', err);
-  }
-};
+// Theme config is managed centrally via Admin Theme Config Studio (applyThemeConfig)
 
 // ================= DRESS CODE / ATTIRE PALETTE RENDERER =================
 function renderAttirePalette() {

@@ -1,13 +1,21 @@
 {
   "theme": {
-    "id": "khmer-traditional",
-    "name": "ខ្មែរប្រពៃណី",
+    "concept": "khmer",
     "primaryColor": "#1E4833",
     "accentColor": "#C5A059",
     "secondaryColor": "#2D5A43",
     "bgColor": "#FAF6ED",
-    "emblem": "romduol",
-    "sealEmblem": "romduol"
+    "cardBgColor": "#FFFFFF",
+    "textColor": "#2C2420",
+    "borderRadius": 24,
+    "borderWidth": 2,
+    "borderStyle": "solid",
+    "backgroundStyle": "floral-glow",
+    "backgroundImage": "",
+    "iconStyle": "animated-svg",
+    "iconShape": "circle",
+    "animationLevel": "normal",
+    "fallingEffect": "petals"
   },
   "wedding": {
     "title_kh": "សិរីសួស្តី អាពាហ៍ពិពាហ៍",
