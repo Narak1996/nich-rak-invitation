@@ -1676,7 +1676,9 @@ function initFormListeners() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           prompt: finalPrompt,
-          currentTheme: aiPreviousThemeSnapshot
+          currentTheme: aiPreviousThemeSnapshot,
+          apiKey: localStorage.getItem('gemini_theme_api_key') || '',
+          model: localStorage.getItem('gemini_theme_model') || 'gemini-2.5-flash'
         })
       });
       const data = await res.json();
@@ -1811,6 +1813,82 @@ function initFormListeners() {
       saveGalleryDisplayStyle(m, s);
     });
   });
+
+  // In-App Gemini API Key management (works on Vercel Free Plan without env vars)
+  (function initAiKeyControls() {
+    const toggleBtn = document.getElementById('btn-toggle-ai-key-drawer');
+    const drawer = document.getElementById('ai-key-drawer');
+    const keyInput = document.getElementById('ai-gemini-key-input');
+    const modelSel = document.getElementById('ai-gemini-model-select');
+    const saveKeyBtn = document.getElementById('btn-save-ai-key');
+    const clearKeyBtn = document.getElementById('btn-clear-ai-key');
+    const provBadge = document.getElementById('ai-theme-provider-badge');
+    const noteEl = document.getElementById('ai-key-status-note');
+
+    const savedLocalKey = localStorage.getItem('gemini_theme_api_key') || '';
+    const savedLocalModel = localStorage.getItem('gemini_theme_model') || 'gemini-2.5-flash';
+    if (modelSel) modelSel.value = savedLocalModel;
+    if (savedLocalKey) {
+      if (keyInput) keyInput.placeholder = '••••••••' + savedLocalKey.slice(-4) + ' (Connected)';
+      if (provBadge) provBadge.textContent = '✨ Gemini AI Ready';
+    } else {
+      fetch('/api/ai/status').then(r => r.ok ? r.json() : null).then(st => {
+        if (st && st.configured && provBadge) {
+          provBadge.textContent = st.provider === 'gemini' ? '✨ Gemini AI Ready' : '✨ AI Ready';
+          if (st.maskedKey && keyInput) keyInput.placeholder = st.maskedKey + ' (Connected)';
+        }
+      }).catch(() => {});
+    }
+
+    if (toggleBtn && drawer) {
+      toggleBtn.addEventListener('click', () => drawer.classList.toggle('hidden'));
+    }
+    if (saveKeyBtn) {
+      saveKeyBtn.addEventListener('click', async () => {
+        const keyVal = (keyInput?.value || '').trim();
+        const modelVal = modelSel?.value || 'gemini-2.5-flash';
+        if (!keyVal) {
+          showToast('សូមបញ្ចូល Gemini API Key (AIza...) ជាមុនសិន!', 'info');
+          return;
+        }
+        localStorage.setItem('gemini_theme_api_key', keyVal);
+        localStorage.setItem('gemini_theme_model', modelVal);
+        try {
+          await fetch('/api/ai/config', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ geminiApiKey: keyVal, model: modelVal })
+          });
+        } catch (e) {}
+        if (keyInput) {
+          keyInput.value = '';
+          keyInput.placeholder = '••••••••' + keyVal.slice(-4) + ' (Connected)';
+        }
+        if (provBadge) provBadge.textContent = '✨ Gemini AI Ready';
+        if (noteEl) noteEl.textContent = '✓ បានភ្ជាប់ Gemini API Key ជោគជ័យ! ឥឡូវនេះអ្នកអាច Prompt ជាមួយ Gemini ផ្ទាល់បានហើយ។';
+        if (drawer) drawer.classList.add('hidden');
+        showToast('✨ បានភ្ជាប់ Gemini API Key ជោគជ័យ!');
+      });
+    }
+    if (clearKeyBtn) {
+      clearKeyBtn.addEventListener('click', async () => {
+        localStorage.removeItem('gemini_theme_api_key');
+        try {
+          await fetch('/api/ai/config', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ geminiApiKey: '', model: modelSel?.value || 'gemini-2.5-flash' })
+          });
+        } catch (e) {}
+        if (keyInput) {
+          keyInput.value = '';
+          keyInput.placeholder = 'AIzaSy...';
+        }
+        if (provBadge) provBadge.textContent = '🤖 Smart AI Agent';
+        showToast('🗑️ បានលុប Gemini API Key (ត្រឡប់ប្រើ Smart Agent)');
+      });
+    }
+  })();
 
   const saveThemeBtn = document.getElementById('btn-save-theme-config');
   if (saveThemeBtn) {

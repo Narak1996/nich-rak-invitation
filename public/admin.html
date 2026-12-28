@@ -522,9 +522,34 @@
                     <p class="text-[10px] text-white/75">វាយពាក្យបញ្ជាជាភាសាខ្មែរ ឬអង់គ្លេស (ឧ. ពណ៌, Concept, Border, Icon, Animation)</p>
                   </div>
                 </div>
-                <span id="ai-theme-provider-badge" class="px-2.5 py-0.5 rounded-full bg-white/15 border border-white/20 text-[10px] font-semibold text-[#FFF2B8]">
-                  🤖 Ready
-                </span>
+                <div class="flex items-center gap-1.5">
+                  <span id="ai-theme-provider-badge" class="px-2.5 py-0.5 rounded-full bg-white/15 border border-white/20 text-[10px] font-semibold text-[#FFF2B8]">
+                    🤖 Ready
+                  </span>
+                  <button type="button" id="btn-toggle-ai-key-drawer" class="px-2.5 py-0.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/25 text-[10px] font-semibold text-white transition cursor-pointer" title="Connect Gemini API Key">
+                    🔑 Gemini Key
+                  </button>
+                </div>
+              </div>
+
+              <!-- Collapsible In-App Gemini API Key Settings (No Vercel Env Needed) -->
+              <div id="ai-key-drawer" class="hidden p-3 rounded-xl bg-black/25 border border-[#C5A059]/40 space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                  <span class="font-bold text-[#FFF2B8]">🔑 ភ្ជាប់ Gemini API Key ដោយផ្ទាល់ក្នុង App (មិនចាំបាច់ Vercel Env)</span>
+                  <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-[#F7E8C8] underline hover:text-white text-[10px]">
+                    យក API Key ឥតគិតថ្លៃពី Google AI Studio ↗
+                  </a>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-2">
+                  <input type="password" id="ai-gemini-key-input" placeholder="AIzaSy..." autocomplete="off" class="flex-1 px-3 py-1.5 text-xs rounded-lg bg-white/95 text-[#2C2420] border border-[#C5A059]/50 focus:outline-none">
+                  <select id="ai-gemini-model-select" class="px-2.5 py-1.5 text-xs rounded-lg bg-white/95 text-[#2C2420] border border-[#C5A059]/50 focus:outline-none">
+                    <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+                    <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+                  </select>
+                  <button type="button" id="btn-save-ai-key" class="px-3 py-1.5 rounded-lg bg-[#D4AF37] hover:bg-[#E5C384] text-[#1E4833] text-xs font-bold transition cursor-pointer shrink-0">💾 Save Key</button>
+                  <button type="button" id="btn-clear-ai-key" class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition cursor-pointer shrink-0" title="Clear Key">🗑️</button>
+                </div>
+                <p id="ai-key-status-note" class="text-[10px] text-white/75">Key ត្រូវបានរក្សាទុកដោយសុវត្ថិភាពក្នុង Admin Browser &amp; Server (មិនបង្ហាញដល់ភ្ញៀវ និងមិន Commit ចូល GitHub)។</p>
               </div>
 
               <div class="flex flex-col sm:flex-row gap-2">
@@ -1833,6 +1858,6 @@
   <div id="toast-notice" class="toast-notice"></div>
 
   <!-- Admin JS Script -->
-  <script src="/js/admin.js?v=20261228_gallery_modes"></script>
+  <script src="/js/admin.js?v=20261228_ai_key"></script>
 </body>
 </html>

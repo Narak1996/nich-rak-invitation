@@ -619,6 +619,7 @@ app.get('/api/wedding', (req, res) => {
   // Do not expose admin credentials
   const safeData = { ...data };
   delete safeData.admin;
+  delete safeData.ai;
   safeData.googleSheets = sheets.getConfig();
   res.json(safeData);
 });
@@ -952,7 +953,7 @@ function generateThemeWithBuiltInAgent(prompt, currentTheme) {
   return { theme: normalizeAiThemeConfig(next, currentTheme), summary };
 }
 
-async function generateThemeWithLLM(prompt, currentTheme) {
+async function generateThemeWithLLM(prompt, currentTheme, apiKeyOverride, modelOverride) {
   const systemPrompt = `You are an expert Wedding Invitation Theme Designer AI.
 Given a user's prompt (in English or Khmer) and the current theme config JSON, output ONLY a valid JSON object with two keys:
 {
@@ -980,9 +981,10 @@ Ensure high text contrast between textColor/primaryColor and cardBgColor/bgColor
   const userMsg = `Current theme config: ${JSON.stringify(currentTheme || AI_THEME_DEFAULTS)}\nUser request: ${prompt}`;
 
   // 1. Try Gemini API if configured
-  if (process.env.GEMINI_API_KEY) {
-    const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(process.env.GEMINI_API_KEY)}`;
+  const geminiKey = String(apiKeyOverride || process.env.GEMINI_API_KEY || '').trim();
+  if (geminiKey) {
+    const model = String(modelOverride || process.env.GEMINI_MODEL || 'gemini-2.5-flash').trim();
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(geminiKey)}`;
     const r = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -1036,19 +1038,55 @@ Ensure high text contrast between textColor/primaryColor and cardBgColor/bgColor
   return null;
 }
 
+app.get('/api/ai/status', requireAdmin, (req, res) => {
+  const saved = readJSON(WEDDING_FILE)?.ai || {};
+  const hasSavedKey = Boolean(saved.geminiApiKey && String(saved.geminiApiKey).trim());
+  const hasEnvKey = Boolean(process.env.GEMINI_API_KEY || process.env.OPENAI_API_KEY);
+  res.json({
+    configured: hasSavedKey || hasEnvKey,
+    provider: hasSavedKey || process.env.GEMINI_API_KEY ? 'gemini' : (process.env.OPENAI_API_KEY ? 'openai' : 'builtin-agent'),
+    model: saved.model || process.env.GEMINI_MODEL || 'gemini-2.5-flash',
+    maskedKey: hasSavedKey ? ('••••••••' + String(saved.geminiApiKey).slice(-4)) : ''
+  });
+});
+
+app.post('/api/ai/config', requireAdmin, async (req, res) => {
+  try {
+    const current = readJSON(WEDDING_FILE);
+    const geminiApiKey = String(req.body?.geminiApiKey || '').trim();
+    const model = String(req.body?.model || 'gemini-2.5-flash').trim();
+    current.ai = geminiApiKey ? { geminiApiKey, model } : { geminiApiKey: '', model };
+    writeJSON(WEDDING_FILE, current);
+    res.json({
+      success: true,
+      configured: Boolean(geminiApiKey || process.env.GEMINI_API_KEY),
+      model,
+      maskedKey: geminiApiKey ? ('••••••••' + geminiApiKey.slice(-4)) : ''
+    });
+  } catch (err) {
+    console.error('[AI Config] Save error:', err);
+    res.status(500).json({ error: 'Failed to save AI config' });
+  }
+});
+
 app.post('/api/ai/theme-agent', requireAdmin, async (req, res) => {
   try {
     const prompt = String(req.body?.prompt || '').trim();
     if (!prompt) {
       return res.status(400).json({ error: 'សូមបញ្ចូលពាក្យបញ្ជា (Please enter a theme prompt)' });
     }
-    const currentTheme = req.body?.currentTheme || readJSON(WEDDING_FILE)?.theme || AI_THEME_DEFAULTS;
+    const stored = readJSON(WEDDING_FILE) || {};
+    const currentTheme = req.body?.currentTheme || stored.theme || AI_THEME_DEFAULTS;
+    const apiKeyOverride = String(req.body?.apiKey || stored.ai?.geminiApiKey || '').trim();
+    const modelOverride = String(req.body?.model || stored.ai?.model || '').trim();
 
     let result = null;
+    let llmError = null;
     try {
-      result = await generateThemeWithLLM(prompt, currentTheme);
-    } catch (llmErr) {
-      console.warn('[AI Theme Agent] LLM fallback triggered:', llmErr.message);
+      result = await generateThemeWithLLM(prompt, currentTheme, apiKeyOverride, modelOverride);
+    } catch (err) {
+      llmError = err.message;
+      console.warn('[AI Theme Agent] LLM fallback triggered:', err.message);
     }
 
     if (!result) {
@@ -1060,7 +1098,8 @@ app.post('/api/ai/theme-agent', requireAdmin, async (req, res) => {
       success: true,
       provider: result.provider,
       theme: result.theme,
-      summary: result.summary
+      summary: result.summary,
+      warning: llmError ? `Gemini API note: ${llmError} (used Smart Agent fallback)` : undefined
     });
   } catch (err) {
     console.error('[AI Theme Agent] Error:', err);
@@ -1984,6 +2023,7 @@ async function renderInvitationPage(req, res) {
     // Embed initial data script for zero-latency instant client hydration
     const safeData = { ...weddingData };
     delete safeData.admin;
+    delete safeData.ai;
     const initialGuestObj = foundGuest 
       ? foundGuest 
       : (isGeneralGuest ? { isGeneralGuest: true, slug: 'guest', name: '', pax_allowed: 2 } : null);
