@@ -397,7 +397,7 @@ function getNormalizedThemeConfig() {
   const borderRadius = Number.isFinite(Number(raw.borderRadius)) ? Math.max(0, Math.min(40, Number(raw.borderRadius))) : DEFAULT_THEME_CONFIG.borderRadius;
   const borderWidth = Number.isFinite(Number(raw.borderWidth)) ? Math.max(0, Math.min(6, Number(raw.borderWidth))) : DEFAULT_THEME_CONFIG.borderWidth;
   const borderStyle = ['solid', 'double', 'dashed', 'dotted'].includes(raw.borderStyle) ? raw.borderStyle : DEFAULT_THEME_CONFIG.borderStyle;
-  const cardOpacity = Number.isFinite(Number(raw.cardOpacity)) ? Math.max(10, Math.min(100, Number(raw.cardOpacity))) : DEFAULT_THEME_CONFIG.cardOpacity;
+  const cardOpacity = Number.isFinite(Number(raw.cardOpacity)) ? Math.max(0, Math.min(100, Number(raw.cardOpacity))) : DEFAULT_THEME_CONFIG.cardOpacity;
   const cardBlur = Number.isFinite(Number(raw.cardBlur)) ? Math.max(0, Math.min(24, Number(raw.cardBlur))) : DEFAULT_THEME_CONFIG.cardBlur;
   const backgroundStyle = [
     'floral-glow', 'solid', 'gradient', 'pattern-dots', 'pattern-grid', 'khmer-silk', 'chinese-silk', 'custom-image',
@@ -454,7 +454,7 @@ function applyThemeConfig() {
   root.style.setProperty('--theme-secondary', cfg.secondaryColor);
   root.style.setProperty('--theme-bg', cfg.bgColor);
   root.style.setProperty('--bg-cream', cfg.bgColor);
-  const cardAlphaNum = Math.max(0.1, Math.min(1, cfg.cardOpacity / 100));
+  const cardAlphaNum = Math.max(0, Math.min(1, cfg.cardOpacity / 100));
   root.style.setProperty('--theme-card-bg', cfg.cardBgColor);
   root.style.setProperty('--theme-card-alpha', hexToRgba(cfg.cardBgColor, cardAlphaNum));
   root.style.setProperty('--theme-card-blur', `${cfg.cardBlur}px`);
