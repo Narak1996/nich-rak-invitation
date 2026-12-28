@@ -1981,19 +1981,31 @@ function initFormListeners() {
   const saveThemeBtn = document.getElementById('btn-save-theme-config');
   if (saveThemeBtn) {
     saveThemeBtn.addEventListener('click', async () => {
-      if (!weddingData) return;
       setButtonLoading(saveThemeBtn, true, 'កំពុងរក្សាទុក...');
       try {
-        weddingData.theme = readThemeConfigFromUI();
+        if (!weddingData) {
+          const initRes = await fetch('/api/wedding?_t=' + Date.now(), { cache: 'no-store' });
+          if (initRes.ok) weddingData = await initRes.json();
+        }
+        if (!weddingData) {
+          showToast('ទិន្នន័យកំពុងផ្ទុក សូមព្យាយាមម្តងទៀត!', 'error');
+          return;
+        }
+        const nextTheme = readThemeConfigFromUI();
+        const payload = { ...weddingData, theme: nextTheme };
         const res = await fetch('/api/wedding', {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(weddingData)
+          body: JSON.stringify(payload)
         });
         if (res.ok) {
+          const result = await res.json().catch(() => ({}));
+          weddingData = result.data || payload;
+          populateThemeConfigUI(weddingData.theme);
           showToast('✓ បានរក្សាទុក Theme Config ជោគជ័យ!');
         } else {
-          showToast('មិនអាចរក្សាទុក Theme Config បានទេ', 'error');
+          const errData = await res.json().catch(() => ({}));
+          showToast(errData.error || 'មិនអាចរក្សាទុក Theme Config បានទេ', 'error');
         }
       } catch (err) {
         console.error('Failed to save theme config:', err);

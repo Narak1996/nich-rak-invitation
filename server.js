@@ -689,7 +689,7 @@ app.put('/api/wedding', requireAdmin, async (req, res) => {
     ...req.body,
     admin: current.admin // Preserve admin credentials
   };
-  writeJSON(WEDDING_FILE, updated);
+  await db.saveWedding(updated);
   // Persist to Google Sheets so updates survive Vercel serverless cold starts
   if (sheets.isConfigured()) {
     try {
@@ -702,13 +702,13 @@ app.put('/api/wedding', requireAdmin, async (req, res) => {
 });
 
 // Public / Live Preview: Quick Theme Switcher
-app.post('/api/wedding/quick-style', (req, res) => {
+app.post('/api/wedding/quick-style', async (req, res) => {
   const { theme } = req.body;
   const current = readJSON(WEDDING_FILE);
   if (theme) {
     current.theme = { ...theme };
   }
-  writeJSON(WEDDING_FILE, current);
+  await db.saveWedding(current);
   res.json({ success: true, theme: current.theme });
 });
 
@@ -777,7 +777,7 @@ app.get('/api/backup/export', requireAdmin, (req, res) => {
 });
 
 // Admin: Import Full Database Backup
-app.post('/api/backup/import', requireAdmin, (req, res) => {
+app.post('/api/backup/import', requireAdmin, async (req, res) => {
   const data = req.body;
   if (!data || typeof data !== 'object') {
     return res.status(400).json({ error: 'Invalid backup payload' });
@@ -790,7 +790,7 @@ app.post('/api/backup/import', requireAdmin, (req, res) => {
       ...data.wedding,
       admin: current.admin
     };
-    writeJSON(WEDDING_FILE, updated);
+    await db.saveWedding(updated);
   }
 
   if (Array.isArray(data.guests)) {
@@ -1643,7 +1643,7 @@ async function renderInvitationPage(req, res) {
     html = html.replace(/(<\/head>)/i, `  ${initialScript}\n$1`);
 
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
-    res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=15, stale-while-revalidate=120');
+    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
     res.send(html);
   } catch (err) {
     console.error('Error rendering invitation page:', err);

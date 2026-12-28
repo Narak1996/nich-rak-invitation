@@ -282,7 +282,7 @@ function getWedding() {
 
 async function saveWedding(newWedding) {
   cache.wedding = newWedding || {};
-  writeLocalJSON(WEDDING_FILE, cache.wedding);
+  if (!IS_SERVERLESS) writeLocalJSON(WEDDING_FILE, cache.wedding);
 
   if (isConnected && mongoDb) {
     try {
@@ -292,6 +292,7 @@ async function saveWedding(newWedding) {
         { $set: { _key: 'main_settings', ...cache.wedding } },
         { upsert: true }
       );
+      lastSyncTime = Date.now();
     } catch (err) {
       console.error('[DB] Error saving wedding settings to MongoDB:', err.message);
     }
