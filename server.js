@@ -992,7 +992,15 @@ function generateThemeWithBuiltInAgent(prompt, currentTheme) {
   if (/masonry/.test(text)) { next.galleryMode = 'gallery'; next.galleryStyle = 'masonry'; notes.push('Masonry image gallery'); }
   else if (/bento/.test(text)) { next.galleryMode = 'gallery'; next.galleryStyle = 'bento-grid'; notes.push('Bento image gallery'); }
   else if (/polaroid wall/.test(text)) { next.galleryMode = 'gallery'; next.galleryStyle = 'polaroid-wall'; notes.push('Polaroid wall gallery'); }
+  else if (/cinema|reel/.test(text)) { next.galleryMode = 'gallery'; next.galleryStyle = 'cinema-reel'; notes.push('Vintage cinema reel gallery'); }
+  else if (/magazine|vogue|spread/.test(text)) { next.galleryMode = 'gallery'; next.galleryStyle = 'magazine-spread'; notes.push('Vogue magazine spread gallery'); }
+  else if (/medallion|diamond|circle/.test(text)) { next.galleryMode = 'gallery'; next.galleryStyle = 'diamond-mosaic'; notes.push('Royal medallions gallery'); }
+  else if (/accordion/.test(text)) { next.galleryMode = 'gallery'; next.galleryStyle = 'accordion-strip'; notes.push('Interactive accordion gallery'); }
   else if (/arch grid|filmstrip/.test(text)) { next.galleryMode = 'gallery'; next.galleryStyle = 'filmstrip'; notes.push('Royal arch grid gallery'); }
+  else if (/card stack|stack|tinder/.test(text)) { next.galleryMode = 'carousel'; next.galleryStyle = 'card-stack'; notes.push('Swipeable card stack carousel'); }
+  else if (/cube/.test(text)) { next.galleryMode = 'carousel'; next.galleryStyle = 'cube-3d'; notes.push('3D rotating cube carousel'); }
+  else if (/book|flip|album/.test(text)) { next.galleryMode = 'carousel'; next.galleryStyle = 'book-flip'; notes.push('Wedding book flip carousel'); }
+  else if (/story|reels|glow/.test(text)) { next.galleryMode = 'carousel'; next.galleryStyle = 'story-reels'; notes.push('Story reels carousel'); }
   else if (/coverflow|3d/.test(text)) { next.galleryMode = 'carousel'; next.galleryStyle = 'coverflow-3d'; notes.push('3D coverflow carousel'); }
   else if (/polaroid/.test(text)) { next.galleryMode = 'carousel'; next.galleryStyle = 'polaroid-frame'; notes.push('Polaroid carousel'); }
   else if (/gold arch|arch/.test(text)) { next.galleryMode = 'carousel'; next.galleryStyle = 'luxury-gold-arch'; notes.push('Royal gold arch carousel'); }
@@ -1146,7 +1154,7 @@ Always reply with ONLY a valid JSON object:
   "imageTarget": "background" | "gallery" | "couple_photo" | null,
   "updateQuotes": { "quote_kh": "...", "quote_en": "..." } or null
 }
-Theme schema keys: concept ("khmer"|"chinese"|"modern"|"cute"|"cartoon"), primaryColor, accentColor, secondaryColor, bgColor, cardBgColor, textColor (all #RRGGBB), borderRadius (0..40), borderWidth (0..6), borderStyle ("solid"|"double"|"dashed"|"dotted"), backgroundStyle ("floral-glow"|"solid"|"gradient"|"pattern-dots"|"pattern-grid"|"khmer-silk"|"chinese-silk"), iconStyle ("animated-svg"|"gold-outline"|"pastel-pop"|"minimal-mono"), iconShape ("circle"|"rounded"|"diamond"|"pill"|"none"), animationLevel ("lively"|"normal"|"subtle"|"none"), fallingEffect ("petals"|"hearts"|"sparkles"|"lanterns"|"confetti"|"none"), galleryMode ("carousel"|"gallery"), galleryStyle ("classic-slide"|"coverflow-3d"|"polaroid-frame"|"luxury-gold-arch"|"masonry"|"bento-grid"|"polaroid-wall"|"filmstrip").`;
+Theme schema keys: concept ("khmer"|"chinese"|"modern"|"cute"|"cartoon"), primaryColor, accentColor, secondaryColor, bgColor, cardBgColor, textColor (all #RRGGBB), borderRadius (0..40), borderWidth (0..6), borderStyle ("solid"|"double"|"dashed"|"dotted"), backgroundStyle ("floral-glow"|"solid"|"gradient"|"pattern-dots"|"pattern-grid"|"khmer-silk"|"chinese-silk"), iconStyle ("animated-svg"|"gold-outline"|"pastel-pop"|"minimal-mono"), iconShape ("circle"|"rounded"|"diamond"|"pill"|"none"), animationLevel ("lively"|"normal"|"subtle"|"none"), fallingEffect ("petals"|"hearts"|"sparkles"|"lanterns"|"confetti"|"none"), galleryMode ("carousel"|"gallery"), galleryStyle ("classic-slide"|"coverflow-3d"|"polaroid-frame"|"luxury-gold-arch"|"card-stack"|"cube-3d"|"book-flip"|"story-reels"|"masonry"|"bento-grid"|"polaroid-wall"|"filmstrip"|"cinema-reel"|"magazine-spread"|"diamond-mosaic"|"accordion-strip").`;
 
   const recentHistory = Array.isArray(history) ? history.slice(-8) : [];
   const historyText = recentHistory.map(m => `${m.role === 'user' ? 'User' : 'Assistant'}: ${m.text}`).join('\n');

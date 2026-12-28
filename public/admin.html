@@ -11,7 +11,7 @@
   <link rel="icon" type="image/png" sizes="192x192" href="/images/icon-192.png">
   <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="/css/style.css?v=20261228_gallery_modes">
+  <link rel="stylesheet" href="/css/style.css?v=20261228_gallery_modes_v2">
   <script>
     // Synchronize authentication token into cookie and localStorage
     const urlParams = new URLSearchParams(window.location.search);
@@ -936,7 +936,7 @@
           <input type="hidden" id="cfg-gallery-mode" value="carousel">
           <input type="hidden" id="cfg-gallery-style" value="classic-slide">
 
-          <!-- Carousel Styles (4 Options) -->
+          <!-- Carousel Styles (8 Options — Native + Swiper 11) -->
           <div id="gallery-styles-carousel" class="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
             <button type="button" class="gallery-style-card cursor-pointer p-3 rounded-xl bg-white border-2 border-[#D4AF37] text-left transition hover:shadow-sm" data-mode="carousel" data-style="classic-slide">
               <div class="text-base mb-1">🎬</div>
@@ -946,7 +946,7 @@
             <button type="button" class="gallery-style-card cursor-pointer p-3 rounded-xl bg-white border-2 border-gray-200 text-left transition hover:shadow-sm" data-mode="carousel" data-style="coverflow-3d">
               <div class="text-base mb-1">🃏</div>
               <div class="font-bold text-xs text-[#1E4833]">3D Coverflow</div>
-              <div class="text-[10px] text-[#7A6F68] mt-0.5">Tilted 3D card depth effect</div>
+              <div class="text-[10px] text-[#7A6F68] mt-0.5">Swiper 3D tilted depth effect</div>
             </button>
             <button type="button" class="gallery-style-card cursor-pointer p-3 rounded-xl bg-white border-2 border-gray-200 text-left transition hover:shadow-sm" data-mode="carousel" data-style="polaroid-frame">
               <div class="text-base mb-1">📸</div>
@@ -958,9 +958,29 @@
               <div class="font-bold text-xs text-[#1E4833]">Royal Gold Arch</div>
               <div class="text-[10px] text-[#7A6F68] mt-0.5">Arched Khmer temple frame</div>
             </button>
+            <button type="button" class="gallery-style-card cursor-pointer p-3 rounded-xl bg-white border-2 border-gray-200 text-left transition hover:shadow-sm" data-mode="carousel" data-style="card-stack">
+              <div class="text-base mb-1">🎴</div>
+              <div class="font-bold text-xs text-[#1E4833]">Swipeable Card Stack</div>
+              <div class="text-[10px] text-[#7A6F68] mt-0.5">Swiper stacked photo deck flick</div>
+            </button>
+            <button type="button" class="gallery-style-card cursor-pointer p-3 rounded-xl bg-white border-2 border-gray-200 text-left transition hover:shadow-sm" data-mode="carousel" data-style="cube-3d">
+              <div class="text-base mb-1">🧊</div>
+              <div class="font-bold text-xs text-[#1E4833]">3D Rotating Cube</div>
+              <div class="text-[10px] text-[#7A6F68] mt-0.5">Swiper 3D prism cube spin</div>
+            </button>
+            <button type="button" class="gallery-style-card cursor-pointer p-3 rounded-xl bg-white border-2 border-gray-200 text-left transition hover:shadow-sm" data-mode="carousel" data-style="book-flip">
+              <div class="text-base mb-1">📖</div>
+              <div class="font-bold text-xs text-[#1E4833]">Wedding Book Flip</div>
+              <div class="text-[10px] text-[#7A6F68] mt-0.5">3D album page-turn effect</div>
+            </button>
+            <button type="button" class="gallery-style-card cursor-pointer p-3 rounded-xl bg-white border-2 border-gray-200 text-left transition hover:shadow-sm" data-mode="carousel" data-style="story-reels">
+              <div class="text-base mb-1">📱</div>
+              <div class="font-bold text-xs text-[#1E4833]">Story Reels + Glow</div>
+              <div class="text-[10px] text-[#7A6F68] mt-0.5">Story bars + ambient backlight</div>
+            </button>
           </div>
 
-          <!-- Image Gallery Grid Styles (4 Options) -->
+          <!-- Image Gallery Grid Styles (8 Options) -->
           <div id="gallery-styles-gallery" class="hidden grid grid-cols-2 lg:grid-cols-4 gap-2.5">
             <button type="button" class="gallery-style-card cursor-pointer p-3 rounded-xl bg-white border-2 border-gray-200 text-left transition hover:shadow-sm" data-mode="gallery" data-style="masonry">
               <div class="text-base mb-1">🧱</div>
@@ -981,6 +1001,26 @@
               <div class="text-base mb-1">👑</div>
               <div class="font-bold text-xs text-[#1E4833]">Royal Arch Grid</div>
               <div class="text-[10px] text-[#7A6F68] mt-0.5">2-column gold arched portraits</div>
+            </button>
+            <button type="button" class="gallery-style-card cursor-pointer p-3 rounded-xl bg-white border-2 border-gray-200 text-left transition hover:shadow-sm" data-mode="gallery" data-style="cinema-reel">
+              <div class="text-base mb-1">🎞️</div>
+              <div class="font-bold text-xs text-[#1E4833]">Vintage Cinema Reel</div>
+              <div class="text-[10px] text-[#7A6F68] mt-0.5">Horizontal filmstrip + frame #</div>
+            </button>
+            <button type="button" class="gallery-style-card cursor-pointer p-3 rounded-xl bg-white border-2 border-gray-200 text-left transition hover:shadow-sm" data-mode="gallery" data-style="magazine-spread">
+              <div class="text-base mb-1">📰</div>
+              <div class="font-bold text-xs text-[#1E4833]">Vogue Magazine</div>
+              <div class="text-[10px] text-[#7A6F68] mt-0.5">Asymmetric editorial spread</div>
+            </button>
+            <button type="button" class="gallery-style-card cursor-pointer p-3 rounded-xl bg-white border-2 border-gray-200 text-left transition hover:shadow-sm" data-mode="gallery" data-style="diamond-mosaic">
+              <div class="text-base mb-1">💎</div>
+              <div class="font-bold text-xs text-[#1E4833]">Royal Medallions</div>
+              <div class="text-[10px] text-[#7A6F68] mt-0.5">Alternating circle &amp; leaf frames</div>
+            </button>
+            <button type="button" class="gallery-style-card cursor-pointer p-3 rounded-xl bg-white border-2 border-gray-200 text-left transition hover:shadow-sm" data-mode="gallery" data-style="accordion-strip">
+              <div class="text-base mb-1">🪗</div>
+              <div class="font-bold text-xs text-[#1E4833]">Accordion Strip</div>
+              <div class="text-[10px] text-[#7A6F68] mt-0.5">Tap/hover to glide photo open</div>
             </button>
           </div>
         </div>
@@ -1939,6 +1979,6 @@
   <div id="toast-notice" class="toast-notice"></div>
 
   <!-- Admin JS Script -->
-  <script src="/js/admin.js?v=20261228_gemini_ui"></script>
+  <script src="/js/admin.js?v=20261228_gallery_modes_v2"></script>
 </body>
 </html>

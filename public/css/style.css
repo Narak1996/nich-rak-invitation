@@ -2845,6 +2845,349 @@ body.anim-none .reveal-on-scroll {
   transform: scale(1.07);
 }
 
+/* ==========================================================================
+   NEW SWIPER 11 CAROUSEL STYLES (card-stack, cube-3d, book-flip, story-reels, coverflow-3d)
+   ========================================================================== */
+.gallery-swiper {
+  width: 100%;
+  height: 100%;
+}
+.gallery-swiper .swiper-slide {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 18px;
+  cursor: pointer;
+}
+.gallery-swiper .swiper-slide img.gallery-slide-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* --- Swiper Coverflow 3D --- */
+#gallery-carousel.gallery-style-coverflow-3d > div:first-child {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: none !important;
+  overflow: visible !important;
+}
+.gallery-swiper-coverflow-3d {
+  padding: 10px 0 16px !important;
+  overflow: visible !important;
+}
+.gallery-swiper-coverflow-3d .swiper-slide {
+  width: 78% !important;
+  height: 320px !important;
+  border-radius: 22px;
+  border: 2px solid color-mix(in srgb, var(--theme-accent, #C5A059) 75%, white);
+  box-shadow: 0 18px 36px rgba(15, 23, 42, 0.24);
+}
+
+/* --- Carousel Style 5: Swipeable Card Stack (Swiper Cards) --- */
+#gallery-carousel.gallery-style-card-stack > div:first-child {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: none !important;
+  overflow: visible !important;
+  padding: 0 !important;
+}
+#gallery-carousel.gallery-style-card-stack #gallery-container {
+  background: transparent !important;
+  overflow: visible !important;
+  padding: 8px 26px !important;
+}
+.gallery-swiper-card-stack {
+  width: 100%;
+  height: 100%;
+  overflow: visible !important;
+}
+.gallery-swiper-card-stack .swiper-slide {
+  border-radius: 24px;
+  border: 3px solid #FFFFFF;
+  box-shadow: 0 16px 34px rgba(15, 23, 42, 0.22);
+}
+
+/* --- Carousel Style 6: 3D Rotating Cube (Swiper Cube) --- */
+#gallery-carousel.gallery-style-cube-3d > div:first-child {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: none !important;
+  overflow: visible !important;
+}
+#gallery-carousel.gallery-style-cube-3d #gallery-container {
+  background: transparent !important;
+  overflow: visible !important;
+  padding: 8px 16px 26px !important;
+}
+.gallery-swiper-cube-3d {
+  overflow: visible !important;
+}
+.gallery-swiper-cube-3d .swiper-slide {
+  border-radius: 16px;
+  border: 2px solid color-mix(in srgb, var(--theme-accent, #C5A059) 65%, white);
+}
+
+/* --- Carousel Style 7: Wedding Photobook Flip (Swiper Flip) --- */
+#gallery-carousel.gallery-style-book-flip > div:first-child {
+  background: linear-gradient(135deg, #FFFDF8, #F7EFE2) !important;
+  border: 2px solid color-mix(in srgb, var(--theme-accent, #C5A059) 60%, white) !important;
+  padding: 10px !important;
+}
+#gallery-carousel.gallery-style-book-flip #gallery-container {
+  overflow: visible !important;
+  background: transparent !important;
+}
+.gallery-swiper-book-flip .swiper-slide {
+  border-radius: 12px 20px 20px 12px;
+  box-shadow: -6px 0 14px rgba(30, 72, 51, 0.14) inset, 0 14px 30px rgba(0, 0, 0, 0.18);
+  border-left: 4px solid var(--theme-accent, #C5A059);
+}
+
+/* --- Carousel Style 8: Story Reels + Ambient Backlight Glow --- */
+#gallery-carousel.gallery-style-story-reels {
+  position: relative;
+}
+.gallery-ambient-glow {
+  position: absolute;
+  inset: -14px;
+  z-index: 0;
+  border-radius: 36px;
+  background-size: cover;
+  background-position: center;
+  filter: blur(28px) saturate(1.35);
+  opacity: 0.42;
+  pointer-events: none;
+  transition: background-image 0.7s ease;
+}
+#gallery-carousel.gallery-style-story-reels > div:not(.gallery-ambient-glow) {
+  position: relative;
+  z-index: 1;
+}
+#gallery-carousel.gallery-style-story-reels #gallery-container {
+  height: 410px !important;
+}
+.gallery-story-bars {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  right: 12px;
+  z-index: 15;
+  display: flex;
+  gap: 5px;
+  pointer-events: none;
+}
+.story-bar-track {
+  flex: 1;
+  height: 3px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.35);
+  overflow: hidden;
+  backdrop-filter: blur(4px);
+}
+.story-bar-fill {
+  height: 100%;
+  width: 0%;
+  background: #FFFFFF;
+  border-radius: 99px;
+}
+.story-bar-fill.is-done {
+  width: 100%;
+}
+.story-bar-fill.is-active {
+  animation: storyBarGrow 4.5s linear forwards;
+}
+#gallery-carousel.is-paused .story-bar-fill.is-active {
+  animation-play-state: paused;
+}
+@keyframes storyBarGrow {
+  from { width: 0%; }
+  to { width: 100%; }
+}
+
+/* ==========================================================================
+   NEW IMAGE GALLERY STYLES (cinema-reel, magazine-spread, diamond-mosaic, accordion-strip)
+   ========================================================================== */
+
+/* --- Grid Style 5: Vintage Cinema Reel (Horizontal Snapping Filmstrip) --- */
+.gallery-grid-cinema-reel {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  padding: 10px 6px 14px;
+  background: #171412;
+  border-radius: 18px;
+  border: 2px solid color-mix(in srgb, var(--theme-accent, #C5A059) 70%, #3A2E24);
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.28);
+  -webkit-overflow-scrolling: touch;
+}
+.gallery-grid-cinema-reel .gallery-grid-item {
+  flex: 0 0 74%;
+  scroll-snap-align: center;
+  background: #1F1B18;
+  border-radius: 8px;
+  overflow: hidden;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.cinema-sprockets {
+  height: 14px;
+  background-image: repeating-linear-gradient(
+    to right,
+    transparent 0 8px,
+    rgba(250, 246, 237, 0.78) 8px 18px,
+    transparent 18px 26px
+  );
+  background-size: 26px 8px;
+  background-repeat: repeat-x;
+  background-position: center;
+  background-color: #12100E;
+}
+.cinema-frame-wrap {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  margin: 4px 6px;
+  border-radius: 4px;
+}
+.cinema-frame-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  filter: contrast(1.04) saturate(1.05);
+  transition: transform 0.55s ease;
+}
+.gallery-grid-cinema-reel .gallery-grid-item:hover .cinema-frame-wrap img {
+  transform: scale(1.05);
+}
+.cinema-frame-num {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.65);
+  color: #E5C384;
+  font-family: monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.cinema-frame-caption {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 20px 10px 8px;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.8), transparent);
+  color: #FAF6ED;
+  font-size: 11px;
+  text-align: left;
+}
+
+/* --- Grid Style 6: Vogue Magazine Spread --- */
+.gallery-grid-magazine-spread {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  grid-auto-rows: 138px;
+  gap: 8px;
+}
+.gallery-grid-magazine-spread .gallery-grid-item {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  cursor: pointer;
+  border: 1.5px solid color-mix(in srgb, var(--theme-accent, #C5A059) 45%, white);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+}
+.gallery-grid-magazine-spread .gallery-grid-item:nth-child(4n + 1) {
+  grid-row: span 2;
+}
+.gallery-grid-magazine-spread .gallery-grid-item:nth-child(4n + 4) {
+  grid-column: span 2;
+}
+.gallery-grid-magazine-spread .gallery-grid-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.gallery-grid-magazine-spread .gallery-grid-item:hover img {
+  transform: scale(1.06);
+}
+
+/* --- Grid Style 7: Royal Medallions (Circle & Pill Alternating Mosaic) --- */
+.gallery-grid-diamond-mosaic {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+  padding: 4px;
+}
+.gallery-grid-diamond-mosaic .gallery-grid-item {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  cursor: pointer;
+  border: 2.5px solid var(--theme-accent, #C5A059);
+  box-shadow: 0 0 0 4px #FFFFFF, 0 12px 24px color-mix(in srgb, var(--theme-primary, #1E4833) 14%, transparent);
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.gallery-grid-diamond-mosaic .gallery-grid-item:nth-child(4n + 1),
+.gallery-grid-diamond-mosaic .gallery-grid-item:nth-child(4n + 4) {
+  border-radius: 50%;
+}
+.gallery-grid-diamond-mosaic .gallery-grid-item:nth-child(4n + 2),
+.gallery-grid-diamond-mosaic .gallery-grid-item:nth-child(4n + 3) {
+  border-radius: 36px 8px 36px 8px;
+}
+.gallery-grid-diamond-mosaic .gallery-grid-item:hover {
+  transform: scale(1.04);
+}
+.gallery-grid-diamond-mosaic .gallery-grid-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* --- Grid Style 8: Interactive Accordion Strip --- */
+.gallery-grid-accordion-strip {
+  display: flex;
+  gap: 6px;
+  height: 360px;
+  width: 100%;
+  overflow-x: auto;
+  padding: 4px 2px;
+}
+.gallery-grid-accordion-strip .gallery-grid-item {
+  position: relative;
+  flex: 1 1 38px;
+  min-width: 36px;
+  border-radius: 18px;
+  overflow: hidden;
+  cursor: pointer;
+  border: 1.5px solid color-mix(in srgb, var(--theme-accent, #C5A059) 55%, white);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.12);
+  transition: flex 0.55s cubic-bezier(0.16, 1, 0.3, 1), filter 0.35s ease;
+  filter: brightness(0.84);
+}
+.gallery-grid-accordion-strip .gallery-grid-item.is-expanded,
+.gallery-grid-accordion-strip .gallery-grid-item:hover {
+  flex: 5 1 210px;
+  filter: brightness(1);
+}
+.gallery-grid-accordion-strip .gallery-grid-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
 /* ================= WEDDING INTERACTIVE FX CANVAS LAYER ================= */
 #wedding-fx-canvas {
   position: fixed !important;

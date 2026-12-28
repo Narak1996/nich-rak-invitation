@@ -1955,8 +1955,8 @@ function initFormListeners() {
     const safeMode = mode === 'gallery' ? 'gallery' : 'carousel';
     const defaultStyle = safeMode === 'gallery' ? 'masonry' : 'classic-slide';
     const validForMode = safeMode === 'gallery'
-      ? ['masonry', 'bento-grid', 'polaroid-wall', 'filmstrip']
-      : ['classic-slide', 'coverflow-3d', 'polaroid-frame', 'luxury-gold-arch'];
+      ? ['masonry', 'bento-grid', 'polaroid-wall', 'filmstrip', 'cinema-reel', 'magazine-spread', 'diamond-mosaic', 'accordion-strip']
+      : ['classic-slide', 'coverflow-3d', 'polaroid-frame', 'luxury-gold-arch', 'card-stack', 'cube-3d', 'book-flip', 'story-reels'];
     const safeStyle = validForMode.includes(style) ? style : defaultStyle;
 
     const modeInput = document.getElementById('cfg-gallery-mode');

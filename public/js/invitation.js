@@ -782,6 +782,7 @@ function renderAgenda() {
 // Gallery Carousel State
 let gallerySlideIndex = 0;
 let galleryAutoplayTimer = null;
+let gallerySwiperInstance = null;
 let galleryTouchStartX = 0;
 let galleryTouchStartY = 0;
 let galleryTouchEndX = 0;
@@ -789,6 +790,7 @@ let galleryIsDragging = false;
 let galleryIsHorizontalSwipe = null;
 let galleryEventsBound = false;
 const GALLERY_AUTOPLAY_MS = 4500;
+const SWIPER_CAROUSEL_STYLES = ['coverflow-3d', 'card-stack', 'cube-3d', 'book-flip', 'story-reels'];
 
 function restartGalleryProgressBar(running) {
   const fill = document.getElementById('gallery-progress-fill');
@@ -805,6 +807,9 @@ function stopGalleryAutoplay() {
     clearInterval(galleryAutoplayTimer);
     galleryAutoplayTimer = null;
   }
+  if (gallerySwiperInstance && gallerySwiperInstance.autoplay) {
+    try { gallerySwiperInstance.autoplay.stop(); } catch (_) {}
+  }
   const carouselEl = document.getElementById('gallery-carousel');
   if (carouselEl) carouselEl.classList.add('is-paused');
 }
@@ -817,33 +822,18 @@ function startGalleryAutoplay(total) {
   }
   const carouselEl = document.getElementById('gallery-carousel');
   if (carouselEl) carouselEl.classList.remove('is-paused');
+  if (gallerySwiperInstance && gallerySwiperInstance.autoplay) {
+    try { gallerySwiperInstance.autoplay.start(); } catch (_) {}
+    return;
+  }
   restartGalleryProgressBar(true);
   galleryAutoplayTimer = setInterval(() => {
     goToGallerySlide(gallerySlideIndex + 1, false);
   }, GALLERY_AUTOPLAY_MS);
 }
 
-function goToGallerySlide(targetIndex, resetTimer = true) {
-  const track = document.getElementById('gallery-track');
-  const total = (weddingData.gallery || []).length;
-  if (!track || total === 0) return;
-
-  gallerySlideIndex = ((targetIndex % total) + total) % total;
-  track.classList.remove('is-dragging');
-  track.style.transform = `translate3d(-${gallerySlideIndex * 100}%, 0, 0)`;
-
-  // Trigger per-slide Ken Burns & caption entrance animation
-  const slides = track.querySelectorAll('.gallery-slide');
-  slides.forEach((slide, i) => {
-    const isActive = i === gallerySlideIndex;
-    if (isActive) {
-      slide.classList.remove('is-active');
-      void slide.offsetWidth; // Restart smooth Ken Burns zoom on re-entry
-      slide.classList.add('is-active');
-    } else {
-      slide.classList.remove('is-active');
-    }
-  });
+function syncGalleryControlsUI(activeIdx, total) {
+  gallerySlideIndex = ((activeIdx % total) + total) % total;
 
   const counter = document.getElementById('gallery-counter');
   if (counter) counter.textContent = `${gallerySlideIndex + 1} / ${total}`;
@@ -871,6 +861,83 @@ function goToGallerySlide(targetIndex, resetTimer = true) {
     }
   });
 
+  // Update Story Reels segmented progress bars & ambient glow if present
+  const storyBars = document.querySelectorAll('#gallery-story-bars .story-bar-fill');
+  storyBars.forEach((bar, i) => {
+    bar.classList.remove('is-active', 'is-done');
+    void bar.offsetWidth;
+    if (i < gallerySlideIndex) bar.classList.add('is-done');
+    else if (i === gallerySlideIndex) bar.classList.add('is-active');
+  });
+
+  const ambientEl = document.getElementById('gallery-ambient-glow');
+  const activeItem = (weddingData.gallery || [])[gallerySlideIndex];
+  if (ambientEl && activeItem && activeItem.url) {
+    ambientEl.style.backgroundImage = `url("${resolveGoogleDriveUrl(activeItem.url)}")`;
+  }
+}
+
+function triggerGalleryHeartBurst(btnEl, evt) {
+  if (evt) evt.stopPropagation();
+  const rect = btnEl ? btnEl.getBoundingClientRect() : null;
+  if (typeof confetti === 'function' && rect) {
+    confetti({
+      particleCount: 16,
+      spread: 55,
+      startVelocity: 22,
+      scalar: 0.75,
+      colors: ['#FF8BA7', '#C5A059', '#E5C384', '#FF5C8A'],
+      origin: {
+        x: (rect.left + rect.width / 2) / window.innerWidth,
+        y: (rect.top + rect.height / 2) / window.innerHeight
+      }
+    });
+  }
+  if (btnEl) {
+    btnEl.classList.add('scale-125', 'text-rose-500');
+    setTimeout(() => btnEl.classList.remove('scale-125'), 300);
+  }
+}
+
+function goToGallerySlide(targetIndex, resetTimer = true) {
+  const total = (weddingData.gallery || []).length;
+  if (total === 0) return;
+
+  const normalized = ((targetIndex % total) + total) % total;
+
+  // Delegate to Swiper if active
+  if (gallerySwiperInstance) {
+    if (gallerySwiperInstance.params.loop) {
+      gallerySwiperInstance.slideToLoop(normalized);
+    } else {
+      gallerySwiperInstance.slideTo(normalized);
+    }
+    syncGalleryControlsUI(normalized, total);
+    return;
+  }
+
+  const track = document.getElementById('gallery-track');
+  if (!track) return;
+
+  gallerySlideIndex = normalized;
+  track.classList.remove('is-dragging');
+  track.style.transform = `translate3d(-${gallerySlideIndex * 100}%, 0, 0)`;
+
+  // Trigger per-slide Ken Burns & caption entrance animation
+  const slides = track.querySelectorAll('.gallery-slide');
+  slides.forEach((slide, i) => {
+    const isActive = i === gallerySlideIndex;
+    if (isActive) {
+      slide.classList.remove('is-active');
+      void slide.offsetWidth; // Restart smooth Ken Burns zoom on re-entry
+      slide.classList.add('is-active');
+    } else {
+      slide.classList.remove('is-active');
+    }
+  });
+
+  syncGalleryControlsUI(gallerySlideIndex, total);
+
   if (resetTimer) {
     startGalleryAutoplay(total);
   } else if (total > 1) {
@@ -893,6 +960,12 @@ function renderGallery() {
   if (dotsEl) dotsEl.innerHTML = '';
   if (thumbsEl) thumbsEl.innerHTML = '';
   stopGalleryAutoplay();
+  if (gallerySwiperInstance) {
+    try { gallerySwiperInstance.destroy(true, true); } catch (_) {}
+    gallerySwiperInstance = null;
+  }
+  const existingGlow = document.getElementById('gallery-ambient-glow');
+  if (existingGlow) existingGlow.remove();
 
   const isKh = currentLang === 'kh';
   if (!weddingData.gallery || !weddingData.gallery.length) {
@@ -923,8 +996,14 @@ function renderGallery() {
   // Read Gallery Mode & Style from Theme Config
   const rawTheme = (weddingData && weddingData.theme) || {};
   const galleryMode = rawTheme.galleryMode === 'gallery' ? 'gallery' : 'carousel';
-  const validCarouselStyles = ['classic-slide', 'coverflow-3d', 'polaroid-frame', 'luxury-gold-arch'];
-  const validGridStyles = ['masonry', 'bento-grid', 'polaroid-wall', 'filmstrip'];
+  const validCarouselStyles = [
+    'classic-slide', 'coverflow-3d', 'polaroid-frame', 'luxury-gold-arch',
+    'card-stack', 'cube-3d', 'book-flip', 'story-reels'
+  ];
+  const validGridStyles = [
+    'masonry', 'bento-grid', 'polaroid-wall', 'filmstrip',
+    'cinema-reel', 'magazine-spread', 'diamond-mosaic', 'accordion-strip'
+  ];
   const galleryStyle = galleryMode === 'gallery'
     ? (validGridStyles.includes(rawTheme.galleryStyle) ? rawTheme.galleryStyle : 'masonry')
     : (validCarouselStyles.includes(rawTheme.galleryStyle) ? rawTheme.galleryStyle : 'classic-slide');
@@ -934,13 +1013,15 @@ function renderGallery() {
     carouselEl.classList.remove(
       'gallery-mode-carousel', 'gallery-mode-grid',
       'gallery-style-classic-slide', 'gallery-style-coverflow-3d', 'gallery-style-polaroid-frame', 'gallery-style-luxury-gold-arch',
-      'gallery-style-masonry', 'gallery-style-bento-grid', 'gallery-style-polaroid-wall', 'gallery-style-filmstrip'
+      'gallery-style-card-stack', 'gallery-style-cube-3d', 'gallery-style-book-flip', 'gallery-style-story-reels',
+      'gallery-style-masonry', 'gallery-style-bento-grid', 'gallery-style-polaroid-wall', 'gallery-style-filmstrip',
+      'gallery-style-cinema-reel', 'gallery-style-magazine-spread', 'gallery-style-diamond-mosaic', 'gallery-style-accordion-strip'
     );
     carouselEl.classList.add(galleryMode === 'gallery' ? 'gallery-mode-grid' : 'gallery-mode-carousel');
     carouselEl.classList.add(`gallery-style-${galleryStyle}`);
   }
 
-  // ---- MODE A: IMAGE GALLERY GRID (masonry | bento-grid | polaroid-wall | filmstrip) ----
+  // ---- MODE A: IMAGE GALLERY GRID (8 Styles) ----
   if (galleryMode === 'gallery') {
     if (prevBtn) prevBtn.classList.add('hidden');
     if (nextBtn) nextBtn.classList.add('hidden');
@@ -952,7 +1033,11 @@ function renderGallery() {
       'masonry': 'gallery-grid-masonry',
       'bento-grid': 'gallery-grid-bento',
       'polaroid-wall': 'gallery-grid-polaroid-wall',
-      'filmstrip': 'gallery-grid-filmstrip'
+      'filmstrip': 'gallery-grid-filmstrip',
+      'cinema-reel': 'gallery-grid-cinema-reel',
+      'magazine-spread': 'gallery-grid-magazine-spread',
+      'diamond-mosaic': 'gallery-grid-diamond-mosaic',
+      'accordion-strip': 'gallery-grid-accordion-strip'
     };
     const gridWrap = document.createElement('div');
     gridWrap.className = gridClassMap[galleryStyle] || 'gallery-grid-masonry';
@@ -962,10 +1047,25 @@ function renderGallery() {
       const caption = isKh ? (img.caption_kh || '') : (img.caption_en || '');
       const card = document.createElement('div');
       card.className = 'gallery-grid-item group';
+      if (galleryStyle === 'accordion-strip' && index === 0) {
+        card.classList.add('is-expanded');
+      }
+
       if (galleryStyle === 'polaroid-wall') {
         card.innerHTML = `
           <img src="${directUrl}" alt="${escapeHTML(img.caption_en || 'Wedding')}" onerror="this.onerror=null; this.src='/images/wedding-og-cover.jpg';" loading="lazy">
           <div class="gallery-polaroid-label font-khmer-body">${escapeHTML(caption || 'Pre-Wedding')}</div>
+        `;
+      } else if (galleryStyle === 'cinema-reel') {
+        const frameNum = String(index + 1).padStart(2, '0');
+        card.innerHTML = `
+          <div class="cinema-sprockets cinema-sprockets-top"></div>
+          <div class="cinema-frame-wrap">
+            <img src="${directUrl}" alt="${escapeHTML(img.caption_en || 'Wedding')}" onerror="this.onerror=null; this.src='/images/wedding-og-cover.jpg';" loading="lazy">
+            <span class="cinema-frame-num">${frameNum}</span>
+            <div class="cinema-frame-caption font-khmer-body">${escapeHTML(caption || 'Pre-Wedding')}</div>
+          </div>
+          <div class="cinema-sprockets cinema-sprockets-bottom"></div>
         `;
       } else {
         card.innerHTML = `
@@ -976,7 +1076,19 @@ function renderGallery() {
           </div>
         `;
       }
-      card.addEventListener('click', () => openLightboxByIndex(index));
+
+      if (galleryStyle === 'accordion-strip') {
+        card.addEventListener('click', () => {
+          if (card.classList.contains('is-expanded')) {
+            openLightboxByIndex(index);
+          } else {
+            gridWrap.querySelectorAll('.gallery-grid-item').forEach(el => el.classList.remove('is-expanded'));
+            card.classList.add('is-expanded');
+          }
+        });
+      } else {
+        card.addEventListener('click', () => openLightboxByIndex(index));
+      }
       gridWrap.appendChild(card);
     });
 
@@ -984,10 +1096,137 @@ function renderGallery() {
     return;
   }
 
-  // ---- MODE B: CAROUSEL SLIDER (classic-slide | coverflow-3d | polaroid-frame | luxury-gold-arch) ----
+  // ---- MODE B: CAROUSEL SLIDER (8 Styles: 3 Native + 5 Swiper 11 Powered) ----
   if (dotsEl) dotsEl.classList.remove('hidden');
   if (thumbsEl) thumbsEl.classList.remove('hidden');
 
+  const useSwiper = typeof window.Swiper === 'function' && SWIPER_CAROUSEL_STYLES.includes(galleryStyle);
+
+  // Ambient Backlight Glow for Story Reels
+  if (galleryStyle === 'story-reels' && carouselEl) {
+    const glow = document.createElement('div');
+    glow.id = 'gallery-ambient-glow';
+    glow.className = 'gallery-ambient-glow';
+    glow.style.backgroundImage = `url("${resolveGoogleDriveUrl(uniqueGallery[gallerySlideIndex]?.url || '')}")`;
+    carouselEl.insertBefore(glow, carouselEl.firstChild);
+  }
+
+  // Shared Dots & Thumbnails builder
+  uniqueGallery.forEach((img, index) => {
+    const directUrl = resolveGoogleDriveUrl(img.url);
+    if (dotsEl && total > 1) {
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.setAttribute('aria-label', `Go to photo ${index + 1}`);
+      dot.addEventListener('click', () => goToGallerySlide(index));
+      dotsEl.appendChild(dot);
+    }
+    if (thumbsEl && total > 1) {
+      const thumb = document.createElement('button');
+      thumb.type = 'button';
+      thumb.setAttribute('aria-label', `View photo ${index + 1}`);
+      thumb.innerHTML = `<img src="${directUrl}" alt="" onerror="this.onerror=null; this.src='/images/wedding-og-cover.jpg';" class="w-full h-full object-cover" loading="lazy">`;
+      thumb.addEventListener('click', () => goToGallerySlide(index));
+      thumbsEl.appendChild(thumb);
+    }
+  });
+
+  if (useSwiper) {
+    // Story Reels segmented progress bar at top
+    if (galleryStyle === 'story-reels' && total > 1) {
+      const storyBars = document.createElement('div');
+      storyBars.id = 'gallery-story-bars';
+      storyBars.className = 'gallery-story-bars';
+      storyBars.innerHTML = uniqueGallery.map(() => '<div class="story-bar-track"><div class="story-bar-fill"></div></div>').join('');
+      container.appendChild(storyBars);
+    }
+
+    const swiperEl = document.createElement('div');
+    swiperEl.className = `swiper gallery-swiper gallery-swiper-${galleryStyle}`;
+    const wrapperEl = document.createElement('div');
+    wrapperEl.className = 'swiper-wrapper';
+
+    uniqueGallery.forEach((img, index) => {
+      const directUrl = resolveGoogleDriveUrl(img.url);
+      const caption = isKh ? (img.caption_kh || '') : (img.caption_en || '');
+      const slide = document.createElement('div');
+      slide.className = 'swiper-slide gallery-slide group';
+      slide.innerHTML = `
+        <img src="${directUrl}" alt="${escapeHTML(img.caption_en || 'Wedding')}" onerror="this.onerror=null; this.src='/images/wedding-og-cover.jpg'; this.classList.add('opacity-75');" class="gallery-slide-img" loading="lazy">
+        <div class="gallery-slide-caption absolute inset-x-0 bottom-0 z-[2] bg-gradient-to-t from-[#1E4833]/85 via-[#1E4833]/35 to-transparent p-4 pt-10 flex items-end justify-between gap-2">
+          <span class="text-white text-xs sm:text-sm font-medium font-khmer-body leading-snug drop-shadow-md text-left">
+            ${escapeHTML(caption)}
+          </span>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" class="gallery-heart-btn w-7 h-7 rounded-full bg-white/85 backdrop-blur-md text-xs flex items-center justify-center shadow-xs transition active:scale-90 cursor-pointer" aria-label="Like photo">❤️</button>
+            <span class="px-2 py-1 rounded-full bg-white/80 backdrop-blur-md text-[10px] text-[#1E4833] font-bold border border-white/80 shadow-xs">🔍</span>
+          </div>
+        </div>
+      `;
+      const heartBtn = slide.querySelector('.gallery-heart-btn');
+      if (heartBtn) {
+        heartBtn.addEventListener('click', (e) => triggerGalleryHeartBurst(heartBtn, e));
+      }
+      slide.addEventListener('click', () => openLightboxByIndex(index));
+      wrapperEl.appendChild(slide);
+    });
+
+    swiperEl.appendChild(wrapperEl);
+    container.appendChild(swiperEl);
+
+    const swiperConfig = {
+      initialSlide: gallerySlideIndex,
+      grabCursor: true,
+      speed: 600,
+      loop: total > 2 && galleryStyle !== 'card-stack',
+      autoplay: total > 1 ? { delay: GALLERY_AUTOPLAY_MS, disableOnInteraction: false, pauseOnMouseEnter: true } : false,
+      on: {
+        slideChange(sw) {
+          syncGalleryControlsUI(sw.realIndex, total);
+        }
+      }
+    };
+
+    if (galleryStyle === 'coverflow-3d') {
+      swiperConfig.effect = 'coverflow';
+      swiperConfig.centeredSlides = true;
+      swiperConfig.slidesPerView = 'auto';
+      swiperConfig.coverflowEffect = { rotate: 28, stretch: 0, depth: 140, modifier: 1, slideShadows: true };
+    } else if (galleryStyle === 'card-stack') {
+      swiperConfig.effect = 'cards';
+      swiperConfig.cardsEffect = { perSlideOffset: 8, perSlideRotate: 3, rotate: true, slideShadows: true };
+    } else if (galleryStyle === 'cube-3d') {
+      swiperConfig.effect = 'cube';
+      swiperConfig.cubeEffect = { shadow: true, slideShadows: true, shadowOffset: 18, shadowScale: 0.88 };
+    } else if (galleryStyle === 'book-flip') {
+      swiperConfig.effect = 'flip';
+      swiperConfig.flipEffect = { slideShadows: true, limitRotation: true };
+    } else if (galleryStyle === 'story-reels') {
+      swiperConfig.effect = 'fade';
+      swiperConfig.fadeEffect = { crossFade: true };
+    }
+
+    gallerySwiperInstance = new window.Swiper(swiperEl, swiperConfig);
+
+    if (prevBtn) prevBtn.classList.toggle('hidden', total <= 1);
+    if (nextBtn) nextBtn.classList.toggle('hidden', total <= 1);
+    if (counterEl) counterEl.classList.toggle('hidden', total === 0);
+
+    if (!galleryEventsBound) {
+      galleryEventsBound = true;
+      if (prevBtn) prevBtn.addEventListener('click', () => goToGallerySlide(gallerySlideIndex - 1));
+      if (nextBtn) nextBtn.addEventListener('click', () => goToGallerySlide(gallerySlideIndex + 1));
+      if (carouselEl) {
+        carouselEl.addEventListener('mouseenter', stopGalleryAutoplay);
+        carouselEl.addEventListener('mouseleave', () => startGalleryAutoplay((weddingData.gallery || []).length));
+      }
+    }
+
+    syncGalleryControlsUI(gallerySlideIndex, total);
+    return;
+  }
+
+  // ---- NATIVE CAROUSEL TRACK (classic-slide | polaroid-frame | luxury-gold-arch | fallback) ----
   // Autoplay Progress Bar (for multi-photo galleries)
   if (total > 1) {
     const progressTrack = document.createElement('div');
@@ -1006,40 +1245,26 @@ function renderGallery() {
     const slide = document.createElement('div');
     slide.className = 'gallery-slide group';
     slide.innerHTML = `
-      <img src="${directUrl}" alt="${img.caption_en || 'Wedding'}" onerror="this.onerror=null; this.src='/images/wedding-og-cover.jpg'; this.classList.add('opacity-75');" class="gallery-slide-img" loading="lazy">
+      <img src="${directUrl}" alt="${escapeHTML(img.caption_en || 'Wedding')}" onerror="this.onerror=null; this.src='/images/wedding-og-cover.jpg'; this.classList.add('opacity-75');" class="gallery-slide-img" loading="lazy">
       <div class="gallery-slide-caption absolute inset-x-0 bottom-0 z-[2] bg-gradient-to-t from-[#1E4833]/85 via-[#1E4833]/35 to-transparent p-4 pt-10 flex items-end justify-between gap-2">
         <span class="text-white text-xs sm:text-sm font-medium font-khmer-body leading-snug drop-shadow-md text-left">
-          ${caption}
+          ${escapeHTML(caption)}
         </span>
-        <span class="shrink-0 px-2 py-0.5 rounded-full bg-white/80 backdrop-blur-md text-[10px] text-[#1E4833] font-bold border border-white/80 shadow-xs">
-          🔍
-        </span>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" class="gallery-heart-btn w-7 h-7 rounded-full bg-white/85 backdrop-blur-md text-xs flex items-center justify-center shadow-xs transition active:scale-90 cursor-pointer" aria-label="Like photo">❤️</button>
+          <span class="px-2 py-0.5 rounded-full bg-white/80 backdrop-blur-md text-[10px] text-[#1E4833] font-bold border border-white/80 shadow-xs">🔍</span>
+        </div>
       </div>
     `;
+    const heartBtn = slide.querySelector('.gallery-heart-btn');
+    if (heartBtn) {
+      heartBtn.addEventListener('click', (e) => triggerGalleryHeartBurst(heartBtn, e));
+    }
     slide.addEventListener('click', () => {
       if (galleryIsDragging) return;
       openLightboxByIndex(index);
     });
     track.appendChild(slide);
-
-    // Dot
-    if (dotsEl && total > 1) {
-      const dot = document.createElement('button');
-      dot.type = 'button';
-      dot.setAttribute('aria-label', `Go to photo ${index + 1}`);
-      dot.addEventListener('click', () => goToGallerySlide(index));
-      dotsEl.appendChild(dot);
-    }
-
-    // Thumbnail
-    if (thumbsEl && total > 1) {
-      const thumb = document.createElement('button');
-      thumb.type = 'button';
-      thumb.setAttribute('aria-label', `View photo ${index + 1}`);
-      thumb.innerHTML = `<img src="${directUrl}" alt="" onerror="this.onerror=null; this.src='/images/wedding-og-cover.jpg';" class="w-full h-full object-cover" loading="lazy">`;
-      thumb.addEventListener('click', () => goToGallerySlide(index));
-      thumbsEl.appendChild(thumb);
-    }
   });
 
   container.appendChild(track);
@@ -1161,8 +1386,32 @@ let currentLightboxList = [];
 
 function openLightboxByIndex(index) {
   if (!weddingData.gallery || !weddingData.gallery.length) return;
+  const safeIndex = (index + weddingData.gallery.length) % weddingData.gallery.length;
+  const isKh = currentLang === 'kh';
+
+  // Prefer Fancybox 5 (pinch-to-zoom, swipe-to-dismiss, thumbnail strip & slideshow) when loaded
+  if (window.Fancybox && typeof window.Fancybox.show === 'function') {
+    const items = weddingData.gallery.map(item => ({
+      src: resolveGoogleDriveUrl(item.url),
+      thumb: resolveGoogleDriveUrl(item.url),
+      caption: isKh ? (item.caption_kh || item.caption_en || '') : (item.caption_en || item.caption_kh || '')
+    }));
+    window.Fancybox.show(items, {
+      startIndex: safeIndex,
+      Thumbs: { autoStart: items.length > 1 },
+      Toolbar: {
+        display: {
+          left: ['infobar'],
+          middle: ['zoomIn', 'zoomOut', 'rotateCCW', 'rotateCW'],
+          right: ['slideshow', 'thumbs', 'close']
+        }
+      }
+    });
+    return;
+  }
+
   currentLightboxList = weddingData.gallery;
-  currentLightboxIndex = (index + currentLightboxList.length) % currentLightboxList.length;
+  currentLightboxIndex = safeIndex;
   updateLightboxDisplay();
   const modal = document.getElementById('lightbox-modal');
   if (modal) modal.classList.add('active');
