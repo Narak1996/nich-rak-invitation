@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="420" viewBox="0 0 420 420">
+  <g fill="none" stroke-linecap="round">
+    <!-- Subtle Carrara Stone Veins -->
+    <path d="M-20 88 C60 64 118 124 196 104 C274 84 330 28 440 54" stroke="#8C8279" stroke-opacity="0.12" stroke-width="2.2"/>
+    <path d="M-10 242 C82 212 146 276 238 248 C318 224 366 176 436 196" stroke="#8C8279" stroke-opacity="0.1" stroke-width="1.8"/>
+    <path d="M40 -10 C96 76 142 146 116 234 C94 308 148 364 190 430" stroke="#8C8279" stroke-opacity="0.09" stroke-width="1.6"/>
+    <!-- Delicate Gold Leaf Veining -->
+    <path d="M-15 92 C66 70 120 128 198 108 C278 88 334 34 440 58" stroke="#C5A059" stroke-opacity="0.26" stroke-width="1.1"/>
+    <path d="M126 112 C156 138 188 148 228 142" stroke="#C5A059" stroke-opacity="0.22" stroke-width="0.9"/>
+    <path d="M-10 344 C98 318 176 372 282 340 C342 322 384 294 434 304" stroke="#C5A059" stroke-opacity="0.24" stroke-width="1.1"/>
+    <path d="M294 -10 C272 82 316 154 292 246 C272 320 318 372 342 430" stroke="#C5A059" stroke-opacity="0.2" stroke-width="0.95"/>
+  </g>
+</svg>

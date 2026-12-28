@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">
+  <defs>
+    <radialGradient id="w1" cx="25%" cy="22%" r="48%">
+      <stop offset="0%" stop-color="#FF8BA7" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#FF8BA7" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="w2" cx="78%" cy="32%" r="46%">
+      <stop offset="0%" stop-color="#E5C384" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#E5C384" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="w3" cx="62%" cy="80%" r="50%">
+      <stop offset="0%" stop-color="#4E7D63" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#4E7D63" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="w4" cx="18%" cy="76%" r="44%">
+      <stop offset="0%" stop-color="#F7D6E0" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#F7D6E0" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="600" height="600" fill="url(#w1)"/>
+  <rect width="600" height="600" fill="url(#w2)"/>
+  <rect width="600" height="600" fill="url(#w3)"/>
+  <rect width="600" height="600" fill="url(#w4)"/>
+</svg>

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+  <g fill="none" stroke="#C5A059" stroke-opacity="0.28" stroke-width="1.15">
+    <!-- Art Deco Scalloped Gold Fans -->
+    <path d="M0 60 A60 60 0 0 1 120 60"/>
+    <path d="M12 60 A48 48 0 0 1 108 60" stroke-opacity="0.22"/>
+    <path d="M24 60 A36 36 0 0 1 96 60" stroke-opacity="0.18"/>
+    <path d="M36 60 A24 24 0 0 1 84 60" stroke-opacity="0.15"/>
+    <line x1="60" y1="60" x2="60" y2="0" stroke-opacity="0.16"/>
+    <line x1="60" y1="60" x2="18" y2="18" stroke-opacity="0.14"/>
+    <line x1="60" y1="60" x2="102" y2="18" stroke-opacity="0.14"/>
+    <!-- Offset Lower Row -->
+    <path d="M-60 120 A60 60 0 0 1 60 120"/>
+    <path d="M-48 120 A48 48 0 0 1 48 120" stroke-opacity="0.22"/>
+    <path d="M-36 120 A36 36 0 0 1 36 120" stroke-opacity="0.18"/>
+    <path d="M60 120 A60 60 0 0 1 180 120"/>
+    <path d="M72 120 A48 48 0 0 1 168 120" stroke-opacity="0.22"/>
+    <path d="M84 120 A36 36 0 0 1 156 120" stroke-opacity="0.18"/>
+  </g>
+</svg>

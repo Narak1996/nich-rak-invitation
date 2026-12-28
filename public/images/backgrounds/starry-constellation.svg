@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="220" height="220" viewBox="0 0 220 220">
+  <g fill="#C5A059" fill-opacity="0.36">
+    <!-- 4-Point Sparkle Stars -->
+    <path d="M52 38 L54.5 47.5 L64 50 L54.5 52.5 L52 62 L49.5 52.5 L40 50 L49.5 47.5 Z"/>
+    <path d="M168 124 L170 131 L177 133 L170 135 L168 142 L166 135 L159 133 L166 131 Z"/>
+    <path d="M88 164 L89.5 169.5 L95 171 L89.5 172.5 L88 178 L86.5 172.5 L81 171 L86.5 169.5 Z"/>
+    <!-- Delicate Crescent Moon -->
+    <path d="M164 42 A12 12 0 1 0 176 58 A9.5 9.5 0 1 1 164 42 Z" fill-opacity="0.3"/>
+    <!-- Fine Stardust & Constellation Lines -->
+    <g stroke="#C5A059" stroke-opacity="0.14" stroke-width="0.8">
+      <line x1="52" y1="50" x2="118" y2="86"/>
+      <line x1="118" y1="86" x2="168" y2="133"/>
+      <line x1="118" y1="86" x2="88" y2="171"/>
+    </g>
+    <circle cx="118" cy="86" r="2.2" fill-opacity="0.42"/>
+    <circle cx="24" cy="130" r="1.5" fill-opacity="0.3"/>
+    <circle cx="194" cy="84" r="1.4" fill-opacity="0.28"/>
+    <circle cx="136" cy="192" r="1.6" fill-opacity="0.3"/>
+    <circle cx="32" cy="196" r="1.3" fill-opacity="0.26"/>
+    <circle cx="104" cy="24" r="1.5" fill-opacity="0.28"/>
+  </g>
+</svg>

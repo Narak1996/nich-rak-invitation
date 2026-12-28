@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
+  <g fill="#FF8BA7" fill-opacity="0.18" stroke="#E06C88" stroke-opacity="0.22" stroke-width="0.9">
+    <!-- Sakura Blossom 1 -->
+    <g transform="translate(52 54) rotate(12)">
+      <path d="M0 -18 C6 -14 7 -5 0 0 C-7 -5 -6 -14 0 -18 Z"/>
+      <path d="M0 -18 C6 -14 7 -5 0 0 C-7 -5 -6 -14 0 -18 Z" transform="rotate(72)"/>
+      <path d="M0 -18 C6 -14 7 -5 0 0 C-7 -5 -6 -14 0 -18 Z" transform="rotate(144)"/>
+      <path d="M0 -18 C6 -14 7 -5 0 0 C-7 -5 -6 -14 0 -18 Z" transform="rotate(216)"/>
+      <path d="M0 -18 C6 -14 7 -5 0 0 C-7 -5 -6 -14 0 -18 Z" transform="rotate(288)"/>
+      <circle cx="0" cy="0" r="2.5" fill="#C5A059" fill-opacity="0.45" stroke="none"/>
+    </g>
+    <!-- Sakura Blossom 2 -->
+    <g transform="translate(154 136) rotate(-18) scale(0.85)">
+      <path d="M0 -18 C6 -14 7 -5 0 0 C-7 -5 -6 -14 0 -18 Z"/>
+      <path d="M0 -18 C6 -14 7 -5 0 0 C-7 -5 -6 -14 0 -18 Z" transform="rotate(72)"/>
+      <path d="M0 -18 C6 -14 7 -5 0 0 C-7 -5 -6 -14 0 -18 Z" transform="rotate(144)"/>
+      <path d="M0 -18 C6 -14 7 -5 0 0 C-7 -5 -6 -14 0 -18 Z" transform="rotate(216)"/>
+      <path d="M0 -18 C6 -14 7 -5 0 0 C-7 -5 -6 -14 0 -18 Z" transform="rotate(288)"/>
+      <circle cx="0" cy="0" r="2.5" fill="#C5A059" fill-opacity="0.45" stroke="none"/>
+    </g>
+    <!-- Floating Petals -->
+    <path d="M138 42 C146 36 154 44 146 52 C141 50 138 46 138 42 Z"/>
+    <path d="M44 148 C54 142 60 150 52 158 C46 156 44 152 44 148 Z"/>
+    <path d="M104 98 C110 92 117 98 111 105 C106 104 104 101 104 98 Z"/>
+    <circle cx="176" cy="48" r="2" fill="#C5A059" fill-opacity="0.3" stroke="none"/>
+    <circle cx="24" cy="112" r="1.8" fill="#C5A059" fill-opacity="0.3" stroke="none"/>
+  </g>
+</svg>

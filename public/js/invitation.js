@@ -389,7 +389,11 @@ function getNormalizedThemeConfig() {
   const borderRadius = Number.isFinite(Number(raw.borderRadius)) ? Math.max(0, Math.min(40, Number(raw.borderRadius))) : DEFAULT_THEME_CONFIG.borderRadius;
   const borderWidth = Number.isFinite(Number(raw.borderWidth)) ? Math.max(0, Math.min(6, Number(raw.borderWidth))) : DEFAULT_THEME_CONFIG.borderWidth;
   const borderStyle = ['solid', 'double', 'dashed', 'dotted'].includes(raw.borderStyle) ? raw.borderStyle : DEFAULT_THEME_CONFIG.borderStyle;
-  const backgroundStyle = ['floral-glow', 'solid', 'gradient', 'pattern-dots', 'pattern-grid', 'khmer-silk', 'chinese-silk', 'custom-image'].includes(raw.backgroundStyle) ? raw.backgroundStyle : DEFAULT_THEME_CONFIG.backgroundStyle;
+  const backgroundStyle = [
+    'floral-glow', 'solid', 'gradient', 'pattern-dots', 'pattern-grid', 'khmer-silk', 'chinese-silk', 'custom-image',
+    'khmer-kbach-gold', 'angkor-lotus', 'botanical-leaves', 'sakura-blossom', 'art-deco-arch',
+    'champagne-bokeh', 'starry-constellation', 'damask-brocade', 'watercolor-wash', 'minimal-marble'
+  ].includes(raw.backgroundStyle) ? raw.backgroundStyle : DEFAULT_THEME_CONFIG.backgroundStyle;
   const iconStyle = ['animated-svg', 'gold-outline', 'pastel-pop', 'minimal-mono'].includes(raw.iconStyle) ? raw.iconStyle : DEFAULT_THEME_CONFIG.iconStyle;
   const iconShape = ['circle', 'rounded', 'diamond', 'pill', 'none'].includes(raw.iconShape) ? raw.iconShape : DEFAULT_THEME_CONFIG.iconShape;
   const animationLevel = ['lively', 'normal', 'subtle', 'none'].includes(raw.animationLevel) ? raw.animationLevel : DEFAULT_THEME_CONFIG.animationLevel;

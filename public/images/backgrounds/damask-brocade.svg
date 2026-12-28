@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+  <g fill="none" stroke="#C5A059" stroke-opacity="0.24" stroke-width="1.2">
+    <!-- Palace Damask Medallion -->
+    <path d="M80 18 C96 34 114 52 114 80 C114 108 96 126 80 142 C64 126 46 108 46 80 C46 52 64 34 80 18 Z" fill="#C5A059" fill-opacity="0.06"/>
+    <path d="M80 34 C92 48 100 62 100 80 C100 98 92 112 80 126 C68 112 60 98 60 80 C60 62 68 48 80 34 Z"/>
+    <path d="M80 54 C88 64 88 96 80 106 C72 96 72 64 80 54 Z" fill="#C5A059" fill-opacity="0.1"/>
+    <!-- Symmetric Scroll Flourishes -->
+    <path d="M46 80 C30 74 22 60 32 50 C40 42 50 52 46 62"/>
+    <path d="M114 80 C130 74 138 60 128 50 C120 42 110 52 114 62"/>
+    <path d="M46 80 C30 86 22 100 32 110 C40 118 50 108 46 98"/>
+    <path d="M114 80 C130 86 138 100 128 110 C120 118 110 108 114 98"/>
+    <circle cx="80" cy="80" r="4" fill="#C5A059" fill-opacity="0.28"/>
+    <circle cx="0" cy="0" r="18" stroke-opacity="0.16"/>
+    <circle cx="160" cy="0" r="18" stroke-opacity="0.16"/>
+    <circle cx="0" cy="160" r="18" stroke-opacity="0.16"/>
+    <circle cx="160" cy="160" r="18" stroke-opacity="0.16"/>
+  </g>
+</svg>

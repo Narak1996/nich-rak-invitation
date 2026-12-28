@@ -742,7 +742,11 @@ function normalizeAiThemeConfig(candidate, baseTheme) {
   const raw = { ...base, ...(candidate || {}) };
   const concepts = ['khmer', 'chinese', 'modern', 'cute', 'cartoon'];
   const borderStyles = ['solid', 'double', 'dashed', 'dotted'];
-  const bgStyles = ['floral-glow', 'solid', 'gradient', 'pattern-dots', 'pattern-grid', 'khmer-silk', 'chinese-silk', 'custom-image'];
+  const bgStyles = [
+    'floral-glow', 'solid', 'gradient', 'pattern-dots', 'pattern-grid', 'khmer-silk', 'chinese-silk', 'custom-image',
+    'khmer-kbach-gold', 'angkor-lotus', 'botanical-leaves', 'sakura-blossom', 'art-deco-arch',
+    'champagne-bokeh', 'starry-constellation', 'damask-brocade', 'watercolor-wash', 'minimal-marble'
+  ];
   const iconStyles = ['animated-svg', 'gold-outline', 'pastel-pop', 'minimal-mono'];
   const iconShapes = ['circle', 'rounded', 'diamond', 'pill', 'none'];
   const animLevels = ['lively', 'normal', 'subtle', 'none'];
@@ -962,7 +966,17 @@ function generateThemeWithBuiltInAgent(prompt, currentTheme) {
   else if (/solid border/.test(text)) next.borderStyle = 'solid';
 
   // 4. Background Style
-  if (/khmer silk|សូត្រខ្មែរ/.test(text)) next.backgroundStyle = 'khmer-silk';
+  if (/kbach|ក្បាច់ខ្មែរ/.test(text)) next.backgroundStyle = 'khmer-kbach-gold';
+  else if (/lotus|ផ្កាឈូក/.test(text)) next.backgroundStyle = 'angkor-lotus';
+  else if (/botanical|leaf|leaves|ស្លឹក/.test(text)) next.backgroundStyle = 'botanical-leaves';
+  else if (/sakura|cherry|សាគូរ៉ា/.test(text)) next.backgroundStyle = 'sakura-blossom';
+  else if (/art deco|gatsby|ផ្លិត/.test(text)) next.backgroundStyle = 'art-deco-arch';
+  else if (/bokeh|champagne/.test(text)) next.backgroundStyle = 'champagne-bokeh';
+  else if (/starry|constellation|night sky|ផ្កាយ/.test(text)) next.backgroundStyle = 'starry-constellation';
+  else if (/damask|brocade|ភ្ញី/.test(text)) next.backgroundStyle = 'damask-brocade';
+  else if (/watercolor|pastel wash|ពណ៌ទឹក/.test(text)) next.backgroundStyle = 'watercolor-wash';
+  else if (/marble|ថ្មម៉ាប/.test(text)) next.backgroundStyle = 'minimal-marble';
+  else if (/khmer silk|សូត្រខ្មែរ/.test(text)) next.backgroundStyle = 'khmer-silk';
   else if (/chinese silk|សូត្រចិន/.test(text)) next.backgroundStyle = 'chinese-silk';
   else if (/polka|dots|ចំណុច/.test(text)) next.backgroundStyle = 'pattern-dots';
   else if (/grid|ក្រឡា/.test(text)) next.backgroundStyle = 'pattern-grid';
@@ -1160,7 +1174,7 @@ Always reply with ONLY a valid JSON object:
   "imageTarget": "background" | "gallery" | "couple_photo" | null,
   "updateQuotes": { "quote_kh": "...", "quote_en": "..." } or null
 }
-Theme schema keys: concept ("khmer"|"chinese"|"modern"|"cute"|"cartoon"), primaryColor, accentColor, secondaryColor, bgColor, cardBgColor, textColor (all #RRGGBB), borderRadius (0..40), borderWidth (0..6), borderStyle ("solid"|"double"|"dashed"|"dotted"), backgroundStyle ("floral-glow"|"solid"|"gradient"|"pattern-dots"|"pattern-grid"|"khmer-silk"|"chinese-silk"), iconStyle ("animated-svg"|"gold-outline"|"pastel-pop"|"minimal-mono"), iconShape ("circle"|"rounded"|"diamond"|"pill"|"none"), animationLevel ("lively"|"normal"|"subtle"|"none"), fallingEffect ("petals"|"hearts"|"sparkles"|"lanterns"|"confetti"|"none"), galleryMode ("carousel"|"gallery"), galleryStyle ("classic-slide"|"coverflow-3d"|"polaroid-frame"|"luxury-gold-arch"|"card-stack"|"cube-3d"|"book-flip"|"story-reels"|"masonry"|"bento-grid"|"polaroid-wall"|"filmstrip"|"cinema-reel"|"magazine-spread"|"diamond-mosaic"|"accordion-strip").`;
+Theme schema keys: concept ("khmer"|"chinese"|"modern"|"cute"|"cartoon"), primaryColor, accentColor, secondaryColor, bgColor, cardBgColor, textColor (all #RRGGBB), borderRadius (0..40), borderWidth (0..6), borderStyle ("solid"|"double"|"dashed"|"dotted"), backgroundStyle ("floral-glow"|"solid"|"gradient"|"pattern-dots"|"pattern-grid"|"khmer-silk"|"chinese-silk"|"khmer-kbach-gold"|"angkor-lotus"|"botanical-leaves"|"sakura-blossom"|"art-deco-arch"|"champagne-bokeh"|"starry-constellation"|"damask-brocade"|"watercolor-wash"|"minimal-marble"), iconStyle ("animated-svg"|"gold-outline"|"pastel-pop"|"minimal-mono"), iconShape ("circle"|"rounded"|"diamond"|"pill"|"none"), animationLevel ("lively"|"normal"|"subtle"|"none"), fallingEffect ("petals"|"hearts"|"sparkles"|"lanterns"|"confetti"|"none"), galleryMode ("carousel"|"gallery"), galleryStyle ("classic-slide"|"coverflow-3d"|"polaroid-frame"|"luxury-gold-arch"|"card-stack"|"cube-3d"|"book-flip"|"story-reels"|"masonry"|"bento-grid"|"polaroid-wall"|"filmstrip"|"cinema-reel"|"magazine-spread"|"diamond-mosaic"|"accordion-strip").`;
 
   const recentHistory = Array.isArray(history) ? history.slice(-8) : [];
   const historyText = recentHistory.map(m => `${m.role === 'user' ? 'User' : 'Assistant'}: ${m.text}`).join('\n');

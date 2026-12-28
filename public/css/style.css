@@ -2485,6 +2485,69 @@ body.bg-style-custom-image.wedding-bg-pattern {
   background-attachment: fixed !important;
 }
 
+/* --- 10 Generated Luxury Wedding Backgrounds --- */
+body.bg-style-khmer-kbach-gold.wedding-bg-pattern {
+  background-color: var(--theme-bg) !important;
+  background-image: url('/images/backgrounds/khmer-kbach-gold.svg') !important;
+  background-size: 160px 160px !important;
+  background-repeat: repeat !important;
+}
+body.bg-style-angkor-lotus.wedding-bg-pattern {
+  background-color: var(--theme-bg) !important;
+  background-image: url('/images/backgrounds/angkor-lotus.svg') !important;
+  background-size: 180px 180px !important;
+  background-repeat: repeat !important;
+}
+body.bg-style-botanical-leaves.wedding-bg-pattern {
+  background-color: var(--theme-bg) !important;
+  background-image: url('/images/backgrounds/botanical-leaves.svg') !important;
+  background-size: 220px 220px !important;
+  background-repeat: repeat !important;
+}
+body.bg-style-sakura-blossom.wedding-bg-pattern {
+  background-color: var(--theme-bg) !important;
+  background-image: url('/images/backgrounds/sakura-blossom.svg') !important;
+  background-size: 200px 200px !important;
+  background-repeat: repeat !important;
+}
+body.bg-style-art-deco-arch.wedding-bg-pattern {
+  background-color: var(--theme-bg) !important;
+  background-image: url('/images/backgrounds/art-deco-arch.svg') !important;
+  background-size: 120px 120px !important;
+  background-repeat: repeat !important;
+}
+body.bg-style-champagne-bokeh.wedding-bg-pattern {
+  background-color: var(--theme-bg) !important;
+  background-image: url('/images/backgrounds/champagne-bokeh.svg') !important;
+  background-size: 320px 320px !important;
+  background-repeat: repeat !important;
+}
+body.bg-style-starry-constellation.wedding-bg-pattern {
+  background-color: var(--theme-bg) !important;
+  background-image: url('/images/backgrounds/starry-constellation.svg') !important;
+  background-size: 220px 220px !important;
+  background-repeat: repeat !important;
+}
+body.bg-style-damask-brocade.wedding-bg-pattern {
+  background-color: var(--theme-bg) !important;
+  background-image: url('/images/backgrounds/damask-brocade.svg') !important;
+  background-size: 160px 160px !important;
+  background-repeat: repeat !important;
+}
+body.bg-style-watercolor-wash.wedding-bg-pattern {
+  background-color: var(--theme-bg) !important;
+  background-image: url('/images/backgrounds/watercolor-wash.svg') !important;
+  background-size: cover !important;
+  background-position: center !important;
+  background-attachment: fixed !important;
+}
+body.bg-style-minimal-marble.wedding-bg-pattern {
+  background-color: var(--theme-bg) !important;
+  background-image: url('/images/backgrounds/minimal-marble.svg') !important;
+  background-size: 420px 420px !important;
+  background-repeat: repeat !important;
+}
+
 /* ---------- CONCEPTS (khmer, chinese, modern, cute, cartoon) ---------- */
 body.concept-khmer .cute-pastel-card,
 body.concept-khmer #welcome-khmer.pinterest-opening-poster {

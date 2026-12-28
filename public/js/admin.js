@@ -650,6 +650,10 @@ function updateThemeConfigPreview() {
 
   if (stage) {
     stage.style.backgroundColor = cfg.bgColor;
+    const svgBgSet = new Set([
+      'khmer-kbach-gold', 'angkor-lotus', 'botanical-leaves', 'sakura-blossom', 'art-deco-arch',
+      'champagne-bokeh', 'starry-constellation', 'damask-brocade', 'watercolor-wash', 'minimal-marble'
+    ]);
     if (cfg.backgroundStyle === 'pattern-dots') {
       stage.style.backgroundImage = `radial-gradient(${cfg.accentColor}55 1.5px, transparent 1.5px)`;
       stage.style.backgroundSize = '18px 18px';
@@ -659,6 +663,16 @@ function updateThemeConfigPreview() {
     } else if (cfg.backgroundStyle === 'gradient') {
       stage.style.backgroundImage = `linear-gradient(135deg, ${cfg.bgColor}, ${cfg.accentColor}30)`;
       stage.style.backgroundSize = 'cover';
+    } else if (svgBgSet.has(cfg.backgroundStyle)) {
+      stage.style.backgroundImage = `url('/images/backgrounds/${cfg.backgroundStyle}.svg')`;
+      stage.style.backgroundSize = cfg.backgroundStyle === 'watercolor-wash' ? 'cover' : '110px 110px';
+      stage.style.backgroundRepeat = cfg.backgroundStyle === 'watercolor-wash' ? 'no-repeat' : 'repeat';
+    } else if (cfg.backgroundStyle === 'khmer-silk') {
+      stage.style.backgroundImage = `url('/images/components/khmer-silk-bg.jpg')`;
+      stage.style.backgroundSize = 'cover';
+    } else if (cfg.backgroundStyle === 'chinese-silk') {
+      stage.style.backgroundImage = `url('/images/components/chinese-silk-bg.svg')`;
+      stage.style.backgroundSize = '120px auto';
     } else {
       stage.style.backgroundImage = 'none';
     }
