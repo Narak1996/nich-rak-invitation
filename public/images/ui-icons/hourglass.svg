@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  
+  <defs>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFF2B8"/>
+      <stop offset="48%" stop-color="#D9A84E"/>
+      <stop offset="100%" stop-color="#9A6B1E"/>
+    </linearGradient>
+    <linearGradient id="goldV" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFF4C6"/>
+      <stop offset="55%" stop-color="#D4A244"/>
+      <stop offset="100%" stop-color="#8C5E14"/>
+    </linearGradient>
+    <linearGradient id="emerald" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#357A56"/>
+      <stop offset="55%" stop-color="#1E4833"/>
+      <stop offset="100%" stop-color="#102B1D"/>
+    </linearGradient>
+    <linearGradient id="crimson" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF7A95"/>
+      <stop offset="55%" stop-color="#E13B5E"/>
+      <stop offset="100%" stop-color="#9E1B32"/>
+    </linearGradient>
+    <linearGradient id="cream" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFDF8"/>
+      <stop offset="100%" stop-color="#F3E4BE"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFE082" stop-opacity="0.7"/>
+      <stop offset="65%" stop-color="#D9A84E" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#D9A84E" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <style>
+    .sand { animation: sandDrop 2.4s ease-in-out infinite; }
+    .glint { animation: tw 2.2s ease-in-out infinite; transform-origin: 48px 16px; }
+    @keyframes sandDrop { 0%,100%{opacity:0.35;transform:translateY(-1px);} 50%{opacity:1;transform:translateY(2px);} }
+    @keyframes tw { 0%,100%{opacity:0.3;transform:scale(0.75);} 50%{opacity:1;transform:scale(1.25);} }
+  </style>
+  <circle cx="32" cy="32" r="24" fill="url(#halo)"/>
+  <rect x="16" y="10" width="32" height="5" rx="2.5" fill="url(#gold)" stroke="#8C5E14" stroke-width="1.2"/>
+  <rect x="16" y="49" width="32" height="5" rx="2.5" fill="url(#gold)" stroke="#8C5E14" stroke-width="1.2"/>
+  <path d="M20 15 H44 C44 25, 35 28, 35 32 C35 36, 44 39, 44 49 H20 C20 39, 29 36, 29 32 C29 28, 20 25, 20 15 Z" fill="url(#cream)" stroke="#D9A84E" stroke-width="1.6"/>
+  <path d="M24 20 H40 C38 25, 34 27, 32 29 C30 27, 26 25, 24 20 Z" fill="url(#gold)"/>
+  <path d="M23 47 C25 42, 29 40, 32 39 C35 40, 39 42, 41 47 Z" fill="url(#goldV)"/>
+  <line class="sand" x1="32" y1="29" x2="32" y2="41" stroke="#D9A84E" stroke-width="2" stroke-dasharray="2 2"/>
+  <path class="glint" d="M48 11 L49.2 14 L52.2 15.2 L49.2 16.4 L48 19.4 L46.8 16.4 L43.8 15.2 L46.8 14 Z" fill="#D9A84E"/>
+</svg>

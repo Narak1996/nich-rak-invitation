@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  
+  <defs>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFF2B8"/>
+      <stop offset="48%" stop-color="#D9A84E"/>
+      <stop offset="100%" stop-color="#9A6B1E"/>
+    </linearGradient>
+    <linearGradient id="goldV" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFF4C6"/>
+      <stop offset="55%" stop-color="#D4A244"/>
+      <stop offset="100%" stop-color="#8C5E14"/>
+    </linearGradient>
+    <linearGradient id="emerald" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#357A56"/>
+      <stop offset="55%" stop-color="#1E4833"/>
+      <stop offset="100%" stop-color="#102B1D"/>
+    </linearGradient>
+    <linearGradient id="crimson" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF7A95"/>
+      <stop offset="55%" stop-color="#E13B5E"/>
+      <stop offset="100%" stop-color="#9E1B32"/>
+    </linearGradient>
+    <linearGradient id="cream" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFDF8"/>
+      <stop offset="100%" stop-color="#F3E4BE"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFE082" stop-opacity="0.7"/>
+      <stop offset="65%" stop-color="#D9A84E" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#D9A84E" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <style>
+    .quill { animation: write 2.4s ease-in-out infinite; transform-origin: 24px 44px; }
+    .sp { animation: tw 2s ease-in-out infinite; transform-origin: 18px 20px; }
+    @keyframes write { 0%,100%{transform:rotate(-4deg) translate(0,0);} 50%{transform:rotate(5deg) translate(2px,-2px);} }
+    @keyframes tw { 0%,100%{opacity:0.3;transform:scale(0.75);} 50%{opacity:1;transform:scale(1.25);} }
+  </style>
+  <circle cx="32" cy="34" r="24" fill="url(#halo)"/>
+  <!-- Cream Wish Card -->
+  <rect x="12" y="24" width="32" height="26" rx="5" fill="url(#cream)" stroke="url(#gold)" stroke-width="1.8"/>
+  <line x1="18" y1="33" x2="36" y2="33" stroke="#D9A84E" stroke-width="2" stroke-linecap="round"/>
+  <line x1="18" y1="39" x2="31" y2="39" stroke="#D9A84E" stroke-width="2" stroke-linecap="round"/>
+  <!-- Animated Golden Feather Quill -->
+  <g class="quill">
+    <path d="M27 44 C31 32, 40 18, 53 12 C51 24, 44 35, 31 41 Z" fill="url(#gold)" stroke="#8C5E14" stroke-width="1.2"/>
+    <path d="M25 46 L50 15" stroke="#1E4833" stroke-width="1.6" stroke-linecap="round"/>
+  </g>
+  <path class="sp" d="M18 14 L19.2 17 L22.2 18.2 L19.2 19.4 L18 22.4 L16.8 19.4 L13.8 18.2 L16.8 17 Z" fill="#E13B5E"/>
+</svg>

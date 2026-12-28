@@ -696,7 +696,7 @@ function renderAgenda() {
       </div>
       <div class="bg-white/70 backdrop-blur-xl p-5 rounded-3xl border border-white/85 shadow-sm ring-1 ring-[#4E7D63]/15 flex-1 transition-all duration-300 hover:shadow-lg hover:bg-white/80">
         <div class="inline-flex items-center gap-1.5 px-3 py-0.5 bg-gradient-to-r from-[#1E4833] to-[#2D5A43] text-amber-200 text-xs font-bold rounded-full mb-2 shadow-2xs">
-          <span>🕒</span>
+          <img src="/images/ui-icons/clock-gold.svg" alt="" class="w-3.5 h-3.5 inline-block object-contain shrink-0">
           <span>${isKh ? toKhmerNumber(item.time) : item.time}</span>
         </div>
         <h4 class="text-base font-bold text-[#1E4833] mb-1 font-khmer-title">

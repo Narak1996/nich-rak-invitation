@@ -55,7 +55,7 @@
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
 
   <!-- Custom Stylesheet (with cache-busting version query) -->
-  <link rel="stylesheet" href="/css/style.css?v=20261228_creative_icons">
+  <link rel="stylesheet" href="/css/style.css?v=20261228_all_ui_icons">
 
   <!-- Critical Responsive Styles (Bypasses mobile browser cache) -->
   <style id="critical-responsive-overrides">
@@ -370,7 +370,7 @@
   <!-- ================= TOP-RIGHT MODERN SPINNING VINYL MUSIC PLAYER ================= -->
   <button id="cute-vinyl-music-btn" class="cute-floating-music" title="តន្ត្រីមង្គលការ / Wedding Music" onclick="toggleMusic()">
     <div class="cute-vinyl-disc">
-      <span class="text-[11px]">🎵</span>
+      <img src="/images/ui-icons/music-note.svg" alt="Music" class="w-5 h-5 object-contain">
     </div>
     <div class="cute-music-pill-text flex flex-col text-left pr-1">
       <span class="text-[10px] font-bold text-[#1E4833] leading-none">Wedding Music</span>
@@ -466,7 +466,7 @@
 
               <!-- Center Pulsing Heart / Ring Interlocking Connector (Positioned at exact mathematical center) -->
               <div class="cover-couple-connector" style="position: absolute !important; top: 50% !important; left: 50% !important; transform: translate(-50%, -50%) !important; -webkit-transform: translate(-50%, -50%) !important;" title="Forever in Love">
-                <span>💍</span>
+                <img src="/images/khmer-icons/ring-crest.svg?v=20261228_v2" alt="Wedding Rings" class="w-7 h-7 object-contain">
               </div>
 
             </div>
@@ -508,25 +508,25 @@
     <!-- ================= 2. MODERN NATURE COUNTDOWN PILL ================= -->
     <section id="countdown-section" class="mb-10 text-center reveal-on-scroll">
       <div class="cute-live-countdown">
-        <span class="text-sm">⏳</span>
+        <img src="/images/ui-icons/hourglass.svg" alt="Countdown" class="ui-svg-icon w-6 h-6">
         
         <div class="cute-cd-unit">
           <span id="cd-days" class="cute-cd-num">00</span>
           <span class="cute-cd-lbl" data-kh="ថ្ងៃ" data-en="Days">ថ្ងៃ</span>
         </div>
-        <span class="cute-cd-dot">🌿</span>
+        <span class="cute-cd-spark" aria-hidden="true">✦</span>
 
         <div class="cute-cd-unit">
           <span id="cd-hours" class="cute-cd-num">00</span>
           <span class="cute-cd-lbl" data-kh="ម៉ោង" data-en="Hours">ម៉ោង</span>
         </div>
-        <span class="cute-cd-dot">🌿</span>
+        <span class="cute-cd-spark" aria-hidden="true">✦</span>
 
         <div class="cute-cd-unit">
           <span id="cd-minutes" class="cute-cd-num">00</span>
           <span class="cute-cd-lbl" data-kh="នាទី" data-en="Mins">នាទី</span>
         </div>
-        <span class="cute-cd-dot">🌿</span>
+        <span class="cute-cd-spark" aria-hidden="true">✦</span>
 
         <div class="cute-cd-unit">
           <span id="cd-seconds" class="cute-cd-num text-[#4E7D63]">00</span>
@@ -539,7 +539,7 @@
     <section id="hero-section" class="text-center mb-12 reveal-on-scroll">
       <!-- Section Header Pill -->
       <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/75 backdrop-blur-md border border-white/85 shadow-xs text-[11px] font-bold text-[#1E4833] uppercase tracking-wider mb-2">
-        <span>🌿</span>
+        <img src="/images/ui-icons/love-story.svg" alt="" class="ui-svg-icon w-5 h-5">
         <span id="hero-motif-text" data-kh="ដំណើរនៃសេចក្តីស្រឡាញ់" data-en="Our Love Story">ដំណើរនៃសេចក្តីស្រឡាញ់ • OUR LOVE STORY</span>
       </div>
 
@@ -569,7 +569,7 @@
           <!-- Polaroid Handwritten Caption -->
           <div class="polaroid-caption mt-3 flex items-center justify-between px-1">
             <span class="font-en-script text-xl sm:text-2xl text-[#1E4833]">Chan Narak & Neat Sreynich</span>
-            <span class="text-xs text-[#4E7D63] font-khmer-body font-semibold">Forever & Always 💍</span>
+            <span class="inline-flex items-center gap-1 text-xs text-[#4E7D63] font-khmer-body font-semibold">Forever & Always <img src="/images/khmer-icons/ring-crest.svg?v=20261228_v2" alt="" class="ui-svg-icon w-4 h-4"></span>
           </div>
         </div>
       </div>
@@ -577,7 +577,7 @@
       <!-- Interactive Send Love Button -->
       <div class="my-5 flex flex-col items-center">
         <button id="btn-send-love" type="button" onclick="sendLoveReaction(event)" class="btn-send-love-heart group">
-          <span class="text-lg group-hover:scale-125 transition-transform">💚</span>
+          <img src="/images/ui-icons/heart-pulse.svg" alt="" class="ui-svg-icon w-6 h-6 group-hover:scale-125 transition-transform">
           <span class="font-khmer-title text-xs">ផ្ញើក្តីស្រឡាញ់ (Send Love)</span>
           <span id="love-counter-badge" class="px-2.5 py-0.5 rounded-full bg-white/25 text-[11px] font-bold text-white shadow-inner">
             ❤️ 1,280
@@ -653,9 +653,12 @@
     <!-- ================= 5. AGENDA & CEREMONY SCHEDULE ================= -->
     <section id="ceremony-section" class="cute-pastel-card mb-10 text-center reveal-on-scroll">
       <div class="text-center mb-7">
-        <span class="text-xs uppercase tracking-widest text-[#4E7D63] font-bold block mb-1" data-kh="លំដាប់លំដោយ" data-en="Program Schedule">
-          🌸 កម្មវិធីសិរីមង្គល 🌸
-        </span>
+        <div class="inline-flex items-center gap-1.5 mb-1">
+          <img src="/images/ui-icons/calendar-gold.svg" alt="" class="ui-svg-icon w-5 h-5">
+          <span class="text-xs uppercase tracking-widest text-[#4E7D63] font-bold" data-kh="លំដាប់លំដោយ" data-en="Program Schedule">
+            កម្មវិធីសិរីមង្គល
+          </span>
+        </div>
         <h3 class="font-khmer-title text-2xl text-[#1E4833]" data-kh="កម្មវិធីមង្គលការ" data-en="Wedding Agenda">
           កម្មវិធីមង្គលការ
         </h3>
@@ -670,8 +673,8 @@
     <!-- ================= 6. EVENT DATE & VENUE SHOWCASE ================= -->
     <section id="venue-section" class="cute-pastel-card mb-10 text-center reveal-on-scroll">
 
-      <div class="w-14 h-14 rounded-full bg-gradient-to-br from-[#FFF0F3] to-[#FFE4E9] border-2 border-[#FF8BA7] flex items-center justify-center mx-auto mb-3 shadow-sm ring-4 ring-[#FF8BA7]/15">
-        <span class="text-2xl">📍</span>
+      <div class="agenda-icon-medallion w-16 h-16 mx-auto mb-3">
+        <img src="/images/ui-icons/venue-pin.svg" alt="Venue Location" class="w-11 h-11 object-contain">
       </div>
 
       <h3 class="font-khmer-title text-xl sm:text-2xl text-[#1E4833] mb-2" data-kh="កាលបរិច្ឆេទ និងទីតាំង" data-en="Date & Venue">
@@ -733,9 +736,12 @@
     <!-- ================= 7. PRE-WEDDING PHOTO GALLERY ================= -->
     <section id="gallery-section" class="cute-pastel-card mb-12 text-center reveal-on-scroll">
       <div class="text-center mb-7">
-        <span class="text-xs uppercase tracking-widest text-[#4E7D63] font-bold block mb-1" data-kh="អនុស្សាវរីយ៍" data-en="Sweet Memories">
-          📸 កម្រងរូបថតផ្អែមល្ហែម 📸
-        </span>
+        <div class="inline-flex items-center gap-1.5 mb-1">
+          <img src="/images/ui-icons/camera-gold.svg" alt="" class="ui-svg-icon w-5 h-5">
+          <span class="text-xs uppercase tracking-widest text-[#4E7D63] font-bold" data-kh="អនុស្សាវរីយ៍" data-en="Sweet Memories">
+            កម្រងរូបថតផ្អែមល្ហែម
+          </span>
+        </div>
         <h3 class="font-khmer-title text-2xl text-[#1E4833]" data-kh="កម្រងរូបភាពអនុស្សាវរីយ៍" data-en="Photo Gallery">
           កម្រងរូបភាពអនុស្សាវរីយ៍
         </h3>
@@ -772,8 +778,9 @@
       <!-- Video Embed (Optional) -->
       <div id="video-container" class="mt-8 cute-pastel-card p-4 sm:p-5 hidden">
         <div class="flex items-center justify-between mb-3 px-1">
-          <h4 class="font-khmer-title text-sm text-[#1E4833] flex items-center gap-1.5" data-kh="🎬 វីដេអូអនុស្សាវរីយ៍ (Our Story)" data-en="🎬 Love Story Video">
-            🎬 វីដេអូអនុស្សាវរីយ៍ (Our Story)
+          <h4 class="font-khmer-title text-sm text-[#1E4833] flex items-center gap-1.5">
+            <img src="/images/ui-icons/video-reel.svg" alt="" class="ui-svg-icon w-5 h-5">
+            <span data-kh="វីដេអូអនុស្សាវរីយ៍ (Our Story)" data-en="Love Story Video">វីដេអូអនុស្សាវរីយ៍ (Our Story)</span>
           </h4>
           <button id="btn-toggle-video-aspect" onclick="toggleVideoAspect()" class="text-[11px] font-bold px-3 py-1 rounded-full bg-white text-[#1E4833] border border-[#FF8BA7]/40 transition cursor-pointer shadow-2xs flex items-center gap-1" title="ប្តូរទំហំវីដេអូ">
             <span id="video-aspect-label">📱 ទំហំវែង (Tall)</span>
@@ -788,8 +795,8 @@
     <!-- ================= 8. DIGITAL GIFTING SECTION (KHQR) ================= -->
     <section id="digital-gift-section" class="cute-pastel-card mb-10 text-center reveal-on-scroll">
 
-      <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-gradient-to-br from-[#FFF0F3] to-[#FFE4E9] border-2 border-[#FF8BA7] flex items-center justify-center mx-auto mb-2.5 shadow-sm ring-4 ring-[#FF8BA7]/15">
-        <span class="text-xl sm:text-2xl">🎁</span>
+      <div class="agenda-icon-medallion w-16 h-16 mx-auto mb-3">
+        <img src="/images/khmer-icons/gift-tray.svg?v=20261228_v2" alt="Digital Gift" class="w-11 h-11 object-contain">
       </div>
 
       <h3 id="gift-title" class="font-khmer-title text-xl sm:text-2xl text-[#1E4833] mb-1.5">
@@ -848,9 +855,12 @@
     <section id="rsvp-section" class="cute-pastel-card mb-10 reveal-on-scroll">
 
       <div class="text-center mb-6">
-        <span class="text-xs uppercase tracking-widest text-[#4E7D63] font-bold block mb-1" data-kh="ការឆ្លើយតប" data-en="RSVP">
-          🌿 ការឆ្លើយតបវត្តមាន 🌿
-        </span>
+        <div class="inline-flex items-center gap-1.5 mb-1">
+          <img src="/images/ui-icons/rsvp-seal.svg" alt="" class="ui-svg-icon w-5 h-5">
+          <span class="text-xs uppercase tracking-widest text-[#4E7D63] font-bold" data-kh="ការឆ្លើយតប" data-en="RSVP">
+            ការឆ្លើយតបវត្តមាន
+          </span>
+        </div>
         <h3 class="font-khmer-title text-2xl text-[#1E4833]" data-kh="ឆ្លើយតបការចូលរួម" data-en="Confirm Your Attendance">
           ឆ្លើយតបការចូលរួម
         </h3>
@@ -893,7 +903,7 @@
 
         <!-- Submit Button -->
         <button type="submit" class="w-full py-3.5 bg-gradient-to-r from-[#1E4833] via-[#2D5A43] to-[#1E4833] hover:from-[#163626] hover:to-[#224835] text-white border border-[#C5A059]/50 rounded-2xl text-sm font-bold shadow-lg transition-all duration-300 hover:scale-[1.02] active:scale-98 flex items-center justify-center gap-2 cursor-pointer">
-          <span class="text-base">🌿</span>
+          <img src="/images/ui-icons/rsvp-seal.svg" alt="" class="ui-svg-icon w-5 h-5">
           <span data-kh="បញ្ជាក់ការចូលរួម (Submit RSVP)" data-en="Submit RSVP">បញ្ជាក់ការចូលរួម (Submit RSVP)</span>
         </button>
       </form>
@@ -902,9 +912,12 @@
     <!-- ================= 10. WISHES GUESTBOOK WALL ================= -->
     <section id="guestbook-section" class="cute-pastel-card mb-12 text-center reveal-on-scroll">
       <div class="text-center mb-6">
-        <span class="text-xs uppercase tracking-widest text-[#4E7D63] font-bold block mb-1" data-kh="ពាក្យជូនពរ" data-en="Guest Wishes">
-          ✍️ ពាក្យជូនពរពីភ្ញៀវកិត្តិយស ✍️
-        </span>
+        <div class="inline-flex items-center gap-1.5 mb-1">
+          <img src="/images/ui-icons/wish-quill.svg" alt="" class="ui-svg-icon w-5 h-5">
+          <span class="text-xs uppercase tracking-widest text-[#4E7D63] font-bold" data-kh="ពាក្យជូនពរ" data-en="Guest Wishes">
+            ពាក្យជូនពរពីភ្ញៀវកិត្តិយស
+          </span>
+        </div>
         <h3 class="font-khmer-title text-2xl text-[#1E4833]" data-kh="សៀវភៅជូនពរឌីជីថល" data-en="Wishes Guestbook">
           សៀវភៅជូនពរឌីជីថល
         </h3>
@@ -918,7 +931,7 @@
           </div>
           <textarea id="wish-message" rows="2" required placeholder="សរសេរសារជូនពរនៅទីនេះ..." class="w-full px-3.5 py-2.5 text-xs rounded-2xl border border-[#E5D5BC] bg-white text-[#2C2420] focus:outline-none focus:border-[#4E7D63] focus:ring-2 focus:ring-[#4E7D63]/15"></textarea>
           <button type="submit" class="w-full py-2.5 bg-gradient-to-r from-[#1E4833] to-[#2D5A43] hover:from-[#163626] text-white border border-[#C5A059]/40 rounded-2xl text-xs font-bold shadow-md transition active:scale-98 cursor-pointer flex items-center justify-center gap-1.5">
-            <span>💌</span>
+            <img src="/images/ui-icons/wish-quill.svg" alt="" class="ui-svg-icon w-5 h-5">
             <span>ផ្ញើសារជូនពរ (Send Wish)</span>
           </button>
         </form>
@@ -953,31 +966,31 @@
   <!-- ================= MODERN NATURE FLOATING BOTTOM NAVIGATION DOCK ================= -->
   <nav id="bottom-nav-dock" class="fixed bottom-3.5 left-1/2 -translate-x-1/2 z-[100] bg-white/94 backdrop-blur-md border border-[#4E7D63]/35 shadow-2xl rounded-full py-2 px-3 sm:px-4 flex items-center gap-1.5 sm:gap-2.5 transition-all duration-300 pointer-events-auto">
     <a href="#opening-cover-section" class="bottom-nav-item flex flex-col items-center justify-center rounded-full text-[10px] sm:text-xs font-bold text-[#5D544E] hover:text-[#1E4833] transition px-2 py-1" title="គម្រប (Cover)">
-      <span class="text-base sm:text-lg">💌</span>
+      <span class="bottom-nav-icon-wrap"><img src="/images/ui-icons/cover-envelope.svg" alt="" class="bottom-nav-icon"></span>
       <span class="text-[10px] sm:text-[11px] leading-tight font-bold">គម្រប</span>
     </a>
     <a href="#hero-section" class="bottom-nav-item flex flex-col items-center justify-center rounded-full text-[10px] sm:text-xs font-bold text-[#5D544E] hover:text-[#1E4833] transition px-2 py-1" title="គូស្នេហ៍">
-      <span class="text-base sm:text-lg">💑</span>
+      <span class="bottom-nav-icon-wrap"><img src="/images/ui-icons/love-story.svg" alt="" class="bottom-nav-icon"></span>
       <span class="text-[10px] sm:text-[11px] leading-tight font-bold">គូស្នេហ៍</span>
     </a>
     <a href="#ceremony-section" class="bottom-nav-item flex flex-col items-center justify-center rounded-full text-[10px] sm:text-xs font-bold text-[#5D544E] hover:text-[#1E4833] transition px-2 py-1" title="កម្មវិធី">
-      <span class="text-base sm:text-lg">📅</span>
+      <span class="bottom-nav-icon-wrap"><img src="/images/ui-icons/calendar-gold.svg" alt="" class="bottom-nav-icon"></span>
       <span class="text-[10px] sm:text-[11px] leading-tight font-bold">កម្មវិធី</span>
     </a>
     <a href="#venue-section" class="bottom-nav-item flex flex-col items-center justify-center rounded-full text-[10px] sm:text-xs font-bold text-[#5D544E] hover:text-[#1E4833] transition px-2 py-1" title="ទីតាំង">
-      <span class="text-base sm:text-lg">📍</span>
+      <span class="bottom-nav-icon-wrap"><img src="/images/ui-icons/venue-pin.svg" alt="" class="bottom-nav-icon"></span>
       <span class="text-[10px] sm:text-[11px] leading-tight font-bold">ទីតាំង</span>
     </a>
     <a href="#gallery-section" class="bottom-nav-item flex flex-col items-center justify-center rounded-full text-[10px] sm:text-xs font-bold text-[#5D544E] hover:text-[#1E4833] transition px-2 py-1" title="រូបភាព">
-      <span class="text-base sm:text-lg">📷</span>
+      <span class="bottom-nav-icon-wrap"><img src="/images/ui-icons/camera-gold.svg" alt="" class="bottom-nav-icon"></span>
       <span class="text-[10px] sm:text-[11px] leading-tight font-bold">រូបភាព</span>
     </a>
     <a href="#digital-gift-section" class="bottom-nav-item flex flex-col items-center justify-center rounded-full text-[10px] sm:text-xs font-bold text-[#5D544E] hover:text-[#1E4833] transition px-2 py-1" title="ចងដៃ">
-      <span class="text-base sm:text-lg">🎁</span>
+      <span class="bottom-nav-icon-wrap"><img src="/images/khmer-icons/gift-tray.svg?v=20261228_v2" alt="" class="bottom-nav-icon"></span>
       <span class="text-[10px] sm:text-[11px] leading-tight font-bold">ចងដៃ</span>
     </a>
     <a href="#rsvp-section" class="bottom-nav-item nav-rsvp-btn flex flex-col items-center justify-center rounded-full text-[10px] sm:text-xs font-bold text-white transition shadow-sm px-3 py-1" title="RSVP">
-      <span class="text-base sm:text-lg">🌿</span>
+      <span class="bottom-nav-icon-wrap"><img src="/images/ui-icons/rsvp-seal.svg" alt="" class="bottom-nav-icon"></span>
       <span class="text-[10px] sm:text-[11px] leading-tight font-bold">RSVP</span>
     </a>
   </nav>
@@ -1032,6 +1045,6 @@
   <!-- Interactive Blossom Bloom & Fairy Trail Engine -->
   <script src="/js/blossom-fx.js?v=20261027_blossom"></script>
   <!-- Main Invitation Logic (with cache-busting version query) -->
-  <script src="/js/invitation.js?v=20261228_creative_icons"></script>
+  <script src="/js/invitation.js?v=20261228_all_ui_icons"></script>
 </body>
 </html>

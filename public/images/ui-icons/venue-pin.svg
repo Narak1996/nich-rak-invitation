@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  
+  <defs>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFF2B8"/>
+      <stop offset="48%" stop-color="#D9A84E"/>
+      <stop offset="100%" stop-color="#9A6B1E"/>
+    </linearGradient>
+    <linearGradient id="goldV" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFF4C6"/>
+      <stop offset="55%" stop-color="#D4A244"/>
+      <stop offset="100%" stop-color="#8C5E14"/>
+    </linearGradient>
+    <linearGradient id="emerald" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#357A56"/>
+      <stop offset="55%" stop-color="#1E4833"/>
+      <stop offset="100%" stop-color="#102B1D"/>
+    </linearGradient>
+    <linearGradient id="crimson" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF7A95"/>
+      <stop offset="55%" stop-color="#E13B5E"/>
+      <stop offset="100%" stop-color="#9E1B32"/>
+    </linearGradient>
+    <linearGradient id="cream" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFDF8"/>
+      <stop offset="100%" stop-color="#F3E4BE"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFE082" stop-opacity="0.7"/>
+      <stop offset="65%" stop-color="#D9A84E" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#D9A84E" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <style>
+    .pin { animation: pinFloat 2.6s ease-in-out infinite; transform-origin: 32px 46px; }
+    .ring { animation: radar 2.4s ease-out infinite; transform-origin: 32px 52px; }
+    @keyframes pinFloat { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-3.5px);} }
+    @keyframes radar { 0%{opacity:0.9;transform:scale(0.6);} 100%{opacity:0;transform:scale(1.45);} }
+  </style>
+  <ellipse class="ring" cx="32" cy="52" rx="14" ry="5" fill="none" stroke="#D9A84E" stroke-width="2"/>
+  <ellipse cx="32" cy="52" rx="9" ry="3.2" fill="#1E4833" opacity="0.22"/>
+  <g class="pin">
+    <path d="M32 9 C20.5 9, 13 17.5, 13 27.5 C13 39.5, 32 51, 32 51 C32 51, 51 39.5, 51 27.5 C51 17.5, 43.5 9, 32 9 Z" fill="url(#emerald)" stroke="url(#gold)" stroke-width="2.4"/>
+    <circle cx="32" cy="27" r="9.5" fill="url(#cream)" stroke="#D9A84E" stroke-width="1.5"/>
+    <path d="M32 21 L34 25 L38 27 L34 29 L32 33 L30 29 L26 27 L30 25 Z" fill="url(#crimson)"/>
+  </g>
+</svg>

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  
+  <defs>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFF2B8"/>
+      <stop offset="48%" stop-color="#D9A84E"/>
+      <stop offset="100%" stop-color="#9A6B1E"/>
+    </linearGradient>
+    <linearGradient id="goldV" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFF4C6"/>
+      <stop offset="55%" stop-color="#D4A244"/>
+      <stop offset="100%" stop-color="#8C5E14"/>
+    </linearGradient>
+    <linearGradient id="emerald" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#357A56"/>
+      <stop offset="55%" stop-color="#1E4833"/>
+      <stop offset="100%" stop-color="#102B1D"/>
+    </linearGradient>
+    <linearGradient id="crimson" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF7A95"/>
+      <stop offset="55%" stop-color="#E13B5E"/>
+      <stop offset="100%" stop-color="#9E1B32"/>
+    </linearGradient>
+    <linearGradient id="cream" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFDF8"/>
+      <stop offset="100%" stop-color="#F3E4BE"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFE082" stop-opacity="0.7"/>
+      <stop offset="65%" stop-color="#D9A84E" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#D9A84E" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <style>
+    .h1 { animation: beat 2.2s ease-in-out infinite; transform-origin: 26px 34px; }
+    .h2 { animation: beat 2.2s ease-in-out 0.35s infinite; transform-origin: 40px 36px; }
+    .sp { animation: sp 2s ease-in-out infinite; transform-origin: 32px 15px; }
+    @keyframes beat { 0%,100%{transform:scale(1);} 25%{transform:scale(1.09);} 45%{transform:scale(0.98);} }
+    @keyframes sp { 0%,100%{opacity:0.35;transform:scale(0.75);} 50%{opacity:1;transform:scale(1.25);} }
+  </style>
+  <circle cx="32" cy="34" r="23" fill="url(#halo)"/>
+  <path class="h1" d="M26 49 C14 40, 10 31, 14 23 C17 17, 24 18, 26 24 C28 18, 35 17, 38 23 C42 31, 38 40, 26 49 Z" fill="url(#emerald)" stroke="#D9A84E" stroke-width="1.5"/>
+  <path class="h2" d="M39 50 C29 42, 26 34, 29 27 C32 22, 37 23, 39 28 C41 23, 46 22, 49 27 C52 34, 49 42, 39 50 Z" fill="url(#crimson)" stroke="#FFF2B8" stroke-width="1.4"/>
+  <path class="sp" d="M32 9 L33.3 12.2 L36.5 13.5 L33.3 14.8 L32 18 L30.7 14.8 L27.5 13.5 L30.7 12.2 Z" fill="#D9A84E"/>
+</svg>

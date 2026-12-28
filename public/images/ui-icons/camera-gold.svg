@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  
+  <defs>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFF2B8"/>
+      <stop offset="48%" stop-color="#D9A84E"/>
+      <stop offset="100%" stop-color="#9A6B1E"/>
+    </linearGradient>
+    <linearGradient id="goldV" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFF4C6"/>
+      <stop offset="55%" stop-color="#D4A244"/>
+      <stop offset="100%" stop-color="#8C5E14"/>
+    </linearGradient>
+    <linearGradient id="emerald" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#357A56"/>
+      <stop offset="55%" stop-color="#1E4833"/>
+      <stop offset="100%" stop-color="#102B1D"/>
+    </linearGradient>
+    <linearGradient id="crimson" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF7A95"/>
+      <stop offset="55%" stop-color="#E13B5E"/>
+      <stop offset="100%" stop-color="#9E1B32"/>
+    </linearGradient>
+    <linearGradient id="cream" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFDF8"/>
+      <stop offset="100%" stop-color="#F3E4BE"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFE082" stop-opacity="0.7"/>
+      <stop offset="65%" stop-color="#D9A84E" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#D9A84E" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <style>
+    .flash { animation: flash 2.6s ease-in-out infinite; transform-origin: 48px 18px; }
+    .lens { animation: pulse 3s ease-in-out infinite; transform-origin: 32px 36px; }
+    @keyframes flash { 0%,70%,100%{opacity:0.25;transform:scale(0.75);} 85%{opacity:1;transform:scale(1.35);} }
+    @keyframes pulse { 0%,100%{transform:scale(1);} 50%{transform:scale(1.06);} }
+  </style>
+  <circle cx="32" cy="34" r="24" fill="url(#halo)"/>
+  <path d="M22 22 L25.5 16 H38.5 L42 22 Z" fill="url(#gold)" stroke="#8C5E14" stroke-width="1.2"/>
+  <rect x="11" y="21" width="42" height="29" rx="7" fill="url(#emerald)" stroke="url(#gold)" stroke-width="2"/>
+  <g class="lens">
+    <circle cx="32" cy="35.5" r="10.5" fill="url(#gold)" stroke="#8C5E14" stroke-width="1.2"/>
+    <circle cx="32" cy="35.5" r="7.2" fill="#102B1D"/>
+    <circle cx="29.5" cy="33" r="2.2" fill="#FFF8DC" opacity="0.85"/>
+  </g>
+  <circle cx="46" cy="27" r="2.2" fill="url(#crimson)"/>
+  <path class="flash" d="M48 12 L49.5 15.5 L53 17 L49.5 18.5 L48 22 L46.5 18.5 L43 17 L46.5 15.5 Z" fill="#FFB800"/>
+</svg>
