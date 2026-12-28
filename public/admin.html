@@ -512,98 +512,6 @@
               </div>
             </div>
 
-            <!-- 0. AI Theme Agent Prompt Box -->
-            <div class="p-4 rounded-2xl bg-gradient-to-br from-[#1E4833] via-[#25543D] to-[#163626] text-white shadow-md border border-[#C5A059]/60 space-y-3">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
-                  <span class="w-7 h-7 rounded-full bg-[#C5A059]/25 border border-[#C5A059]/70 flex items-center justify-center text-sm">✨</span>
-                  <div>
-                    <h4 class="font-bold text-xs text-[#FFF2B8] tracking-wide">AI Wedding & Theme Assistant — ជជែកសួរ ឬបញ្ជា AI ប្តូររចនាបថ</h4>
-                    <p class="text-[10px] text-white/75">សួរសំណួរអំពីការរចនា ពាក្យស្លោក ឬបញ្ជាឱ្យ AI ប្តូរ Theme ជាភាសាខ្មែរ ឬអង់គ្លេស</p>
-                  </div>
-                </div>
-                <div class="flex items-center gap-1.5">
-                  <span id="ai-theme-provider-badge" class="px-2.5 py-0.5 rounded-full bg-white/15 border border-white/20 text-[10px] font-semibold text-[#FFF2B8]">
-                    🤖 Ready
-                  </span>
-                  <button type="button" id="btn-toggle-ai-key-drawer" class="px-2.5 py-0.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/25 text-[10px] font-semibold text-white transition cursor-pointer" title="Connect Gemini API Key">
-                    🔑 Gemini Key
-                  </button>
-                </div>
-              </div>
-
-              <!-- Collapsible In-App Gemini API Key Settings (No Vercel Env Needed) -->
-              <div id="ai-key-drawer" class="hidden p-3 rounded-xl bg-black/25 border border-[#C5A059]/40 space-y-2">
-                <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                  <span class="font-bold text-[#FFF2B8]">🔑 ភ្ជាប់ Gemini API Key ដោយផ្ទាល់ក្នុង App (មិនចាំបាច់ Vercel Env)</span>
-                  <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-[#F7E8C8] underline hover:text-white text-[10px]">
-                    យក API Key ឥតគិតថ្លៃពី Google AI Studio ↗
-                  </a>
-                </div>
-                <div class="flex flex-col sm:flex-row gap-2">
-                  <input type="password" id="ai-gemini-key-input" placeholder="AIzaSy..." autocomplete="off" class="flex-1 px-3 py-1.5 text-xs rounded-lg bg-white/95 text-[#2C2420] border border-[#C5A059]/50 focus:outline-none">
-                  <select id="ai-gemini-model-select" class="px-2.5 py-1.5 text-xs rounded-lg bg-white/95 text-[#2C2420] border border-[#C5A059]/50 focus:outline-none">
-                    <option value="gemini-2.5-flash">gemini-2.5-flash</option>
-                    <option value="gemini-2.0-flash">gemini-2.0-flash</option>
-                  </select>
-                  <button type="button" id="btn-save-ai-key" class="px-3 py-1.5 rounded-lg bg-[#D4AF37] hover:bg-[#E5C384] text-[#1E4833] text-xs font-bold transition cursor-pointer shrink-0">💾 Save Key</button>
-                  <button type="button" id="btn-clear-ai-key" class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition cursor-pointer shrink-0" title="Clear Key">🗑️</button>
-                </div>
-                <p id="ai-key-status-note" class="text-[10px] text-white/75">Key ត្រូវបានរក្សាទុកដោយសុវត្ថិភាពក្នុង Admin Browser &amp; Server (មិនបង្ហាញដល់ភ្ញៀវ និងមិន Commit ចូល GitHub)។</p>
-              </div>
-
-              <!-- Conversational AI Chat Thread -->
-              <div id="ai-chat-thread" class="hidden max-h-80 overflow-y-auto space-y-2 p-2.5 rounded-xl bg-black/20 border border-white/15 text-xs"></div>
-
-              <!-- Reference Image Attachment Preview -->
-              <div id="ai-ref-preview-wrap" class="hidden flex items-center gap-2 px-2.5 py-1.5 rounded-xl bg-black/25 border border-[#C5A059]/40 text-[11px] w-fit">
-                <img id="ai-ref-preview-img" src="" alt="Ref" class="w-8 h-8 rounded-lg object-cover border border-white/40">
-                <span class="text-[#FFF2B8] font-semibold">📎 Reference image attached</span>
-                <button type="button" id="btn-ai-clear-ref" class="text-white/75 hover:text-white font-bold px-1 cursor-pointer" title="Remove">✕</button>
-              </div>
-
-              <div class="flex flex-col sm:flex-row gap-2">
-                <label class="px-3 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-bold flex items-center justify-center cursor-pointer shrink-0 transition" title="ភ្ជាប់រូបភាពគំរូ (Attach Reference Image for Gemini Vision)">
-                  <span>📎</span>
-                  <input type="file" id="ai-ref-image-input" accept="image/*" class="hidden">
-                </label>
-                <input
-                  type="text"
-                  id="ai-theme-prompt-input"
-                  placeholder="ឧ. ស្បែកផ្កាឈូកគួរឱ្យស្រឡាញ់ ជ្រុងមូល មានបេះដូងធ្លាក់ ឬ Dark royal navy gold with diamond icons..."
-                  class="flex-1 px-3.5 py-2.5 text-xs rounded-xl bg-white/95 text-[#2C2420] placeholder-[#7A6F68] border border-[#C5A059]/50 focus:outline-none focus:ring-2 focus:ring-[#C5A059]"
-                >
-                <button
-                  type="button"
-                  id="btn-ai-theme-generate"
-                  class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#C5A059] hover:from-[#E5C384] hover:to-[#D4AF37] text-[#1E4833] font-bold text-xs shadow-sm transition cursor-pointer shrink-0 flex items-center justify-center gap-1.5"
-                >
-                  <span>✨ Send</span>
-                </button>
-              </div>
-
-              <!-- Quick AI Prompt Chips -->
-              <div class="flex flex-wrap gap-1.5">
-                <button type="button" class="ai-prompt-chip px-2.5 py-1 rounded-full bg-white/12 hover:bg-white/22 border border-white/20 text-[10px] font-semibold text-white transition cursor-pointer" data-prompt="Cute pastel sakura pink wedding, extra round corners, dashed border, hearts falling, lively animation">🌸 Cute Sakura Pink</button>
-                <button type="button" class="ai-prompt-chip px-2.5 py-1 rounded-full bg-white/12 hover:bg-white/22 border border-white/20 text-[10px] font-semibold text-white transition cursor-pointer" data-prompt="Dark royal midnight navy and gold gala, diamond icons, gradient background, sparkles falling">🌙 Midnight Gold</button>
-                <button type="button" class="ai-prompt-chip px-2.5 py-1 rounded-full bg-white/12 hover:bg-white/22 border border-white/20 text-[10px] font-semibold text-white transition cursor-pointer" data-prompt="Traditional Chinese imperial crimson and gold wedding, double border, chinese silk, lanterns falling">囍 Chinese Silk</button>
-                <button type="button" class="ai-prompt-chip px-2.5 py-1 rounded-full bg-white/12 hover:bg-white/22 border border-white/20 text-[10px] font-semibold text-white transition cursor-pointer" data-prompt="Playful cartoon wedding, bold thick borders, colorful polka dots, confetti falling, lively animation">🎨 Cartoon Pop</button>
-                <button type="button" class="ai-prompt-chip px-2.5 py-1 rounded-full bg-white/12 hover:bg-white/22 border border-white/20 text-[10px] font-semibold text-white transition cursor-pointer" data-prompt="Clean modern minimalist editorial wedding, sharp corners, thin border, grid background, mono icons, subtle animation">🤍 Minimal Modern</button>
-                <button type="button" class="ai-prompt-chip px-2.5 py-1 rounded-full bg-white/12 hover:bg-white/22 border border-white/20 text-[10px] font-semibold text-white transition cursor-pointer" data-prompt="Royal Khmer traditional emerald green and gold, khmer silk background, petals falling">🪷 Royal Khmer</button>
-                <button type="button" class="ai-prompt-chip px-2.5 py-1 rounded-full bg-[#D4AF37]/25 hover:bg-[#D4AF37]/40 border border-[#D4AF37]/60 text-[10px] font-bold text-[#FFF2B8] transition cursor-pointer" data-prompt="Design a luxury Khmer emerald and gold floral wedding background image">🖼️ Design Background</button>
-              </div>
-
-              <!-- AI Agent Response Banner -->
-              <div id="ai-theme-response-box" class="hidden p-2.5 rounded-xl bg-black/25 border border-[#C5A059]/40 flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                <span id="ai-theme-response-text" class="text-[#FFF8DC] leading-snug flex-1"></span>
-                <div class="flex items-center gap-1.5 shrink-0">
-                  <button type="button" id="btn-ai-chat-clear" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white/85 text-[10px] font-semibold transition cursor-pointer" title="Clear Chat">🧹 Clear</button>
-                  <button type="button" id="btn-ai-theme-undo" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-[10px] font-bold transition cursor-pointer">↩️ Undo</button>
-                  <button type="button" id="btn-ai-theme-publish" class="px-2.5 py-1 rounded-lg bg-[#D4AF37] hover:bg-[#E5C384] text-[#1E4833] text-[10px] font-bold transition cursor-pointer">💾 Save Live</button>
-                </div>
-              </div>
-            </div>
-
             <!-- 1. Concept Selector -->
             <div>
               <div class="flex items-center justify-between mb-2">
@@ -1870,10 +1778,129 @@
     </div>
   </div>
 
+  <!-- ================= FLOATING AI WEDDING STUDIO BUTTON & CHAT BOX ================= -->
+  <div id="ai-floating-root" class="fixed bottom-5 right-5 z-[110] flex flex-col items-end gap-3 pointer-events-none">
+    <!-- Floating Chat Box Panel -->
+    <div
+      id="ai-floating-chatbox"
+      class="hidden pointer-events-auto w-[calc(100vw-24px)] sm:w-[410px] max-h-[82vh] flex flex-col rounded-3xl overflow-hidden shadow-2xl border border-[#C5A059]/70 bg-gradient-to-b from-[#1A3F2D] via-[#1E4833] to-[#132E20] text-white transition-all duration-300"
+    >
+      <!-- Header -->
+      <div class="px-4 py-3 bg-black/20 border-b border-[#C5A059]/35 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-8 h-8 rounded-full bg-gradient-to-br from-[#F7E8C8] to-[#C5A059] text-[#1E4833] flex items-center justify-center text-base shadow-sm shrink-0">✨</span>
+          <div class="min-w-0">
+            <h4 class="font-bold text-xs text-[#FFF2B8] truncate">AI Wedding Studio</h4>
+            <span id="ai-theme-provider-badge" class="text-[10px] text-white/80 font-medium block truncate">🤖 Ready</span>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" id="btn-toggle-ai-key-drawer" class="px-2 py-1 rounded-full bg-white/12 hover:bg-white/22 border border-white/20 text-[10px] font-semibold text-white transition cursor-pointer" title="Connect Gemini API Key">
+            🔑 Key
+          </button>
+          <button type="button" id="btn-ai-chat-clear" class="px-2 py-1 rounded-full bg-white/10 hover:bg-white/20 text-white/85 text-[10px] font-semibold transition cursor-pointer" title="Clear Chat">
+            🧹
+          </button>
+          <button type="button" id="btn-ai-chat-close" class="w-7 h-7 rounded-full bg-white/10 hover:bg-white/25 text-white flex items-center justify-center text-xs font-bold transition cursor-pointer" title="Close">
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- Collapsible In-App Gemini API Key Settings -->
+      <div id="ai-key-drawer" class="hidden px-3.5 py-2.5 bg-black/30 border-b border-[#C5A059]/30 space-y-2 shrink-0">
+        <div class="flex items-center justify-between gap-2 text-[10px]">
+          <span class="font-bold text-[#FFF2B8]">🔑 Gemini API Key (មិនចាំបាច់ Vercel Env)</span>
+          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="text-[#F7E8C8] underline hover:text-white">Get Free Key ↗</a>
+        </div>
+        <div class="flex gap-1.5">
+          <input type="password" id="ai-gemini-key-input" placeholder="AIzaSy..." autocomplete="off" class="flex-1 min-w-0 px-2.5 py-1.5 text-xs rounded-lg bg-white/95 text-[#2C2420] border border-[#C5A059]/50 focus:outline-none">
+          <select id="ai-gemini-model-select" class="px-2 py-1.5 text-[11px] rounded-lg bg-white/95 text-[#2C2420] border border-[#C5A059]/50 focus:outline-none">
+            <option value="gemini-2.5-flash">2.5-flash</option>
+            <option value="gemini-2.0-flash">2.0-flash</option>
+          </select>
+          <button type="button" id="btn-save-ai-key" class="px-2.5 py-1.5 rounded-lg bg-[#D4AF37] hover:bg-[#E5C384] text-[#1E4833] text-xs font-bold transition cursor-pointer shrink-0">💾</button>
+          <button type="button" id="btn-clear-ai-key" class="px-2 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-bold transition cursor-pointer shrink-0" title="Clear Key">🗑️</button>
+        </div>
+        <p id="ai-key-status-note" class="text-[10px] text-white/70">រក្សាទុកក្នុង Admin Browser &amp; Server ដោយសុវត្ថិភាព។</p>
+      </div>
+
+      <!-- Scrollable Chat Messages Area -->
+      <div class="flex-1 overflow-y-auto p-3.5 space-y-2.5 min-h-[220px] max-h-[46vh]">
+        <!-- Welcome Message when empty -->
+        <div id="ai-chat-welcome" class="p-3 rounded-2xl bg-white/10 border border-white/15 text-[11px] text-[#FFF8DC] leading-relaxed">
+          ✨ <strong>សួស្តី! ខ្ញុំជា AI Wedding Studio</strong><br>
+          អ្នកអាចជជែកសួរសំណួរ, ភ្ជាប់រូបគំរូ 📎, បង្កើតរូបភាពផ្ទៃខាងក្រោយ 🖼️ ឬបញ្ជាឱ្យខ្ញុំប្តូរ Theme ទាំងមូលបានភ្លាមៗ!
+        </div>
+        <div id="ai-chat-thread" class="hidden space-y-2.5 text-xs"></div>
+      </div>
+
+      <!-- Theme Action Banner (Undo / Save Live) -->
+      <div id="ai-theme-response-box" class="hidden mx-3 mb-2 px-3 py-2 rounded-xl bg-black/30 border border-[#C5A059]/45 flex items-center justify-between gap-2 text-[11px] shrink-0">
+        <span id="ai-theme-response-text" class="text-[#FFF8DC] leading-snug flex-1"></span>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" id="btn-ai-theme-undo" class="px-2 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-[10px] font-bold transition cursor-pointer">↩️ Undo</button>
+          <button type="button" id="btn-ai-theme-publish" class="px-2.5 py-1 rounded-lg bg-[#D4AF37] hover:bg-[#E5C384] text-[#1E4833] text-[10px] font-bold transition cursor-pointer">💾 Save Live</button>
+        </div>
+      </div>
+
+      <!-- Compact Scrollable Quick Prompt Chips -->
+      <div class="px-3 pb-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
+        <button type="button" class="ai-prompt-chip shrink-0 px-2.5 py-1 rounded-full bg-[#D4AF37]/25 hover:bg-[#D4AF37]/40 border border-[#D4AF37]/60 text-[10px] font-bold text-[#FFF2B8] transition cursor-pointer" data-prompt="Design a luxury Khmer emerald and gold floral wedding background image">🖼️ Design BG</button>
+        <button type="button" class="ai-prompt-chip shrink-0 px-2.5 py-1 rounded-full bg-white/12 hover:bg-white/22 border border-white/20 text-[10px] font-semibold text-white transition cursor-pointer" data-prompt="Cute pastel sakura pink wedding, extra round corners, dashed border, hearts falling, lively animation">🌸 Cute Pink</button>
+        <button type="button" class="ai-prompt-chip shrink-0 px-2.5 py-1 rounded-full bg-white/12 hover:bg-white/22 border border-white/20 text-[10px] font-semibold text-white transition cursor-pointer" data-prompt="Dark royal midnight navy and gold gala, diamond icons, gradient background, sparkles falling">🌙 Midnight</button>
+        <button type="button" class="ai-prompt-chip shrink-0 px-2.5 py-1 rounded-full bg-white/12 hover:bg-white/22 border border-white/20 text-[10px] font-semibold text-white transition cursor-pointer" data-prompt="Traditional Chinese imperial crimson and gold wedding, double border, chinese silk, lanterns falling">囍 Chinese</button>
+        <button type="button" class="ai-prompt-chip shrink-0 px-2.5 py-1 rounded-full bg-white/12 hover:bg-white/22 border border-white/20 text-[10px] font-semibold text-white transition cursor-pointer" data-prompt="Playful cartoon wedding, bold thick borders, colorful polka dots, confetti falling, lively animation">🎨 Cartoon</button>
+        <button type="button" class="ai-prompt-chip shrink-0 px-2.5 py-1 rounded-full bg-white/12 hover:bg-white/22 border border-white/20 text-[10px] font-semibold text-white transition cursor-pointer" data-prompt="Clean modern minimalist editorial wedding, sharp corners, thin border, grid background, mono icons, subtle animation">🤍 Modern</button>
+      </div>
+
+      <!-- Composer Bar -->
+      <div class="p-3 bg-black/25 border-t border-white/15 space-y-2 shrink-0">
+        <!-- Reference Image Preview -->
+        <div id="ai-ref-preview-wrap" class="hidden flex items-center gap-2 px-2.5 py-1 rounded-xl bg-black/30 border border-[#C5A059]/40 text-[10px] w-fit">
+          <img id="ai-ref-preview-img" src="" alt="Ref" class="w-7 h-7 rounded-md object-cover border border-white/40">
+          <span class="text-[#FFF2B8] font-semibold">📎 Reference attached</span>
+          <button type="button" id="btn-ai-clear-ref" class="text-white/75 hover:text-white font-bold px-1 cursor-pointer">✕</button>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <label class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 border border-white/25 text-white text-sm flex items-center justify-center cursor-pointer shrink-0 transition" title="ភ្ជាប់រូបភាពគំរូ (Attach Reference Image)">
+            <span>📎</span>
+            <input type="file" id="ai-ref-image-input" accept="image/*" class="hidden">
+          </label>
+          <input
+            type="text"
+            id="ai-theme-prompt-input"
+            placeholder="សួរ AI ឬបញ្ជាប្តូរ Theme / បង្កើតរូប..."
+            class="flex-1 min-w-0 px-3 py-2 text-xs rounded-xl bg-white/95 text-[#2C2420] placeholder-[#7A6F68] border border-[#C5A059]/50 focus:outline-none focus:ring-2 focus:ring-[#C5A059]"
+          >
+          <button
+            type="button"
+            id="btn-ai-theme-generate"
+            class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#C5A059] hover:from-[#E5C384] hover:to-[#D4AF37] text-[#1E4833] font-bold text-xs shadow-sm transition cursor-pointer shrink-0 flex items-center justify-center"
+          >
+            <span>✨ Send</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Floating Action Button (FAB) -->
+    <button
+      type="button"
+      id="btn-ai-fab"
+      class="pointer-events-auto group flex items-center gap-2 px-4 py-3 rounded-full bg-gradient-to-r from-[#1E4833] via-[#285C42] to-[#163626] hover:from-[#24573E] text-white border-2 border-[#D4AF37] shadow-2xl transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer"
+      title="Open AI Wedding Studio"
+    >
+      <span class="text-base group-hover:rotate-12 transition-transform">✨</span>
+      <span class="font-bold text-xs text-[#FFF2B8] tracking-wide">AI Studio</span>
+    </button>
+  </div>
+
   <!-- TOAST NOTICE -->
   <div id="toast-notice" class="toast-notice"></div>
 
   <!-- Admin JS Script -->
-  <script src="/js/admin.js?v=20261228_gemini_studio"></script>
+  <script src="/js/admin.js?v=20261228_ai_fab"></script>
 </body>
 </html>

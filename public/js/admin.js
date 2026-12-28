@@ -1730,12 +1730,15 @@ function initFormListeners() {
 
   function renderAiChatThread() {
     const thread = document.getElementById('ai-chat-thread');
+    const welcome = document.getElementById('ai-chat-welcome');
     if (!thread) return;
     if (!aiChatHistory.length) {
       thread.classList.add('hidden');
       thread.innerHTML = '';
+      if (welcome) welcome.classList.remove('hidden');
       return;
     }
+    if (welcome) welcome.classList.add('hidden');
     thread.classList.remove('hidden');
     thread.innerHTML = aiChatHistory.map((m, idx) => {
       const isUser = m.role === 'user';
@@ -1764,7 +1767,7 @@ function initFormListeners() {
           </div>
         </div>`;
     }).join('');
-    thread.scrollTop = thread.scrollHeight;
+    const scroller = thread.parentElement || thread; scroller.scrollTop = scroller.scrollHeight;
   }
 
   // Reference image upload handler (Gemini Vision)
@@ -1923,6 +1926,30 @@ function initFormListeners() {
       }
     });
   }
+  // Floating AI Chat Box Toggle (FAB)
+  const aiFabBtn = document.getElementById('btn-ai-fab');
+  const aiChatBox = document.getElementById('ai-floating-chatbox');
+  const aiChatCloseBtn = document.getElementById('btn-ai-chat-close');
+  function setAiChatOpen(isOpen) {
+    if (!aiChatBox) return;
+    aiChatBox.classList.toggle('hidden', !isOpen);
+    if (isOpen) {
+      setTimeout(() => {
+        const inp = document.getElementById('ai-theme-prompt-input');
+        if (inp) inp.focus();
+      }, 60);
+    }
+  }
+  if (aiFabBtn) {
+    aiFabBtn.addEventListener('click', () => {
+      const currentlyHidden = aiChatBox ? aiChatBox.classList.contains('hidden') : true;
+      setAiChatOpen(currentlyHidden);
+    });
+  }
+  if (aiChatCloseBtn) {
+    aiChatCloseBtn.addEventListener('click', () => setAiChatOpen(false));
+  }
+
   const aiPublishBtn = document.getElementById('btn-ai-theme-publish');
   if (aiPublishBtn) {
     aiPublishBtn.addEventListener('click', () => {
