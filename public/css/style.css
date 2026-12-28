@@ -3188,6 +3188,17 @@ body.anim-none .reveal-on-scroll {
   display: block;
 }
 
+/* ================= FANCYBOX 5 LIGHTBOX STACKING ABOVE BOTTOM MENU ================= */
+.fancybox__container {
+  z-index: 100050 !important;
+}
+html.with-fancybox #bottom-nav-dock,
+body.fancybox-active #bottom-nav-dock {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  visibility: hidden !important;
+}
+
 /* ================= WEDDING INTERACTIVE FX CANVAS LAYER ================= */
 .bottom-nav-item:focus {
   outline: none;
