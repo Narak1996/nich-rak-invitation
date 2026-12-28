@@ -1650,8 +1650,30 @@ function initFormListeners() {
     }
   });
 
-  // AI Theme Agent state & handlers
+  // AI Theme Agent & Chat Assistant state & handlers
   let aiPreviousThemeSnapshot = null;
+  let aiChatHistory = [];
+
+  function renderAiChatThread() {
+    const thread = document.getElementById('ai-chat-thread');
+    if (!thread) return;
+    if (!aiChatHistory.length) {
+      thread.classList.add('hidden');
+      thread.innerHTML = '';
+      return;
+    }
+    thread.classList.remove('hidden');
+    thread.innerHTML = aiChatHistory.map(m => {
+      const isUser = m.role === 'user';
+      return `
+        <div class="flex ${isUser ? 'justify-end' : 'justify-start'}">
+          <div class="${isUser ? 'bg-[#D4AF37] text-[#1E4833] font-semibold' : 'bg-white/12 text-[#FFF8DC] border border-white/15'} max-w-[88%] px-3 py-1.5 rounded-2xl leading-relaxed whitespace-pre-wrap break-words">
+            ${escapeHTML(m.text)}
+          </div>
+        </div>`;
+    }).join('');
+    thread.scrollTop = thread.scrollHeight;
+  }
 
   async function runAiThemeAgent(promptText) {
     const promptInput = document.getElementById('ai-theme-prompt-input');
@@ -1659,15 +1681,21 @@ function initFormListeners() {
     const respBox = document.getElementById('ai-theme-response-box');
     const respText = document.getElementById('ai-theme-response-text');
     const provBadge = document.getElementById('ai-theme-provider-badge');
+    const undoBtn = document.getElementById('btn-ai-theme-undo');
+    const publishBtn = document.getElementById('btn-ai-theme-publish');
     const finalPrompt = String(promptText !== undefined ? promptText : (promptInput?.value || '')).trim();
 
     if (!finalPrompt) {
-      showToast('សូមវាយពាក្យបញ្ជាសម្រាប់ AI ជាមុនសិន!', 'info');
+      showToast('សូមវាយសារ ឬពាក្យបញ្ជាសម្រាប់ AI ជាមុនសិន!', 'info');
       if (promptInput) promptInput.focus();
       return;
     }
 
-    aiPreviousThemeSnapshot = readThemeConfigFromUI();
+    if (promptInput && promptText === undefined) promptInput.value = '';
+    aiChatHistory.push({ role: 'user', text: finalPrompt });
+    renderAiChatThread();
+
+    const snapshotBefore = readThemeConfigFromUI();
     if (genBtn) setButtonLoading(genBtn, true, 'កំពុងគិត...');
 
     try {
@@ -1676,27 +1704,43 @@ function initFormListeners() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           prompt: finalPrompt,
-          currentTheme: aiPreviousThemeSnapshot,
+          currentTheme: snapshotBefore,
+          history: aiChatHistory.slice(-10),
           apiKey: localStorage.getItem('gemini_theme_api_key') || '',
           model: localStorage.getItem('gemini_theme_model') || 'gemini-2.5-flash'
         })
       });
       const data = await res.json();
-      if (res.ok && data.success && data.theme) {
-        populateThemeConfigUI(data.theme);
-        if (respText) respText.textContent = data.summary || '✨ AI Theme Agent generated your theme!';
-        if (respBox) respBox.classList.remove('hidden');
+      if (res.ok && data.success) {
+        const replyText = data.reply || data.summary || '✨ រួចរាល់!';
+        aiChatHistory.push({ role: 'assistant', text: replyText });
+        renderAiChatThread();
+
         if (provBadge) {
           const labels = { gemini: '✨ Gemini AI', openai: '✨ OpenAI', 'builtin-agent': '🤖 Smart AI Agent' };
           provBadge.textContent = labels[data.provider] || '🤖 AI Agent';
         }
-        showToast('✨ AI បានបង្កើត Theme Config ថ្មីរួចរាល់ — សូមពិនិត្យ Preview រួចចុច Save!');
+
+        if (data.shouldUpdateTheme && data.theme) {
+          aiPreviousThemeSnapshot = snapshotBefore;
+          populateThemeConfigUI(data.theme);
+          if (respText) respText.textContent = '🎨 Theme Preview updated — ចុច Save Live ដើម្បីរក្សាទុកលើសំបុត្រ!';
+          if (undoBtn) undoBtn.classList.remove('hidden');
+          if (publishBtn) publishBtn.classList.remove('hidden');
+          if (respBox) respBox.classList.remove('hidden');
+          showToast('✨ AI បានប្តូរ Theme Preview រួចរាល់ — ចុច Save Live ដើម្បីអនុវត្ត!');
+        } else {
+          if (respText) respText.textContent = data.warning ? `⚠️ ${data.warning}` : '💬 AI បានឆ្លើយតបខាងលើ (មិនបានប្តូរ Theme ទេ)';
+          if (undoBtn) undoBtn.classList.add('hidden');
+          if (publishBtn) publishBtn.classList.add('hidden');
+          if (respBox) respBox.classList.remove('hidden');
+        }
       } else {
-        showToast(data.error || 'AI Theme Agent error', 'error');
+        showToast(data.error || 'AI Assistant error', 'error');
       }
     } catch (err) {
       console.error('AI Theme Agent request failed:', err);
-      showToast('មិនអាចភ្ជាប់ទៅ AI Theme Agent បានទេ', 'error');
+      showToast('មិនអាចភ្ជាប់ទៅ AI Assistant បានទេ', 'error');
     } finally {
       if (genBtn) setButtonLoading(genBtn, false);
     }
@@ -1718,10 +1762,18 @@ function initFormListeners() {
   document.querySelectorAll('.ai-prompt-chip').forEach(chip => {
     chip.addEventListener('click', () => {
       const pText = chip.getAttribute('data-prompt') || '';
-      if (aiPromptInput) aiPromptInput.value = pText;
       runAiThemeAgent(pText);
     });
   });
+  const aiClearBtn = document.getElementById('btn-ai-chat-clear');
+  if (aiClearBtn) {
+    aiClearBtn.addEventListener('click', () => {
+      aiChatHistory = [];
+      renderAiChatThread();
+      const respBox = document.getElementById('ai-theme-response-box');
+      if (respBox) respBox.classList.add('hidden');
+    });
+  }
   const aiUndoBtn = document.getElementById('btn-ai-theme-undo');
   if (aiUndoBtn) {
     aiUndoBtn.addEventListener('click', () => {
@@ -1737,63 +1789,7 @@ function initFormListeners() {
       const saveBtn = document.getElementById('btn-save-theme-config');
       if (saveBtn) saveBtn.click();
     });
-  }
-
-  // Gallery Display Mode & Style Picker (Carousel vs Image Gallery)
-  window.syncGalleryStyleUI = function(mode, style) {
-    const safeMode = mode === 'gallery' ? 'gallery' : 'carousel';
-    const defaultStyle = safeMode === 'gallery' ? 'masonry' : 'classic-slide';
-    const validForMode = safeMode === 'gallery'
-      ? ['masonry', 'bento-grid', 'polaroid-wall', 'filmstrip']
-      : ['classic-slide', 'coverflow-3d', 'polaroid-frame', 'luxury-gold-arch'];
-    const safeStyle = validForMode.includes(style) ? style : defaultStyle;
-
-    const modeInput = document.getElementById('cfg-gallery-mode');
-    const styleInput = document.getElementById('cfg-gallery-style');
-    if (modeInput) modeInput.value = safeMode;
-    if (styleInput) styleInput.value = safeStyle;
-
-    document.querySelectorAll('.gallery-mode-btn').forEach(btn => {
-      const active = btn.getAttribute('data-mode') === safeMode;
-      btn.classList.toggle('bg-[#1E4833]', active);
-      btn.classList.toggle('text-white', active);
-      btn.classList.toggle('text-[#5D4E46]', !active);
-    });
-
-    const carWrap = document.getElementById('gallery-styles-carousel');
-    const galWrap = document.getElementById('gallery-styles-gallery');
-    if (carWrap) carWrap.classList.toggle('hidden', safeMode !== 'carousel');
-    if (galWrap) galWrap.classList.toggle('hidden', safeMode !== 'gallery');
-
-    document.querySelectorAll('.gallery-style-card').forEach(card => {
-      const active = card.getAttribute('data-mode') === safeMode && card.getAttribute('data-style') === safeStyle;
-      card.classList.toggle('border-[#D4AF37]', active);
-      card.classList.toggle('ring-2', active);
-      card.classList.toggle('ring-[#D4AF37]/40', active);
-      card.classList.toggle('border-gray-200', !active);
-    });
-  };
-
-  async function saveGalleryDisplayStyle(mode, style) {
-    window.syncGalleryStyleUI(mode, style);
-    if (!weddingData) return;
-    const finalMode = document.getElementById('cfg-gallery-mode')?.value || mode;
-    const finalStyle = document.getElementById('cfg-gallery-style')?.value || style;
-    weddingData.theme = {
-      ...(weddingData.theme || {}),
-      galleryMode: finalMode,
-      galleryStyle: finalStyle
-    };
-    try {
-      const res = await fetch('/api/wedding', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(weddingData)
-      });
-      if (res.ok) {
-        showToast(`✓ បានរក្សាទុករចនាបថរូបភាព៖ ${finalMode === 'gallery' ? 'Image Gallery' : 'Carousel'} (${finalStyle})`);
-      }
-    } catch (e) {
+  } catch (e) {
       console.error('Failed to save gallery display style:', e);
     }
   }

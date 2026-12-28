@@ -765,7 +765,43 @@ function normalizeAiThemeConfig(candidate, baseTheme) {
 }
 
 function generateThemeWithBuiltInAgent(prompt, currentTheme) {
-  const text = String(prompt || '').toLowerCase();
+  const rawPrompt = String(prompt || '').trim();
+  const text = rawPrompt.toLowerCase();
+  const base = normalizeAiThemeConfig({}, currentTheme);
+
+  // Detect pure conversational questions / greetings without design change commands
+  const hasThemeAction = /apply|change|switch|make it|set |update|generate|create|design|ប្តូរ|បង្កើត|កែ|cartoon|comic|តុក្កតា|cute|kawaii|sakura|គួរឱ្យស្រឡាញ់|chinese|ចិន|囍|modern|minimal|ទំនើប|khmer|ខ្មែរ|midnight|dark|navy|pink|rose|lavender|purple|ocean|blue|sunset|peach|red|crimson|emerald|green|gold|#[0-9a-f]{6}|radius|border|silk|dots|grid|gradient|diamond|pill|petal|heart|sparkle|lantern|confetti|lively|subtle|static|masonry|bento|polaroid|coverflow|arch/.test(text);
+  const isQuestion = /\?|^(hi|hello|hey|សួស្តី|ជម្រាបសួរ)|what|how|which|why|suggest|recommend|idea|quote|help|can you|តើ|ជួយ|ពាក្យស្លោក|ណែនាំ/.test(text);
+
+  if (isQuestion && !hasThemeAction) {
+    if (/^(hi|hello|hey|សួស្តី|ជម្រាបសួរ)/.test(text)) {
+      return {
+        shouldUpdateTheme: false,
+        theme: null,
+        reply: 'សួស្តី! ខ្ញុំជា AI Wedding & Theme Assistant របស់អ្នក។ អ្នកអាចសួរសំណួរអំពីការរចនាសំបុត្រ ពាក្យស្លោក ពណ៌ ឬបញ្ជាឱ្យខ្ញុំប្តូររចនាបថផ្ទាល់តែម្តង! (Hi! Ask me anything about wedding design, quotes, or tell me how to style your invitation.)'
+      };
+    }
+    if (/quote|ពាក្យស្លោក|ពាក្យជូនពរ/.test(text)) {
+      return {
+        shouldUpdateTheme: false,
+        theme: null,
+        reply: 'នេះជាពាក្យស្លោកមង្គលការដ៏ផ្អែមល្ហែម៖ ១) «សេចក្ដីស្រឡាញ់ពិត គឺការកាន់ដៃគ្នាដើរឆ្លងកាត់គ្រប់រដូវកាលដោយក្ដីសុខ និងភាពស្មោះត្រង់» ២) "Two hearts, one journey, forever intertwined in love." — អ្នកអាចចម្លងដាក់ក្នុងផ្នែក Couple Quote បាន!'
+      };
+    }
+    if (/gallery|photo|រូបភាព/.test(text)) {
+      return {
+        shouldUpdateTheme: false,
+        theme: null,
+        reply: 'សម្រាប់រូបថត Pre-Wedding ៦–១២ សន្លឹក៖ ប្រសិនបើចង់បង្ហាញបែបប្រណីត សូមសាកល្បង Carousel → Royal Gold Arch ឬ Image Gallery → Luxury Bento Grid នៅក្នុងផ្ទាំង Pre-Wedding Photos!'
+      };
+    }
+    return {
+      shouldUpdateTheme: false,
+      theme: null,
+      reply: `ស្បែកបច្ចុប្បន្នរបស់អ្នកគឺ Concept "${base.concept}" (Primary ${base.primaryColor}, Accent ${base.accentColor}, Radius ${base.borderRadius}px, Border ${base.borderWidth}px ${base.borderStyle})។ អ្នកអាចសាកបញ្ជាដូចជា៖ "ស្បែកផ្កាឈូកគួរឱ្យស្រឡាញ់ មានបេះដូងធ្លាក់" ឬ "Dark midnight gold with diamond icons"។ (ភ្ជាប់ 🔑 Gemini Key ដើម្បីជជែកសំណួរទូទៅបានកាន់តែឆ្លាតវៃ!)`
+    };
+  }
+
   const next = normalizeAiThemeConfig({}, currentTheme);
   const notes = [];
 
@@ -874,8 +910,7 @@ function generateThemeWithBuiltInAgent(prompt, currentTheme) {
     notes.push('Champagne gold luxury palette');
   }
 
-  // Explicit hex colors in prompt
-  const hexes = String(prompt || '').match(/#[0-9a-fA-F]{6}/g);
+  const hexes = rawPrompt.match(/#[0-9a-fA-F]{6}/g);
   if (hexes && hexes.length >= 1) {
     next.primaryColor = hexes[0].toUpperCase();
     if (hexes[1]) next.accentColor = hexes[1].toUpperCase();
@@ -884,20 +919,20 @@ function generateThemeWithBuiltInAgent(prompt, currentTheme) {
   }
 
   // 3. Border Radius / Width / Style
-  const radiusNum = text.match(/radiuss*[:=]?s*(d{1,2})/);
+  const radiusNum = text.match(/radius\s*[:=]?\s*(\d{1,2})/);
   if (radiusNum) {
     next.borderRadius = Math.max(0, Math.min(40, parseInt(radiusNum[1], 10)));
   } else if (/sharp|square|flat corner|ជ្រុង/.test(text)) {
     next.borderRadius = 4;
-    notes.push('Sharp architectural corners');
+    notes.push('Sharp corners');
   } else if (/extra round|pill|bubble|មូលខ្លាំង/.test(text)) {
     next.borderRadius = 36;
-    notes.push('Extra-rounded pill corners');
+    notes.push('Extra-rounded corners');
   } else if (/round|soft|មូល/.test(text)) {
     next.borderRadius = 28;
   }
 
-  const widthNum = text.match(/borders*(?:width)?s*[:=]?s*(d)/);
+  const widthNum = text.match(/border\s*(?:width)?\s*[:=]?\s*(\d)/);
   if (widthNum) {
     next.borderWidth = Math.max(0, Math.min(6, parseInt(widthNum[1], 10)));
   } else if (/no border|borderless|គ្មានស៊ុម/.test(text)) {
@@ -946,18 +981,32 @@ function generateThemeWithBuiltInAgent(prompt, currentTheme) {
   else if (/confetti|party|ក្រដាសពណ៌/.test(text)) next.fallingEffect = 'confetti';
   else if (/petal|flower|blossom|ផ្កា/.test(text)) next.fallingEffect = 'petals';
 
-  const summary = notes.length > 0
-    ? `✨ AI Theme Agent applied: ${notes.join(' • ')}.`
-    : `✨ AI Theme Agent tuned your ${next.concept} theme config based on your prompt.`;
+  // 7. Gallery Mode & Style
+  if (/masonry/.test(text)) { next.galleryMode = 'gallery'; next.galleryStyle = 'masonry'; notes.push('Masonry image gallery'); }
+  else if (/bento/.test(text)) { next.galleryMode = 'gallery'; next.galleryStyle = 'bento-grid'; notes.push('Bento image gallery'); }
+  else if (/polaroid wall/.test(text)) { next.galleryMode = 'gallery'; next.galleryStyle = 'polaroid-wall'; notes.push('Polaroid wall gallery'); }
+  else if (/arch grid|filmstrip/.test(text)) { next.galleryMode = 'gallery'; next.galleryStyle = 'filmstrip'; notes.push('Royal arch grid gallery'); }
+  else if (/coverflow|3d/.test(text)) { next.galleryMode = 'carousel'; next.galleryStyle = 'coverflow-3d'; notes.push('3D coverflow carousel'); }
+  else if (/polaroid/.test(text)) { next.galleryMode = 'carousel'; next.galleryStyle = 'polaroid-frame'; notes.push('Polaroid carousel'); }
+  else if (/gold arch|arch/.test(text)) { next.galleryMode = 'carousel'; next.galleryStyle = 'luxury-gold-arch'; notes.push('Royal gold arch carousel'); }
 
-  return { theme: normalizeAiThemeConfig(next, currentTheme), summary };
+  const reply = notes.length > 0
+    ? `✨ Applied: ${notes.join(' • ')}. Check the live preview below and click Save Live when ready!`
+    : `✨ Updated your ${next.concept} theme config. Check the live preview below!`;
+
+  return { shouldUpdateTheme: true, theme: normalizeAiThemeConfig(next, currentTheme), reply };
 }
 
-async function generateThemeWithLLM(prompt, currentTheme, apiKeyOverride, modelOverride) {
-  const systemPrompt = `You are an expert Wedding Invitation Theme Designer AI.
-Given a user's prompt (in English or Khmer) and the current theme config JSON, output ONLY a valid JSON object with two keys:
+async function generateThemeWithLLM(prompt, currentTheme, apiKeyOverride, modelOverride, history) {
+  const systemPrompt = `You are a friendly, creative Wedding Invitation AI Assistant & Theme Designer.
+You can BOTH:
+1. Chat naturally and answer questions in Khmer or English (wedding advice, color pairings, Khmer/English romantic quotes, gallery layout tips, explaining the current theme).
+2. Design or modify the wedding invitation's theme config when the user asks to change, create, or apply a style.
+
+Always reply with ONLY a valid JSON object:
 {
-  "summary": "Short friendly 1-sentence summary of the design you created (match user's language if Khmer)",
+  "reply": "Warm, helpful conversational answer in the user's language (Khmer or English)",
+  "shouldUpdateTheme": true or false,
   "theme": {
     "concept": "khmer" | "chinese" | "modern" | "cute" | "cartoon",
     "primaryColor": "#RRGGBB",
@@ -973,12 +1022,19 @@ Given a user's prompt (in English or Khmer) and the current theme config JSON, o
     "iconStyle": "animated-svg" | "gold-outline" | "pastel-pop" | "minimal-mono",
     "iconShape": "circle" | "rounded" | "diamond" | "pill" | "none",
     "animationLevel": "lively" | "normal" | "subtle" | "none",
-    "fallingEffect": "petals" | "hearts" | "sparkles" | "lanterns" | "confetti" | "none"
+    "fallingEffect": "petals" | "hearts" | "sparkles" | "lanterns" | "confetti" | "none",
+    "galleryMode": "carousel" | "gallery",
+    "galleryStyle": "classic-slide" | "coverflow-3d" | "polaroid-frame" | "luxury-gold-arch" | "masonry" | "bento-grid" | "polaroid-wall" | "filmstrip"
   }
 }
-Ensure high text contrast between textColor/primaryColor and cardBgColor/bgColor.`;
+Rules:
+- Set "shouldUpdateTheme": false when the user is only asking a question or chatting; set "theme": null.
+- Set "shouldUpdateTheme": true when the user asks to design, change, tweak, or apply a theme/color/border/gallery/animation.
+- Ensure high contrast between textColor/primaryColor and cardBgColor/bgColor.`;
 
-  const userMsg = `Current theme config: ${JSON.stringify(currentTheme || AI_THEME_DEFAULTS)}\nUser request: ${prompt}`;
+  const recentHistory = Array.isArray(history) ? history.slice(-8) : [];
+  const historyText = recentHistory.map(m => `${m.role === 'user' ? 'User' : 'Assistant'}: ${m.text}`).join('\n');
+  const userMsg = `Current theme config: ${JSON.stringify(currentTheme || AI_THEME_DEFAULTS)}\n${historyText ? `Recent conversation:\n${historyText}\n` : ''}Latest user message: ${prompt}`;
 
   // 1. Try Gemini API if configured
   const geminiKey = String(apiKeyOverride || process.env.GEMINI_API_KEY || '').trim();
@@ -997,11 +1053,16 @@ Ensure high text contrast between textColor/primaryColor and cardBgColor/bgColor
       const data = await r.json();
       const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
       const parsed = JSON.parse(rawText);
+      const shouldUpdate = Boolean(parsed.shouldUpdateTheme && parsed.theme);
       return {
         provider: 'gemini',
-        theme: normalizeAiThemeConfig(parsed.theme || parsed, currentTheme),
-        summary: parsed.summary || '✨ Gemini AI generated your custom wedding theme!'
+        shouldUpdateTheme: shouldUpdate,
+        theme: shouldUpdate ? normalizeAiThemeConfig(parsed.theme, currentTheme) : null,
+        reply: parsed.reply || parsed.summary || '✨ Done!'
       };
+    } else {
+      const errBody = await r.text().catch(() => '');
+      throw new Error(`HTTP ${r.status} ${errBody.slice(0, 120)}`);
     }
   }
 
@@ -1027,10 +1088,12 @@ Ensure high text contrast between textColor/primaryColor and cardBgColor/bgColor
       const data = await r.json();
       const rawText = data?.choices?.[0]?.message?.content || '';
       const parsed = JSON.parse(rawText);
+      const shouldUpdate = Boolean(parsed.shouldUpdateTheme && parsed.theme);
       return {
         provider: 'openai',
-        theme: normalizeAiThemeConfig(parsed.theme || parsed, currentTheme),
-        summary: parsed.summary || '✨ OpenAI generated your custom wedding theme!'
+        shouldUpdateTheme: shouldUpdate,
+        theme: shouldUpdate ? normalizeAiThemeConfig(parsed.theme, currentTheme) : null,
+        reply: parsed.reply || parsed.summary || '✨ Done!'
       };
     }
   }
@@ -1073,17 +1136,18 @@ app.post('/api/ai/theme-agent', requireAdmin, async (req, res) => {
   try {
     const prompt = String(req.body?.prompt || '').trim();
     if (!prompt) {
-      return res.status(400).json({ error: 'សូមបញ្ចូលពាក្យបញ្ជា (Please enter a theme prompt)' });
+      return res.status(400).json({ error: 'សូមបញ្ចូលសារ ឬពាក្យបញ្ជា (Please enter a message or prompt)' });
     }
     const stored = readJSON(WEDDING_FILE) || {};
     const currentTheme = req.body?.currentTheme || stored.theme || AI_THEME_DEFAULTS;
     const apiKeyOverride = String(req.body?.apiKey || stored.ai?.geminiApiKey || '').trim();
     const modelOverride = String(req.body?.model || stored.ai?.model || '').trim();
+    const history = Array.isArray(req.body?.history) ? req.body.history : [];
 
     let result = null;
     let llmError = null;
     try {
-      result = await generateThemeWithLLM(prompt, currentTheme, apiKeyOverride, modelOverride);
+      result = await generateThemeWithLLM(prompt, currentTheme, apiKeyOverride, modelOverride, history);
     } catch (err) {
       llmError = err.message;
       console.warn('[AI Theme Agent] LLM fallback triggered:', err.message);
@@ -1097,9 +1161,11 @@ app.post('/api/ai/theme-agent', requireAdmin, async (req, res) => {
     return res.json({
       success: true,
       provider: result.provider,
-      theme: result.theme,
-      summary: result.summary,
-      warning: llmError ? `Gemini API note: ${llmError} (used Smart Agent fallback)` : undefined
+      shouldUpdateTheme: Boolean(result.shouldUpdateTheme && result.theme),
+      theme: result.theme || null,
+      reply: result.reply,
+      summary: result.reply,
+      warning: llmError ? `Gemini API note: ${llmError}` : undefined
     });
   } catch (err) {
     console.error('[AI Theme Agent] Error:', err);
