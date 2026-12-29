@@ -3198,6 +3198,7 @@ window.openInvitationExperience = function openInvitationExperience() {
   document.body.classList.add('inv-opened');
 
   const allCardIds = [
+    'formal-invitation-section',
     'ceremony-section',
     'presentation-section',
     'venue-section',
@@ -3214,16 +3215,17 @@ window.openInvitationExperience = function openInvitationExperience() {
     });
   }
 
-  // Phase 2.2: Unmistakable 1-by-1 Flying Deck of ALL 7 Titled Khmer Cards (each flies UP high then arcs DOWN to bottom)
+  // Phase 2.2: Unmistakable 1-by-1 Flying Deck of ALL 8 Titled Khmer Cards (each flies UP high then arcs DOWN to bottom)
   if (!prefersReduced) {
     const flyCardsData = [
-      { num: '01', kh: 'កម្មវិធីសិរីសួស្តី', en: 'Ceremony Program' },
-      { num: '02', kh: 'សេចក្តីថ្លែងអំណរគុណ', en: 'Thank You Note' },
-      { num: '03', kh: 'ទីតាំង និងផែនទី', en: 'Venue & Map' },
-      { num: '04', kh: 'អាល់ប៊ុមរូបភាព', en: 'Wedding Photobook' },
-      { num: '05', kh: 'ចងដៃឌីជីថល', en: 'Digital Gift' },
-      { num: '06', kh: 'ឆ្លើយតបការចូលរួម', en: 'RSVP' },
-      { num: '07', kh: 'សៀវភៅជូនពរ', en: 'Guestbook Wishes' }
+      { num: '01', kh: 'លិខិតអញ្ជើញ', en: 'Formal Invitation' },
+      { num: '02', kh: 'កម្មវិធីសិរីសួស្តី', en: 'Ceremony Program' },
+      { num: '03', kh: 'សេចក្តីថ្លែងអំណរគុណ', en: 'Thank You Note' },
+      { num: '04', kh: 'ទីតាំង និងផែនទី', en: 'Venue & Map' },
+      { num: '05', kh: 'អាល់ប៊ុមរូបភាព', en: 'Wedding Photobook' },
+      { num: '06', kh: 'ចងដៃឌីជីថល', en: 'Digital Gift' },
+      { num: '07', kh: 'ឆ្លើយតបការចូលរួម', en: 'RSVP' },
+      { num: '08', kh: 'សៀវភៅជូនពរ', en: 'Guestbook Wishes' }
     ];
 
     const stage = document.createElement('div');
