@@ -2144,16 +2144,22 @@ function parseEventDate(raw) {
 
 // Countdown Timer
 function initCountdown() {
+  const daysEl = document.getElementById('cd-days');
+  const hoursEl = document.getElementById('cd-hours');
+  const minsEl = document.getElementById('cd-minutes');
+  const secsEl = document.getElementById('cd-seconds');
+  if (!daysEl || !hoursEl || !minsEl || !secsEl) return;
+
   function update() {
     if (!weddingData || !weddingData.wedding || !weddingData.wedding.event_date) return;
     const target = parseEventDate(weddingData.wedding.event_date);
     const isKhNumerals = currentLang === 'kh' || (weddingData?.theme?.id === 'khmer-traditional');
     if (isNaN(target)) {
       const zeroStr = isKhNumerals ? '០០' : '00';
-      document.getElementById('cd-days').textContent = zeroStr;
-      document.getElementById('cd-hours').textContent = zeroStr;
-      document.getElementById('cd-minutes').textContent = zeroStr;
-      document.getElementById('cd-seconds').textContent = zeroStr;
+      daysEl.textContent = zeroStr;
+      hoursEl.textContent = zeroStr;
+      minsEl.textContent = zeroStr;
+      secsEl.textContent = zeroStr;
       return;
     }
     const now = new Date().getTime();
@@ -2161,10 +2167,10 @@ function initCountdown() {
 
     if (diff <= 0) {
       const zeroStr = isKhNumerals ? '០០' : '00';
-      document.getElementById('cd-days').textContent = zeroStr;
-      document.getElementById('cd-hours').textContent = zeroStr;
-      document.getElementById('cd-minutes').textContent = zeroStr;
-      document.getElementById('cd-seconds').textContent = zeroStr;
+      daysEl.textContent = zeroStr;
+      hoursEl.textContent = zeroStr;
+      minsEl.textContent = zeroStr;
+      secsEl.textContent = zeroStr;
       return;
     }
 
@@ -2178,10 +2184,10 @@ function initCountdown() {
     const mStr = String(minutes).padStart(2, '0');
     const sStr = String(seconds).padStart(2, '0');
 
-    document.getElementById('cd-days').textContent = isKhNumerals ? toKhmerNumber(dStr) : dStr;
-    document.getElementById('cd-hours').textContent = isKhNumerals ? toKhmerNumber(hStr) : hStr;
-    document.getElementById('cd-minutes').textContent = isKhNumerals ? toKhmerNumber(mStr) : mStr;
-    document.getElementById('cd-seconds').textContent = isKhNumerals ? toKhmerNumber(sStr) : sStr;
+    daysEl.textContent = isKhNumerals ? toKhmerNumber(dStr) : dStr;
+    hoursEl.textContent = isKhNumerals ? toKhmerNumber(hStr) : hStr;
+    minsEl.textContent = isKhNumerals ? toKhmerNumber(mStr) : mStr;
+    secsEl.textContent = isKhNumerals ? toKhmerNumber(sStr) : sStr;
   }
   update();
   setInterval(update, 1000);
