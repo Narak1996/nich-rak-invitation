@@ -4662,3 +4662,32 @@ body.concept-khmer-foil-embossed .photobook-cover-frame {
     transform: none !important;
   }
 }
+
+
+/* ==========================================================================
+   TRANSPARENT INNER INPUTS & SUB-BOXES (REVEAL WOVEN CARDSTOCK TEXTURE)
+   ========================================================================== */
+body.concept-khmer-foil-embossed input[type="text"],
+body.concept-khmer-foil-embossed input[type="tel"],
+body.concept-khmer-foil-embossed input[type="email"],
+body.concept-khmer-foil-embossed select,
+body.concept-khmer-foil-embossed textarea,
+body.concept-khmer-foil-embossed .khmer-input,
+body.concept-khmer-foil-embossed .khmer-guest-cartouche,
+body.concept-khmer-foil-embossed .khmer-countdown-strip,
+body.concept-khmer-foil-embossed .khmer-route-map-wrap,
+body.concept-khmer-foil-embossed #qr-card-groom,
+body.concept-khmer-foil-embossed #qr-card-bride,
+body.concept-khmer-foil-embossed #wish-form-card,
+body.concept-khmer-foil-embossed #wishes-list > div,
+body.concept-khmer-foil-embossed #map-embed-wrapper {
+  background-color: transparent !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+body.concept-khmer-foil-embossed select option {
+  background-color: #F3ECE0;
+  color: #3B1712;
+}
