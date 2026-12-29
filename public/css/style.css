@@ -1239,15 +1239,21 @@ body {
   }
 
   .cute-floating-music {
-    top: 10px !important;
-    right: 10px !important;
-    padding: 4px 10px 4px 4px !important;
-    gap: 6px !important;
+    top: 12px !important;
+    right: 12px !important;
+    width: 38px !important;
+    height: 38px !important;
+    padding: 0 !important;
+    gap: 0 !important;
+    justify-content: center !important;
+    align-items: center !important;
+    border-radius: 9999px !important;
   }
 
   .cute-vinyl-disc {
-    width: 28px !important;
-    height: 28px !important;
+    width: 30px !important;
+    height: 30px !important;
+    flex-shrink: 0 !important;
   }
 
   .cute-live-countdown {
@@ -4900,4 +4906,92 @@ body.concept-khmer-foil-embossed select option {
   font-size: 0.68em;
   vertical-align: super;
   margin-left: 1px;
+}
+
+/* ==========================================================================
+   MOBILE RESPONSIVE & KHMER TYPOGRAPHY POLISH (360px – 430px)
+   ========================================================================== */
+#gallery-section,
+#photobook-stage,
+#wedding-photobook-wrap,
+#wedding-photobook {
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.khmer-parents-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  align-items: stretch;
+}
+
+.khmer-parents-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  min-width: 0;
+}
+
+.khmer-parents-col .khmer-parent-heading {
+  min-height: 2.8em;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  text-wrap: balance;
+  word-break: keep-all;
+}
+
+@media (max-width: 440px) {
+  .khmer-stationery-card h3 {
+    font-size: 16px !important;
+    text-wrap: balance;
+  }
+  .khmer-stationery-card h4 {
+    font-size: 11px !important;
+    line-height: 1.85 !important;
+    text-wrap: balance;
+  }
+  .khmer-schedule-row {
+    grid-template-columns: 96px 8px 1fr;
+    gap: 3px;
+    font-size: 11px;
+    line-height: 1.7;
+  }
+  .khmer-parents-grid {
+    gap: 8px;
+  }
+  .khmer-parents-col .khmer-parent-heading {
+    font-size: 10px !important;
+    line-height: 1.65 !important;
+    min-height: 3.3em;
+  }
+  .khmer-parents-col p {
+    font-size: 11px !important;
+    line-height: 1.75 !important;
+  }
+  #groom-name-card,
+  #bride-name-card {
+    font-size: 12px !important;
+    line-height: 1.75 !important;
+    white-space: nowrap;
+  }
+  .khmer-route-map-wrap {
+    padding: 8px 6px !important;
+  }
+  .khmer-route-map-wrap svg text {
+    font-size: 13px !important;
+  }
+}
+
+@media (max-width: 375px) {
+  .khmer-schedule-row {
+    grid-template-columns: 90px 7px 1fr;
+    font-size: 10.5px;
+  }
+  #groom-name-card,
+  #bride-name-card {
+    font-size: 11px !important;
+  }
 }

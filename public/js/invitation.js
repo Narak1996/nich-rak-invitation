@@ -1401,23 +1401,23 @@ function renderGallery() {
   // Initialize StPageFlip (exact full width matching sibling .cute-pastel-card boxes)
   const mountPageFlip = () => {
     if (!(window.St && typeof window.St.PageFlip === 'function')) return false;
-    const refBox = document.querySelector('#venue-section, #digital-gift-section, .cute-pastel-card');
-    const measuredW = Math.round(
+    const refBox = document.querySelector('#venue-section, #digital-gift-section, .khmer-stationery-card');
+    const containerW = Math.round(
       (refBox && refBox.getBoundingClientRect().width) ||
       wrap.getBoundingClientRect().width ||
-      468
+      Math.min(window.innerWidth - 16, 468)
     );
-    const stageWidth = Math.max(260, measuredW);
+    const stageWidth = Math.max(240, Math.min(containerW, window.innerWidth - 12));
     const stageHeight = Math.round(stageWidth * 1.24);
 
     photobookInstance = new window.St.PageFlip(bookEl, {
       width: stageWidth,
       height: stageHeight,
       size: 'stretch',
-      minWidth: Math.max(stageWidth, 420),
-      maxWidth: Math.max(stageWidth, 820),
-      minHeight: Math.max(stageHeight, 520),
-      maxHeight: Math.max(stageHeight, 1020),
+      minWidth: stageWidth,
+      maxWidth: stageWidth,
+      minHeight: stageHeight,
+      maxHeight: stageHeight,
       maxShadowOpacity: 0.45,
       showCover: true,
       usePortrait: true,
