@@ -3095,7 +3095,7 @@ window.openInvitationExperience = function openInvitationExperience() {
     try { playMusic(); } catch (e) {}
   }
 
-  // Phase 2.1: Trigger sparkle burst + immediately unlock scroll & start S-curve fly-out
+  // Phase 2.1: Cover steps back gently + sparkle burst + reveal content stack
   if (coverSection) coverSection.classList.add('is-opening');
   spawnEnvelopeSparkles();
 
@@ -3109,6 +3109,68 @@ window.openInvitationExperience = function openInvitationExperience() {
       const el = document.getElementById(id);
       if (el) el.classList.add('revealed', 'visible', 'is-visible');
     });
+  }
+
+  // Phase 2.2: Exact pixel-measured Fly-to-TOP -> Fly-to-BOTTOM choreography via Web Animations API
+  const ceremonyCard = document.getElementById('ceremony-section');
+  if (!prefersReduced && coverSection && ceremonyCard && typeof ceremonyCard.animate === 'function') {
+    const coverRect = coverSection.getBoundingClientRect();
+    const cardRect = ceremonyCard.getBoundingClientRect();
+
+    // Exact Y offsets so the card visibly launches from the Cover center -> flies UP to TOP of Cover -> flies DOWN to land below Cover
+    const dyStart = Math.round((coverRect.top + coverRect.height * 0.36) - cardRect.top);
+    const dyTop = Math.round((coverRect.top + 14) - cardRect.top);
+    const dyMidDown = Math.round((coverRect.top + coverRect.height * 0.62) - cardRect.top);
+
+    ceremonyCard.classList.add('khmer-card-flying');
+
+    const flyAnim = ceremonyCard.animate(
+      [
+        {
+          offset: 0,
+          opacity: 0.15,
+          transform: `translate3d(0px, ${dyStart}px, 0) scale(0.38) rotate(-5deg)`,
+          boxShadow: '0 10px 24px rgba(59, 23, 18, 0.16)'
+        },
+        {
+          offset: 0.36,
+          opacity: 1,
+          transform: `translate3d(0px, ${dyTop}px, 0) scale(0.76) rotate(-2.5deg)`,
+          boxShadow: '0 26px 54px rgba(59, 23, 18, 0.32)'
+        },
+        {
+          offset: 0.50,
+          opacity: 1,
+          transform: `translate3d(0px, ${dyTop - 10}px, 0) scale(0.82) rotate(1.5deg)`,
+          boxShadow: '0 30px 60px rgba(59, 23, 18, 0.34)'
+        },
+        {
+          offset: 0.80,
+          opacity: 1,
+          transform: `translate3d(0px, ${dyMidDown}px, 0) scale(0.95) rotate(0.8deg)`,
+          boxShadow: '0 22px 44px rgba(59, 23, 18, 0.24)'
+        },
+        {
+          offset: 1,
+          opacity: 1,
+          transform: 'translate3d(0px, 0px, 0) scale(1) rotate(0deg)',
+          boxShadow: '0 12px 32px rgba(59, 23, 18, 0.14)'
+        }
+      ],
+      {
+        duration: 1550,
+        easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+        fill: 'both'
+      }
+    );
+
+    flyAnim.onfinish = () => {
+      ceremonyCard.classList.remove('khmer-card-flying');
+      try { flyAnim.cancel(); } catch (e) {}
+      if (coverSection) coverSection.classList.remove('is-opening');
+    };
+  } else if (coverSection) {
+    setTimeout(() => coverSection.classList.remove('is-opening'), 450);
   }
 
   if (lenisInstance) {
@@ -3127,15 +3189,15 @@ window.openInvitationExperience = function openInvitationExperience() {
     if (lenisInstance && typeof lenisInstance.resize === 'function') {
       try { lenisInstance.resize(); } catch (e) {}
     }
-  }, 120);
+  }, 150);
 
-  // Wait until the card finishes flying UP to the top (0-700ms), then smoothly follow it DOWN below the Cover!
+  // Follow the card smoothly DOWN right as it leaves the top apex (~820ms) so the guest watches it land below the Cover!
   if (!prefersReduced) {
     setTimeout(() => {
-      const peekTarget = Math.min(260, Math.round(window.innerHeight * 0.32));
+      const peekTarget = Math.min(360, Math.round(window.innerHeight * 0.44));
       if (lenisInstance) {
         try {
-          lenisInstance.scrollTo(peekTarget, { duration: 1.0 });
+          lenisInstance.scrollTo(peekTarget, { duration: 0.95 });
           return;
         } catch (e) {}
       }
@@ -3144,7 +3206,7 @@ window.openInvitationExperience = function openInvitationExperience() {
       } catch (e) {
         window.scrollTo(0, peekTarget);
       }
-    }, 760);
+    }, 820);
   }
 };
 

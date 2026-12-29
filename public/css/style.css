@@ -5054,11 +5054,11 @@ body.inv-opened #welcome-khmer.khmer-cover-card {
 #opening-cover-section {
   position: relative;
   z-index: 20;
-  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 #opening-cover-section.is-opening {
-  transform: scale(0.985);
+  transform: scale(0.94);
 }
 
 /* Lightweight Gold Sparkles & Burgundy Petals Burst Layer */
@@ -5201,8 +5201,7 @@ body.inv-opened .khmer-scroll-cue-indicator {
   50% { transform: translate3d(0, 6px, 0); }
 }
 
-/* Phase 2: Fly-to-Top (behind Cover) -> Fly-to-Bottom (in front of Cover, land below) */
-/* IMPORTANT: z-index: auto so child cards share stacking context with #opening-cover-section (z-index: 20) */
+/* Phase 2: Fly-to-Top then Fly-to-Bottom (driven via Web Animations API with exact pixel rects) */
 .invitation-content-stack {
   display: none;
   position: relative;
@@ -5214,63 +5213,11 @@ body.inv-opened .khmer-scroll-cue-indicator {
   display: block;
 }
 
-/* 0%: tucked behind Cover -> 38%: flies UP to top of Cover (behind) -> 45%: clears front -> 100%: flies DOWN below Cover */
-@keyframes khmerFlyTopThenBottom {
-  0% {
-    opacity: 0;
-    transform: translate3d(0, -96vh, 0) scale(0.88);
-    z-index: 10;
-    box-shadow: 0 8px 18px rgba(59, 23, 18, 0.12);
-  }
-  15% {
-    opacity: 1;
-    transform: translate3d(0, -102vh, 0) scale(0.92);
-    z-index: 10;
-  }
-  40% {
-    opacity: 1;
-    transform: translate3d(0, -118vh, 0) scale(0.96);
-    z-index: 10;
-    box-shadow: 0 22px 44px rgba(59, 23, 18, 0.24);
-  }
-  48% {
-    opacity: 1;
-    transform: translate3d(0, -114vh, 0) scale(1.01);
-    z-index: 45;
-    box-shadow: 0 28px 56px rgba(59, 23, 18, 0.30);
-  }
-  74% {
-    opacity: 1;
-    transform: translate3d(0, -48vh, 0) scale(1.02);
-    z-index: 45;
-    box-shadow: 0 24px 48px rgba(59, 23, 18, 0.24);
-  }
-  100% {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
-    z-index: 5;
-    box-shadow: 0 12px 32px rgba(59, 23, 18, 0.14);
-  }
-}
-
-.invitation-content-stack.is-open > #ceremony-section,
-.invitation-content-stack.is-open > #presentation-section,
-.invitation-content-stack.is-open > #venue-section {
-  position: relative;
+.khmer-card-flying {
+  position: relative !important;
+  z-index: 60 !important;
   will-change: transform, opacity;
   transition: none !important;
-}
-
-.invitation-content-stack.is-open > #ceremony-section {
-  animation: khmerFlyTopThenBottom 1.55s cubic-bezier(0.22, 1, 0.36, 1) 0.04s both;
-}
-
-.invitation-content-stack.is-open > #presentation-section {
-  animation: khmerFlyTopThenBottom 1.55s cubic-bezier(0.22, 1, 0.36, 1) 0.26s both;
-}
-
-.invitation-content-stack.is-open > #venue-section {
-  animation: khmerFlyTopThenBottom 1.55s cubic-bezier(0.22, 1, 0.36, 1) 0.48s both;
 }
 
 /* Reduced Motion Accessibility */
