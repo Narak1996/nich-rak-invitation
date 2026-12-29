@@ -225,7 +225,7 @@ function toKhmerNumber(val) {
   return String(val).replace(/[0-9]/g, digit => khmerDigits[parseInt(digit, 10)]);
 }
 
-const PRELOADER_MIN_DISPLAY_MS = 2100;
+const PRELOADER_MIN_DISPLAY_MS = 2200;
 const PRELOADER_HOLD_AT_100_MS = 300;
 const preloaderStartTime = performance.now();
 let preloaderProgressRaf = null;
@@ -237,11 +237,15 @@ function setPreloaderProgressUI(pct) {
   preloaderCurrentPct = clamped;
   const pctEl = document.getElementById('preloader-percent');
   const fillEl = document.getElementById('preloader-fill');
+  const stageEl = document.getElementById('preloader-bar-stage');
+  const finialEl = document.getElementById('preloader-finial');
   if (pctEl) pctEl.textContent = `${clamped}%`;
   if (fillEl) fillEl.style.width = `${clamped}%`;
+  if (stageEl) stageEl.style.setProperty('--progress-pct', `${clamped}%`);
+  if (finialEl) finialEl.style.left = `${clamped}%`;
 }
 
-// Smoothly animate 0% -> 92% while assets hydrate
+// Smoothly animate 0% -> 94% while fonts & invitation assets hydrate
 (function startPreloaderProgressTick() {
   const step = () => {
     if (preloaderExiting) return;
@@ -259,44 +263,51 @@ function setPreloaderProgressUI(pct) {
   preloaderProgressRaf = requestAnimationFrame(step);
 })();
 
-// Complete progress to 100%, hold 300ms, then smoothly dissolve preloader
+// Wait for fonts + minimum duration, complete to 100%, hold 300ms, then smoothly reveal hero
 function hidePreloader(immediate = false) {
   const preloader = document.getElementById('app-preloader');
   if (!preloader || preloaderExiting) return;
 
-  const elapsed = performance.now() - preloaderStartTime;
-  const remaining = immediate ? 0 : Math.max(0, PRELOADER_MIN_DISPLAY_MS - elapsed);
+  const fontsReady = (document.fonts && document.fonts.ready)
+    ? Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1500))])
+    : Promise.resolve();
 
-  setTimeout(() => {
+  fontsReady.then(() => {
     if (!preloader || preloaderExiting) return;
-    preloaderExiting = true;
-    if (preloaderProgressRaf) {
-      cancelAnimationFrame(preloaderProgressRaf);
-      preloaderProgressRaf = null;
-    }
-    setPreloaderProgressUI(100);
+    const elapsed = performance.now() - preloaderStartTime;
+    const remaining = immediate ? 0 : Math.max(0, PRELOADER_MIN_DISPLAY_MS - elapsed);
 
     setTimeout(() => {
-      if (!preloader || preloader.classList.contains('loaded')) return;
-      requestAnimationFrame(() => {
+      if (!preloader || preloaderExiting) return;
+      preloaderExiting = true;
+      if (preloaderProgressRaf) {
+        cancelAnimationFrame(preloaderProgressRaf);
+        preloaderProgressRaf = null;
+      }
+      setPreloaderProgressUI(100);
+
+      setTimeout(() => {
+        if (!preloader || preloader.classList.contains('loaded')) return;
         requestAnimationFrame(() => {
-          let removed = false;
-          const cleanup = () => {
-            if (removed) return;
-            removed = true;
-            try { preloader.remove(); } catch (e) {}
-          };
-          preloader.addEventListener('transitionend', (e) => {
-            if (e.target === preloader && e.propertyName === 'opacity') {
-              cleanup();
-            }
+          requestAnimationFrame(() => {
+            let removed = false;
+            const cleanup = () => {
+              if (removed) return;
+              removed = true;
+              try { preloader.remove(); } catch (e) {}
+            };
+            preloader.addEventListener('transitionend', (e) => {
+              if (e.target === preloader && e.propertyName === 'opacity') {
+                cleanup();
+              }
+            });
+            preloader.classList.add('loaded');
+            setTimeout(cleanup, 1100);
           });
-          preloader.classList.add('loaded');
-          setTimeout(cleanup, 1100);
         });
-      });
-    }, immediate ? 0 : PRELOADER_HOLD_AT_100_MS);
-  }, remaining);
+      }, immediate ? 0 : PRELOADER_HOLD_AT_100_MS);
+    }, remaining);
+  });
 }
 
 // DOM Content Loaded
