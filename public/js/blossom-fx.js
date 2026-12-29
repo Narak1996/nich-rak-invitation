@@ -40,26 +40,59 @@
   let width = 0;
   let height = 0;
   let dpr = 1;
+  let canvasActive = false;
+  let idleReleaseTimer = null;
+  const MAX_PARTICLES = 45;
 
-  function resizeCanvas() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
+  function resizeCanvas(forceAllocate = false) {
+    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     width = window.innerWidth;
     height = window.innerHeight;
-    canvas.width = Math.floor(width * dpr);
-    canvas.height = Math.floor(height * dpr);
-    canvas.style.width = width + 'px';
-    canvas.style.height = height + 'px';
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (canvasActive || forceAllocate) {
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      canvas.style.width = width + 'px';
+      canvas.style.height = height + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      canvasActive = true;
+    } else {
+      // Keep 1x1 backing buffer while idle to avoid permanent GPU framebuffer allocation
+      canvas.width = 1;
+      canvas.height = 1;
+    }
   }
 
-  window.addEventListener('resize', resizeCanvas, { passive: true });
-  resizeCanvas();
+  function releaseCanvasBuffer() {
+    if (!isLooping && particles.length === 0 && canvasActive) {
+      canvasActive = false;
+      canvas.width = 1;
+      canvas.height = 1;
+    }
+  }
+
+  window.addEventListener('resize', () => resizeCanvas(false), { passive: true });
+  resizeCanvas(false);
 
   // Particle storage & loop controller
   const particles = [];
   let isLooping = false;
 
+  function trimParticles() {
+    if (particles.length > MAX_PARTICLES) {
+      particles.splice(0, particles.length - MAX_PARTICLES);
+    }
+  }
+
   function startLoop() {
+    if (document.hidden) return;
+    if (idleReleaseTimer) {
+      clearTimeout(idleReleaseTimer);
+      idleReleaseTimer = null;
+    }
+    if (!canvasActive) {
+      resizeCanvas(true);
+    }
+    trimParticles();
     if (!isLooping) {
       isLooping = true;
       requestAnimationFrame(renderLoop);
@@ -387,12 +420,22 @@
       }
     }
 
-    // Continue loop if active particles remain, else sleep to save CPU/battery
-    if (particles.length > 0) {
+    // Continue loop if active particles remain, else sleep and release GPU canvas memory
+    if (particles.length > 0 && !document.hidden) {
       requestAnimationFrame(renderLoop);
     } else {
       isLooping = false;
+      if (document.hidden) particles.length = 0;
+      idleReleaseTimer = setTimeout(releaseCanvasBuffer, 2500);
     }
   }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      particles.length = 0;
+      isLooping = false;
+      releaseCanvasBuffer();
+    }
+  });
 
 })();

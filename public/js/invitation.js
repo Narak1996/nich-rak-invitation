@@ -52,10 +52,12 @@ let currentGuest = null;
 let isAudioPlaying = false;
 const audioPlayer = new Audio();
 
-// YouTube Background Music Player State
+// YouTube Background Music Player State (Lazy-mounted on user gesture to save ~130MB RAM on initial load)
 let ytMusicPlayer = null;
 let isYtMusicActive = false;
 let pendingYtPlay = false;
+let pendingYtId = null;
+let ytPlayerMounting = false;
 
 // Extract YouTube Video ID from any YouTube URL format (youtu.be, watch?v=, embed, shorts)
 function extractYouTubeId(url) {
@@ -74,94 +76,142 @@ function formatYouTubeEmbedUrl(url) {
   return String(url).trim();
 }
 
-// Convert any Google Drive share link into high-speed permanent CDN image URL
-function resolveGoogleDriveUrl(url) {
+// Convert any Google Drive share link into a right-sized high-speed CDN image URL
+function resolveGoogleDriveUrl(url, maxWidth) {
   if (!url || typeof url !== 'string') return url;
   const trimmed = url.trim();
   const driveRegex = /(?:drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=view&)?id=|uc\?(?:export=download&)?id=|thumbnail\?id=)|lh3\.googleusercontent\.com\/d\/)([a-zA-Z0-9_-]+)/;
   const match = trimmed.match(driveRegex);
   if (match && match[1]) {
-    return `https://lh3.googleusercontent.com/d/${match[1]}`;
+    const w = Number(maxWidth);
+    const sizeSuffix = Number.isFinite(w) && w > 0 ? `=w${Math.round(w)}` : '';
+    return `https://lh3.googleusercontent.com/d/${match[1]}${sizeSuffix}`;
   }
   return trimmed;
 }
 
-// Initialize Background Music (Supports standard MP3 audio file OR YouTube video link)
+// Lazily load external script/stylesheet once on demand (e.g., Swiper, Chinese CJK font)
+const _loadedExternalAssets = new Set();
+function loadStylesheetOnce(href) {
+  if (_loadedExternalAssets.has(href)) return;
+  _loadedExternalAssets.add(href);
+  const link = document.createElement('link');
+  link.rel = 'stylesheet';
+  link.href = href;
+  document.head.appendChild(link);
+}
+function loadScriptOnce(src) {
+  if (_loadedExternalAssets.has(src)) return Promise.resolve();
+  _loadedExternalAssets.add(src);
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = src;
+    s.async = true;
+    s.onload = resolve;
+    s.onerror = reject;
+    document.head.appendChild(s);
+  });
+}
+
+// Mount YouTube IFrame Player only when the user actually requests playback
+function mountYouTubeMusicPlayer() {
+  if (!pendingYtId) return;
+  if (ytMusicPlayer && ytMusicPlayer.loadVideoById) {
+    if (pendingYtPlay) {
+      try { ytMusicPlayer.playVideo(); } catch (e) {}
+    }
+    return;
+  }
+  if (ytPlayerMounting) return;
+  ytPlayerMounting = true;
+
+  const ytId = pendingYtId;
+  const setupYT = () => {
+    if (ytMusicPlayer && ytMusicPlayer.loadVideoById) {
+      ytPlayerMounting = false;
+      try {
+        if (pendingYtPlay) ytMusicPlayer.loadVideoById(ytId);
+        else ytMusicPlayer.cueVideoById(ytId);
+      } catch (e) {}
+      return;
+    }
+    if (window.YT && window.YT.Player) {
+      try {
+        ytMusicPlayer = new YT.Player('yt-bg-audio-container', {
+          height: '1',
+          width: '1',
+          videoId: ytId,
+          playerVars: {
+            autoplay: pendingYtPlay ? 1 : 0,
+            loop: 1,
+            playlist: ytId,
+            controls: 0,
+            disablekb: 1,
+            fs: 0,
+            rel: 0
+          },
+          events: {
+            onReady: (e) => {
+              ytPlayerMounting = false;
+              if (pendingYtPlay) {
+                try { e.target.playVideo(); } catch (err) {}
+                isAudioPlaying = true;
+                updateMusicBtn();
+              }
+            },
+            onStateChange: (e) => {
+              if (window.YT && e.data === YT.PlayerState.PLAYING) {
+                isAudioPlaying = true;
+                updateMusicBtn();
+              } else if (window.YT && (e.data === YT.PlayerState.PAUSED || e.data === YT.PlayerState.ENDED)) {
+                isAudioPlaying = false;
+                updateMusicBtn();
+              }
+            }
+          }
+        });
+      } catch (err) {
+        ytPlayerMounting = false;
+        console.error('Error creating YouTube audio player:', err);
+      }
+    }
+  };
+
+  if (window.YT && window.YT.Player) {
+    setupYT();
+  } else {
+    const prevCallback = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = function() {
+      if (typeof prevCallback === 'function') prevCallback();
+      setupYT();
+    };
+    if (!document.getElementById('yt-iframe-api-script')) {
+      const tag = document.createElement('script');
+      tag.id = 'yt-iframe-api-script';
+      tag.src = 'https://www.youtube.com/iframe_api';
+      const firstScript = document.getElementsByTagName('script')[0];
+      if (firstScript && firstScript.parentNode) {
+        firstScript.parentNode.insertBefore(tag, firstScript);
+      } else {
+        document.head.appendChild(tag);
+      }
+    }
+  }
+}
+
+// Initialize Background Music (Supports standard MP3 audio file OR lazy YouTube video link)
 function initMusic(musicUrl) {
   if (!musicUrl) musicUrl = '/audio/wedding-music.mp3';
   const ytId = extractYouTubeId(musicUrl);
 
   if (ytId) {
     isYtMusicActive = true;
+    pendingYtId = ytId;
     try { audioPlayer.pause(); } catch (e) {}
-
-    const setupYT = () => {
-      if (ytMusicPlayer && ytMusicPlayer.loadVideoById) {
-        try { ytMusicPlayer.cueVideoById(ytId); } catch (e) {}
-        return;
-      }
-      if (window.YT && window.YT.Player) {
-        try {
-          ytMusicPlayer = new YT.Player('yt-bg-audio-container', {
-            height: '1',
-            width: '1',
-            videoId: ytId,
-            playerVars: {
-              autoplay: 0,
-              loop: 1,
-              playlist: ytId,
-              controls: 0,
-              disablekb: 1,
-              fs: 0,
-              rel: 0
-            },
-            events: {
-              onReady: (e) => {
-                if (pendingYtPlay) {
-                  try { e.target.playVideo(); } catch (err) {}
-                  isAudioPlaying = true;
-                  updateMusicBtn();
-                }
-              },
-              onStateChange: (e) => {
-                if (window.YT && e.data === YT.PlayerState.PLAYING) {
-                  isAudioPlaying = true;
-                  updateMusicBtn();
-                } else if (window.YT && (e.data === YT.PlayerState.PAUSED || e.data === YT.PlayerState.ENDED)) {
-                  isAudioPlaying = false;
-                  updateMusicBtn();
-                }
-              }
-            }
-          });
-        } catch (err) {
-          console.error('Error creating YouTube audio player:', err);
-        }
-      }
-    };
-
-    if (window.YT && window.YT.Player) {
-      setupYT();
-    } else {
-      const prevCallback = window.onYouTubeIframeAPIReady;
-      window.onYouTubeIframeAPIReady = function() {
-        if (typeof prevCallback === 'function') prevCallback();
-        setupYT();
-      };
-      if (!document.getElementById('yt-iframe-api-script')) {
-        const tag = document.createElement('script');
-        tag.id = 'yt-iframe-api-script';
-        tag.src = 'https://www.youtube.com/iframe_api';
-        const firstScript = document.getElementsByTagName('script')[0];
-        if (firstScript && firstScript.parentNode) {
-          firstScript.parentNode.insertBefore(tag, firstScript);
-        } else {
-          document.head.appendChild(tag);
-        }
-      }
-    }
+    // Do NOT mount the heavy YouTube iframe until user clicks Open / Music button
   } else {
     isYtMusicActive = false;
+    pendingYtId = null;
     audioPlayer.src = musicUrl;
     audioPlayer.loop = true;
     audioPlayer.preload = 'none';
@@ -493,7 +543,7 @@ function applyThemeConfig() {
     'minimal-marble': '/images/backgrounds/minimal-marble.svg'
   };
   if (cfg.backgroundStyle === 'custom-image' && cfg.backgroundImage) {
-    const resolvedBg = resolveGoogleDriveUrl(cfg.backgroundImage);
+    const resolvedBg = resolveGoogleDriveUrl(cfg.backgroundImage, 720);
     root.style.setProperty('--theme-bg-image', `url('${resolvedBg.replace(/'/g, "\\'")}')`);
   } else if (svgBgMap[cfg.backgroundStyle]) {
     root.style.setProperty('--theme-bg-image', `url('${svgBgMap[cfg.backgroundStyle]}')`);
@@ -503,6 +553,11 @@ function applyThemeConfig() {
     root.style.setProperty('--theme-bg-image', `url('/images/components/chinese-silk-bg.svg')`);
   } else {
     root.style.removeProperty('--theme-bg-image');
+  }
+
+  // Load CJK font only when Chinese concept is actually selected (saves 61KB CSS + CJK font glyphs otherwise)
+  if (cfg.concept === 'chinese') {
+    loadStylesheetOnce('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&display=swap');
   }
 
   document.body.className = [
@@ -567,18 +622,26 @@ function initConceptSignatureEffects(concept) {
     return;
   }
 
-  // 2. Parallax Depth Concept: Multi-Layer Scroll Parallax
+  // 2. Parallax Depth Concept: Multi-Layer Scroll Parallax (scoped to avoid full-document :root style thrashing)
   if (concept === 'parallax') {
     let rafId = null;
+    let lastBgPx = null;
+    const portraitCards = Array.from(document.querySelectorAll('.cover-portrait-card'));
     const onScroll = () => {
       if (rafId) return;
       rafId = requestAnimationFrame(() => {
         rafId = null;
         const y = window.scrollY || window.pageYOffset || 0;
-        const bgOffset = Math.max(-160, Math.min(160, -(y * 0.14)));
-        const cardOffset = Math.max(-14, Math.min(14, (y * 0.03) % 14 - 7));
-        root.style.setProperty('--parallax-bg-y', `${bgOffset.toFixed(1)}px`);
-        root.style.setProperty('--parallax-card-y', `${cardOffset.toFixed(1)}px`);
+        const bgOffset = Math.round(Math.max(-140, Math.min(140, -(y * 0.12))));
+        if (bgOffset !== lastBgPx) {
+          lastBgPx = bgOffset;
+          document.body.style.setProperty('--parallax-bg-y', `${bgOffset}px`);
+        }
+        if (y < window.innerHeight * 1.25 && portraitCards.length) {
+          const cardOffset = Math.max(-10, Math.min(10, (y * 0.025) % 10 - 5));
+          const cardVal = `${cardOffset.toFixed(1)}px`;
+          portraitCards.forEach(c => c.style.setProperty('--parallax-card-y', cardVal));
+        }
       });
     };
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -586,8 +649,8 @@ function initConceptSignatureEffects(concept) {
     conceptFxCleanup = () => {
       window.removeEventListener('scroll', onScroll);
       if (rafId) cancelAnimationFrame(rafId);
-      root.style.removeProperty('--parallax-bg-y');
-      root.style.removeProperty('--parallax-card-y');
+      document.body.style.removeProperty('--parallax-bg-y');
+      portraitCards.forEach(c => c.style.removeProperty('--parallax-card-y'));
     };
   }
 }
@@ -686,22 +749,25 @@ function renderAll() {
   document.getElementById('bride-mother').textContent = useKhmerNames ? w.bride.mother_kh : w.bride.mother_en;
   document.getElementById('bride-name-card').textContent = useKhmerNames ? w.bride.name_kh : w.bride.name_en;
 
-  // Photos
+  // Photos (Right-sized CDN dimensions to cut decoded bitmap RAM by ~75%+)
   if (w.couple_photo) {
     const coupleEl = document.getElementById('main-couple-img');
-    if (coupleEl) coupleEl.src = resolveGoogleDriveUrl(w.couple_photo);
+    if (coupleEl) {
+      coupleEl.src = resolveGoogleDriveUrl(w.couple_photo, 720);
+      coupleEl.dataset.fullSrc = resolveGoogleDriveUrl(w.couple_photo, 1400);
+    }
   }
   if (w.groom && w.groom.photo) {
     const groomEl = document.getElementById('groom-img');
-    if (groomEl) groomEl.src = resolveGoogleDriveUrl(w.groom.photo);
+    if (groomEl) groomEl.src = resolveGoogleDriveUrl(w.groom.photo, 240);
     const coverGroomEl = document.getElementById('cover-groom-img');
-    if (coverGroomEl) coverGroomEl.src = resolveGoogleDriveUrl(w.groom.photo);
+    if (coverGroomEl) coverGroomEl.src = resolveGoogleDriveUrl(w.groom.photo, 480);
   }
   if (w.bride && w.bride.photo) {
     const brideEl = document.getElementById('bride-img');
-    if (brideEl) brideEl.src = resolveGoogleDriveUrl(w.bride.photo);
+    if (brideEl) brideEl.src = resolveGoogleDriveUrl(w.bride.photo, 240);
     const coverBrideEl = document.getElementById('cover-bride-img');
-    if (coverBrideEl) coverBrideEl.src = resolveGoogleDriveUrl(w.bride.photo);
+    if (coverBrideEl) coverBrideEl.src = resolveGoogleDriveUrl(w.bride.photo, 480);
   }
 
   // Date and Venue with Khmer Numerals
@@ -710,7 +776,13 @@ function renderAll() {
   document.getElementById('venue-name').textContent = isKh ? toKhmerNumber(w.venue_name_kh) : w.venue_name_en;
   document.getElementById('venue-address').textContent = isKh ? toKhmerNumber(w.venue_address_kh) : w.venue_address_en;
   document.getElementById('btn-google-maps').href = w.map_url;
-  document.getElementById('map-iframe').src = w.map_embed;
+  const mapIframe = document.getElementById('map-iframe');
+  if (mapIframe && w.map_embed) {
+    mapIframe.dataset.src = w.map_embed;
+    if (mapIframe.dataset.loaded === '1') {
+      mapIframe.src = w.map_embed;
+    }
+  }
 
   // Render Agenda / Schedule
   renderAgenda();
@@ -916,7 +988,7 @@ function renderAgenda() {
       <div class="agenda-icon-medallion relative z-10 w-13 h-13 shrink-0" style="width: 52px; height: 52px;">
         ${iconHtml}
       </div>
-      <div class="bg-white/70 backdrop-blur-xl p-5 rounded-3xl border border-white/85 shadow-sm ring-1 ring-[#4E7D63]/15 flex-1 transition-all duration-300 hover:shadow-lg hover:bg-white/80">
+      <div class="bg-white/90 p-5 rounded-3xl border border-white/85 shadow-sm ring-1 ring-[#4E7D63]/15 flex-1 transition-all duration-300 hover:shadow-lg hover:bg-white/95">
         <div class="inline-flex items-center gap-1.5 px-3 py-0.5 bg-gradient-to-r from-[#1E4833] to-[#2D5A43] text-amber-200 text-xs font-bold rounded-full mb-2 shadow-2xs">
           <img src="/images/ui-icons/clock-gold.svg" alt="" class="w-3.5 h-3.5 inline-block object-contain shrink-0">
           <span>${isKh ? toKhmerNumber(item.time) : item.time}</span>
@@ -1027,7 +1099,7 @@ function syncGalleryControlsUI(activeIdx, total) {
   const ambientEl = document.getElementById('gallery-ambient-glow');
   const activeItem = (weddingData.gallery || [])[gallerySlideIndex];
   if (ambientEl && activeItem && activeItem.url) {
-    ambientEl.style.backgroundImage = `url("${resolveGoogleDriveUrl(activeItem.url)}")`;
+    ambientEl.style.backgroundImage = `url("${resolveGoogleDriveUrl(activeItem.url, 320)}")`;
   }
 }
 
@@ -1197,7 +1269,7 @@ function renderGallery() {
     gridWrap.className = gridClassMap[galleryStyle] || 'gallery-grid-masonry';
 
     uniqueGallery.forEach((img, index) => {
-      const directUrl = resolveGoogleDriveUrl(img.url);
+      const directUrl = resolveGoogleDriveUrl(img.url, 640);
       const caption = isKh ? (img.caption_kh || '') : (img.caption_en || '');
       const card = document.createElement('div');
       card.className = 'gallery-grid-item group';
@@ -1207,7 +1279,7 @@ function renderGallery() {
 
       if (galleryStyle === 'polaroid-wall') {
         card.innerHTML = `
-          <img src="${directUrl}" alt="${escapeHTML(img.caption_en || 'Wedding')}" onerror="this.onerror=null; this.src='/images/wedding-og-cover.jpg';" loading="lazy">
+          <img src="${directUrl}" alt="${escapeHTML(img.caption_en || 'Wedding')}" onerror="this.onerror=null; this.src='/images/wedding-og-cover.jpg';" loading="lazy" decoding="async" referrerpolicy="no-referrer">
           <div class="gallery-polaroid-label font-khmer-body">${escapeHTML(caption || 'Pre-Wedding')}</div>
         `;
       } else if (galleryStyle === 'cinema-reel') {
@@ -1215,7 +1287,7 @@ function renderGallery() {
         card.innerHTML = `
           <div class="cinema-sprockets cinema-sprockets-top"></div>
           <div class="cinema-frame-wrap">
-            <img src="${directUrl}" alt="${escapeHTML(img.caption_en || 'Wedding')}" onerror="this.onerror=null; this.src='/images/wedding-og-cover.jpg';" loading="lazy">
+            <img src="${directUrl}" alt="${escapeHTML(img.caption_en || 'Wedding')}" onerror="this.onerror=null; this.src='/images/wedding-og-cover.jpg';" loading="lazy" decoding="async" referrerpolicy="no-referrer">
             <span class="cinema-frame-num">${frameNum}</span>
             <div class="cinema-frame-caption font-khmer-body">${escapeHTML(caption || 'Pre-Wedding')}</div>
           </div>
@@ -1223,7 +1295,7 @@ function renderGallery() {
         `;
       } else {
         card.innerHTML = `
-          <img src="${directUrl}" alt="${escapeHTML(img.caption_en || 'Wedding')}" onerror="this.onerror=null; this.src='/images/wedding-og-cover.jpg';" loading="lazy">
+          <img src="${directUrl}" alt="${escapeHTML(img.caption_en || 'Wedding')}" onerror="this.onerror=null; this.src='/images/wedding-og-cover.jpg';" loading="lazy" decoding="async" referrerpolicy="no-referrer">
           <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent p-2.5 pt-7 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end justify-between gap-1">
             <span class="text-white text-[10px] sm:text-xs font-khmer-body truncate">${escapeHTML(caption)}</span>
             <span class="shrink-0 w-5 h-5 rounded-full bg-white/85 text-[#1E4833] text-[10px] flex items-center justify-center">🔍</span>
@@ -1254,20 +1326,28 @@ function renderGallery() {
   if (dotsEl) dotsEl.classList.remove('hidden');
   if (thumbsEl) thumbsEl.classList.remove('hidden');
 
-  const useSwiper = typeof window.Swiper === 'function' && SWIPER_CAROUSEL_STYLES.includes(galleryStyle);
+  const needsSwiper = SWIPER_CAROUSEL_STYLES.includes(galleryStyle);
+  if (needsSwiper && typeof window.Swiper !== 'function') {
+    // Load Swiper 11 dynamically ONLY when a Swiper 3D carousel style is configured
+    loadStylesheetOnce('https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css');
+    loadScriptOnce('https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js')
+      .then(() => { if (typeof window.Swiper === 'function') renderGallery(); })
+      .catch(() => {});
+  }
+  const useSwiper = typeof window.Swiper === 'function' && needsSwiper;
 
   // Ambient Backlight Glow for Story Reels
   if (galleryStyle === 'story-reels' && carouselEl) {
     const glow = document.createElement('div');
     glow.id = 'gallery-ambient-glow';
     glow.className = 'gallery-ambient-glow';
-    glow.style.backgroundImage = `url("${resolveGoogleDriveUrl(uniqueGallery[gallerySlideIndex]?.url || '')}")`;
+    glow.style.backgroundImage = `url("${resolveGoogleDriveUrl(uniqueGallery[gallerySlideIndex]?.url || '', 320)}")`;
     carouselEl.insertBefore(glow, carouselEl.firstChild);
   }
 
-  // Shared Dots & Thumbnails builder
+  // Shared Dots & Thumbnails builder (160px thumbnails save ~98% decoded RAM vs full 1600px!)
   uniqueGallery.forEach((img, index) => {
-    const directUrl = resolveGoogleDriveUrl(img.url);
+    const thumbUrl = resolveGoogleDriveUrl(img.url, 160);
     if (dotsEl && total > 1) {
       const dot = document.createElement('button');
       dot.type = 'button';
@@ -1279,7 +1359,7 @@ function renderGallery() {
       const thumb = document.createElement('button');
       thumb.type = 'button';
       thumb.setAttribute('aria-label', `View photo ${index + 1}`);
-      thumb.innerHTML = `<img src="${directUrl}" alt="" onerror="this.onerror=null; this.src='/images/wedding-og-cover.jpg';" class="w-full h-full object-cover" loading="lazy">`;
+      thumb.innerHTML = `<img src="${thumbUrl}" alt="" onerror="this.onerror=null; this.src='/images/wedding-og-cover.jpg';" class="w-full h-full object-cover" loading="lazy" decoding="async" referrerpolicy="no-referrer">`;
       thumb.addEventListener('click', () => goToGallerySlide(index));
       thumbsEl.appendChild(thumb);
     }
@@ -1301,19 +1381,19 @@ function renderGallery() {
     wrapperEl.className = 'swiper-wrapper';
 
     uniqueGallery.forEach((img, index) => {
-      const directUrl = resolveGoogleDriveUrl(img.url);
+      const directUrl = resolveGoogleDriveUrl(img.url, 800);
       const caption = isKh ? (img.caption_kh || '') : (img.caption_en || '');
       const slide = document.createElement('div');
       slide.className = 'swiper-slide gallery-slide group';
       slide.innerHTML = `
-        <img src="${directUrl}" alt="${escapeHTML(img.caption_en || 'Wedding')}" onerror="this.onerror=null; this.src='/images/wedding-og-cover.jpg'; this.classList.add('opacity-75');" class="gallery-slide-img" loading="lazy">
+        <img src="${directUrl}" alt="${escapeHTML(img.caption_en || 'Wedding')}" onerror="this.onerror=null; this.src='/images/wedding-og-cover.jpg'; this.classList.add('opacity-75');" class="gallery-slide-img" loading="lazy" decoding="async" referrerpolicy="no-referrer">
         <div class="gallery-slide-caption absolute inset-x-0 bottom-0 z-[2] bg-gradient-to-t from-[#1E4833]/85 via-[#1E4833]/35 to-transparent p-4 pt-10 flex items-end justify-between gap-2">
           <span class="text-white text-xs sm:text-sm font-medium font-khmer-body leading-snug drop-shadow-md text-left">
             ${escapeHTML(caption)}
           </span>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" class="gallery-heart-btn w-7 h-7 rounded-full bg-white/85 backdrop-blur-md text-xs flex items-center justify-center shadow-xs transition active:scale-90 cursor-pointer" aria-label="Like photo">❤️</button>
-            <span class="px-2 py-1 rounded-full bg-white/80 backdrop-blur-md text-[10px] text-[#1E4833] font-bold border border-white/80 shadow-xs">🔍</span>
+            <button type="button" class="gallery-heart-btn w-7 h-7 rounded-full bg-white/92 text-xs flex items-center justify-center shadow-xs transition active:scale-90 cursor-pointer" aria-label="Like photo">❤️</button>
+            <span class="px-2 py-1 rounded-full bg-white/90 text-[10px] text-[#1E4833] font-bold border border-white/80 shadow-xs">🔍</span>
           </div>
         </div>
       `;
@@ -1394,19 +1474,19 @@ function renderGallery() {
   track.id = 'gallery-track';
 
   uniqueGallery.forEach((img, index) => {
-    const directUrl = resolveGoogleDriveUrl(img.url);
+    const directUrl = resolveGoogleDriveUrl(img.url, 800);
     const caption = isKh ? (img.caption_kh || '') : (img.caption_en || '');
     const slide = document.createElement('div');
     slide.className = 'gallery-slide group';
     slide.innerHTML = `
-      <img src="${directUrl}" alt="${escapeHTML(img.caption_en || 'Wedding')}" onerror="this.onerror=null; this.src='/images/wedding-og-cover.jpg'; this.classList.add('opacity-75');" class="gallery-slide-img" loading="lazy">
+      <img src="${directUrl}" alt="${escapeHTML(img.caption_en || 'Wedding')}" onerror="this.onerror=null; this.src='/images/wedding-og-cover.jpg'; this.classList.add('opacity-75');" class="gallery-slide-img" loading="lazy" decoding="async" referrerpolicy="no-referrer">
       <div class="gallery-slide-caption absolute inset-x-0 bottom-0 z-[2] bg-gradient-to-t from-[#1E4833]/85 via-[#1E4833]/35 to-transparent p-4 pt-10 flex items-end justify-between gap-2">
         <span class="text-white text-xs sm:text-sm font-medium font-khmer-body leading-snug drop-shadow-md text-left">
           ${escapeHTML(caption)}
         </span>
         <div class="flex items-center gap-1.5 shrink-0">
-          <button type="button" class="gallery-heart-btn w-7 h-7 rounded-full bg-white/85 backdrop-blur-md text-xs flex items-center justify-center shadow-xs transition active:scale-90 cursor-pointer" aria-label="Like photo">❤️</button>
-          <span class="px-2 py-0.5 rounded-full bg-white/80 backdrop-blur-md text-[10px] text-[#1E4833] font-bold border border-white/80 shadow-xs">🔍</span>
+          <button type="button" class="gallery-heart-btn w-7 h-7 rounded-full bg-white/92 text-xs flex items-center justify-center shadow-xs transition active:scale-90 cursor-pointer" aria-label="Like photo">❤️</button>
+          <span class="px-2 py-0.5 rounded-full bg-white/90 text-[10px] text-[#1E4833] font-bold border border-white/80 shadow-xs">🔍</span>
         </div>
       </div>
     `;
@@ -1525,14 +1605,27 @@ function renderDigitalGift() {
   document.getElementById('groom-bank-name').textContent = dg.groom_account.bank_name;
   document.getElementById('groom-acc-name').textContent = dg.groom_account.account_name;
   document.getElementById('groom-acc-num').textContent = isKh ? toKhmerNumber(dg.groom_account.account_number) : dg.groom_account.account_number;
-  document.getElementById('groom-qr-img').src = dg.groom_account.qr_image;
+  document.getElementById('groom-qr-img').src = resolveGoogleDriveUrl(dg.groom_account.qr_image, 400);
 
   // Bride account
   document.getElementById('bride-bank-name').textContent = dg.bride_account.bank_name;
   document.getElementById('bride-acc-name').textContent = dg.bride_account.account_name;
   document.getElementById('bride-acc-num').textContent = isKh ? toKhmerNumber(dg.bride_account.account_number) : dg.bride_account.account_number;
-  document.getElementById('bride-qr-img').src = dg.bride_account.qr_image;
+  document.getElementById('bride-qr-img').src = resolveGoogleDriveUrl(dg.bride_account.qr_image, 400);
 }
+
+// Click-to-load Google Maps IFrame facade (saves ~80-125MB RAM on initial load)
+window.loadInteractiveMap = function() {
+  const iframe = document.getElementById('map-iframe');
+  const facade = document.getElementById('map-facade-btn');
+  if (!iframe) return;
+  const embedSrc = iframe.dataset.src || (weddingData?.wedding?.map_embed || '');
+  if (!embedSrc) return;
+  iframe.src = embedSrc;
+  iframe.dataset.loaded = '1';
+  iframe.style.display = 'block';
+  if (facade) facade.style.display = 'none';
+};
 
 // Lightbox with Next & Previous Photo Navigation
 let currentLightboxIndex = -1;
@@ -1546,8 +1639,8 @@ function openLightboxByIndex(index) {
   // Prefer Fancybox 5 (pinch-to-zoom, swipe-to-dismiss, thumbnail strip & slideshow) when loaded
   if (window.Fancybox && typeof window.Fancybox.show === 'function') {
     const items = weddingData.gallery.map(item => ({
-      src: resolveGoogleDriveUrl(item.url),
-      thumb: resolveGoogleDriveUrl(item.url),
+      src: resolveGoogleDriveUrl(item.url, 1400),
+      thumb: resolveGoogleDriveUrl(item.url, 160),
       caption: isKh ? (item.caption_kh || item.caption_en || '') : (item.caption_en || item.caption_kh || '')
     }));
     window.Fancybox.show(items, {
@@ -1589,14 +1682,14 @@ function openLightbox(url, caption) {
 
 window.openCoverGroomLightbox = function() {
   const w = weddingData?.wedding || {};
-  const url = resolveGoogleDriveUrl(w.groom?.photo || '/uploads/groom-real-portrait.jpg');
+  const url = resolveGoogleDriveUrl(w.groom?.photo || '/uploads/groom-real-portrait.jpg', 1400);
   const caption = currentLang === 'kh' ? `កូនប្រុស • ${w.groom?.name_kh || ''} (Groom)` : `Groom • ${w.groom?.name_en || ''}`;
   openLightbox(url, caption);
 };
 
 window.openCoverBrideLightbox = function() {
   const w = weddingData?.wedding || {};
-  const url = resolveGoogleDriveUrl(w.bride?.photo || '/uploads/bride-real-portrait.jpg');
+  const url = resolveGoogleDriveUrl(w.bride?.photo || '/uploads/bride-real-portrait.jpg', 1400);
   const caption = currentLang === 'kh' ? `កូនស្រី • ${w.bride?.name_kh || ''} (Bride)` : `Bride • ${w.bride?.name_en || ''}`;
   openLightbox(url, caption);
 };
@@ -1610,7 +1703,7 @@ function preloadLightboxNeighbors() {
     (currentLightboxIndex + 1) % len,
     (currentLightboxIndex - 1 + len) % len
   ].forEach(idx => {
-    const u = resolveGoogleDriveUrl(currentLightboxList[idx]?.url || '');
+    const u = resolveGoogleDriveUrl(currentLightboxList[idx]?.url || '', 1400);
     if (u) {
       const pre = new Image();
       pre.src = u;
@@ -1633,7 +1726,7 @@ function updateLightboxDisplay(direction = null) {
 
   const animClasses = ['lb-enter-zoom', 'lb-exit-left', 'lb-enter-right', 'lb-exit-right', 'lb-enter-left'];
   const token = ++lightboxTransitionId;
-  const nextUrl = resolveGoogleDriveUrl(item.url);
+  const nextUrl = resolveGoogleDriveUrl(item.url, 1400);
 
   if (counter) {
     if (currentLightboxList.length > 1) {
@@ -1942,7 +2035,7 @@ window.scrollToTicketContent = scrollToTicketContent;
 window.openEnvelope = scrollToTicketContent;
 window.toggleMusic = toggleMusic;
 
-// Audio Control (Supports both HTML5 Audio and YouTube Audio)
+// Audio Control (Supports both HTML5 Audio and lazy-mounted YouTube Audio)
 function playMusic() {
   if (isYtMusicActive) {
     if (ytMusicPlayer && ytMusicPlayer.playVideo) {
@@ -1955,6 +2048,7 @@ function playMusic() {
       }
     } else {
       pendingYtPlay = true;
+      mountYouTubeMusicPlayer();
     }
   } else {
     audioPlayer.play().then(() => {
@@ -1967,15 +2061,23 @@ function playMusic() {
 }
 
 function toggleMusic() {
-  if (isYtMusicActive && ytMusicPlayer && ytMusicPlayer.playVideo) {
-    if (isAudioPlaying) {
-      try { ytMusicPlayer.pauseVideo(); } catch (e) {}
-      isAudioPlaying = false;
-    } else {
-      try { ytMusicPlayer.playVideo(); } catch (e) {}
-      isAudioPlaying = true;
+  if (isYtMusicActive) {
+    if (ytMusicPlayer && ytMusicPlayer.playVideo) {
+      if (isAudioPlaying) {
+        try { ytMusicPlayer.pauseVideo(); } catch (e) {}
+        isAudioPlaying = false;
+      } else {
+        try { ytMusicPlayer.playVideo(); } catch (e) {}
+        isAudioPlaying = true;
+      }
+      updateMusicBtn();
+      return;
     }
-    updateMusicBtn();
+    // First tap on music button mounts and plays the YouTube player on demand
+    pendingYtPlay = !pendingYtPlay;
+    if (pendingYtPlay) {
+      mountYouTubeMusicPlayer();
+    }
     return;
   }
 
@@ -2228,6 +2330,14 @@ function initPetals() {
   const cfg = getNormalizedThemeConfig();
   if (cfg.fallingEffect === 'none' || cfg.animationLevel === 'none') return;
 
+  // Respect CSS-disabled falling objects so we don't allocate hidden animated DOM nodes
+  const probe = document.createElement('div');
+  probe.className = 'falling-object-wrap';
+  document.body.appendChild(probe);
+  const isDisabledByCss = getComputedStyle(probe).display === 'none';
+  probe.remove();
+  if (isDisabledByCss) return;
+
   const symbolsMap = {
     petals: ['🌸', '❀', '✿'],
     hearts: ['💖', '💗', '💕'],
@@ -2236,7 +2346,7 @@ function initPetals() {
     confetti: ['🎊', '⭐', '💛', '💚']
   };
   const symbols = symbolsMap[cfg.fallingEffect] || symbolsMap.petals;
-  const count = cfg.animationLevel === 'lively' ? 16 : cfg.animationLevel === 'subtle' ? 6 : 10;
+  const count = cfg.animationLevel === 'lively' ? 8 : cfg.animationLevel === 'subtle' ? 4 : 6;
 
   for (let i = 0; i < count; i++) {
     const wrap = document.createElement('div');
@@ -2752,6 +2862,35 @@ function initScrollReveal() {
     // Fallback if IntersectionObserver is not supported
     revealElements.forEach(el => el.classList.add('is-visible'));
   }
+
+  initOffscreenPerfObserver();
+}
+
+// Pause off-screen CSS animations and gallery autoplay to reduce GPU/CPU & memory pressure
+let offscreenPerfObserver = null;
+function initOffscreenPerfObserver() {
+  if (!('IntersectionObserver' in window)) return;
+  if (offscreenPerfObserver) {
+    try { offscreenPerfObserver.disconnect(); } catch (e) {}
+  }
+  const sections = document.querySelectorAll('main > section, #opening-cover-section');
+  if (!sections.length) return;
+
+  offscreenPerfObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      const isVisible = entry.isIntersecting;
+      entry.target.classList.toggle('perf-offscreen', !isVisible);
+      if (entry.target.id === 'gallery-section') {
+        if (isVisible) {
+          if (weddingData?.gallery?.length > 1) startGalleryAutoplay(weddingData.gallery.length);
+        } else {
+          stopGalleryAutoplay();
+        }
+      }
+    });
+  }, { rootMargin: '120px 0px 120px 0px', threshold: 0.01 });
+
+  sections.forEach(sec => offscreenPerfObserver.observe(sec));
 }
 
 function triggerVisibleReveals() {
@@ -2942,9 +3081,9 @@ function renderThemeWelcome(themeId, w, isKh) {
 }
 
 
-// Start background music on user's first touch/click
+// Start lightweight HTML5 MP3 background music on user's first click (YouTube iframe mounts on explicit Open / Music click to save ~130MB RAM)
 document.addEventListener('click', function initMusicOnFirstInteraction() {
-  if (!isAudioPlaying) {
+  if (!isAudioPlaying && !isYtMusicActive) {
     playMusic();
   }
   document.removeEventListener('click', initMusicOnFirstInteraction);

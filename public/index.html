@@ -14,8 +14,8 @@
   <link rel="preconnect" href="https://lh3.googleusercontent.com" crossorigin>
   <!-- Core Wedding Fonts (Fast First Paint) -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Great+Vibes&family=Kantumruy+Pro:wght@400;500;600;700&family=Moul&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap">
-  <!-- Secondary / Theme Fonts (Non-blocking) -->
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Koulen&family=Moulpali&family=Battambang:wght@400;700&family=Siemreap&family=Noto+Serif+SC:wght@400;700&family=Cormorant+Garamond:ital,wght@0,600;1,400&family=Lobster&family=Hanuman:wght@400;700&family=Angkor&display=swap" media="print" onload="this.media='all'">
+  <!-- Secondary / Theme Fonts (Non-blocking; CJK Noto Serif SC loaded on demand only for Chinese theme) -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Koulen&family=Moulpali&family=Battambang:wght@400;700&family=Siemreap&family=Cormorant+Garamond:ital,wght@0,600;1,400&family=Lobster&family=Hanuman:wght@400;700&family=Angkor&display=swap" media="print" onload="this.media='all'">
   <meta name="title" content="សិរីសួស្តី អាពាហ៍ពិពាហ៍ | Chan Narak & Neat SreyNich">
   <meta name="description" content="លិខិតអញ្ជើញអាពាហ៍ពិពាហ៍ ឡេង ចាន់ណារៈ & នាត ស្រីនិច — ថ្ងៃសៅរ៍ ទី២៤ ខែមករា ឆ្នាំ២០២៧ នៅ ព្រីមៀរ សែនសុខ">
   <meta name="theme-color" content="#FF8BA7">
@@ -62,12 +62,8 @@
   <!-- Canvas Confetti (Deferred — never blocks first paint) -->
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" defer></script>
 
-  <!-- Swiper 11 & Fancybox 5 CSS (Non-blocking — gallery is below the fold) -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css" media="print" onload="this.media='all'">
-
   <!-- Custom Stylesheet (with cache-busting version query) -->
-  <link rel="stylesheet" href="/css/style.css?v=20261228_scroll_fix">
+  <link rel="stylesheet" href="/css/style.css?v=20261229_mem_opt">
 
   <!-- Critical Responsive Styles (Bypasses mobile browser cache) -->
   <style id="critical-responsive-overrides">
@@ -413,7 +409,7 @@
           <div class="text-center w-full mt-0 relative">
             <!-- 3D Intertwined Gold Rings with Float Animation -->
             <div class="opening-rings-wrapper mx-auto mb-1 relative cursor-pointer" onclick="scrollToTicketContent()" title="ចុចដើម្បីបើកសំបុត្រ (Open Invitation)">
-              <img src="/images/opening/gold-rings-3d.png" alt="Gold Wedding Rings" class="w-14 h-14 object-contain mx-auto opening-rings-float" style="width: 52px; height: 52px; max-width: 52px; max-height: 52px;">
+              <img src="/images/opening/gold-rings-3d-sm.png" alt="Gold Wedding Rings" width="52" height="52" decoding="async" class="w-14 h-14 object-contain mx-auto opening-rings-float" style="width: 52px; height: 52px; max-width: 52px; max-height: 52px;">
               <span class="opening-ring-glint">✦</span>
             </div>
 
@@ -431,7 +427,7 @@
 
             <!-- Stylized Couple Names (Forest Emerald & Gold) -->
             <div id="khmer-envelope-couple-names" class="opening-calligraphy-names my-1">
-              <div class="couple-names-khmer font-khmer-title text-base sm:text-lg md:text-xl text-[#1E4833] tracking-wide filter drop-shadow-[0_1px_2px_rgba(255,255,255,0.9)]">
+              <div class="couple-names-khmer font-khmer-title text-base sm:text-lg md:text-xl text-[#1E4833] tracking-wide">
                 <span>ឡេង ចាន់ណារៈ & នាត ស្រីនិច</span>
               </div>
               <p class="opening-names-en text-[9px] sm:text-[10px] font-serif uppercase tracking-widest text-[#7A6F68] mt-0.5" id="opening-names-en-text">
@@ -440,7 +436,7 @@
             </div>
 
             <!-- Personalized Guest Pill (shown if guest link opened) -->
-            <div id="khmer-envelope-guest-box" class="my-1 py-1 px-4 bg-white/75 backdrop-blur-md rounded-full border border-white/85 shadow-xs inline-flex items-center gap-1.5 hidden">
+            <div id="khmer-envelope-guest-box" class="my-1 py-1 px-4 bg-white/90 rounded-full border border-white/85 shadow-xs inline-flex items-center gap-1.5 hidden">
               <span class="text-[10px] text-[#4E7D63] font-bold font-khmer-body" id="khmer-invite-label">🌿 សូមគោរពអញ្ជើញ៖</span>
               <span class="text-xs font-bold text-[#1E4833] font-khmer-title" id="khmer-envelope-guest-name">
                 ភ្ញៀវកិត្តិយស
@@ -457,9 +453,9 @@
               <!-- Groom Portrait Card (Left) -->
               <div class="cover-portrait-card groom-card group cursor-pointer" onclick="openCoverGroomLightbox()" title="ចុចដើម្បីមើលរូបធំ (Click to Zoom)">
                 <div class="cover-portrait-img-wrap">
-                  <img id="cover-groom-img" src="https://lh3.googleusercontent.com/d/1z1iQkimZmo81RCOCn4AKkkGbdS5VzT5v" alt="Groom Chan Narak" class="cover-portrait-img">
+                  <img id="cover-groom-img" src="https://lh3.googleusercontent.com/d/1z1iQkimZmo81RCOCn4AKkkGbdS5VzT5v=w480" alt="Groom Chan Narak" decoding="async" referrerpolicy="no-referrer" class="cover-portrait-img">
                   <div class="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent pointer-events-none"></div>
-                  <div class="absolute bottom-2 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-white/92 backdrop-blur-xs text-[10px] font-khmer-title font-bold text-[#1E4833] whitespace-nowrap shadow-xs">
+                  <div class="absolute bottom-2 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-white/95 text-[10px] font-khmer-title font-bold text-[#1E4833] whitespace-nowrap shadow-xs">
                     🌿 កូនប្រុស • ចាន់ណារៈ
                   </div>
                 </div>
@@ -468,9 +464,9 @@
               <!-- Bride Portrait Card (Right) -->
               <div class="cover-portrait-card bride-card group cursor-pointer" onclick="openCoverBrideLightbox()" title="ចុចដើម្បីមើលរូបធំ (Click to Zoom)">
                 <div class="cover-portrait-img-wrap">
-                  <img id="cover-bride-img" src="/uploads/bride-real-portrait.jpg" alt="Bride Neat SreyNich" class="cover-portrait-img">
+                  <img id="cover-bride-img" src="/uploads/bride-real-portrait.jpg" alt="Bride Neat SreyNich" decoding="async" referrerpolicy="no-referrer" class="cover-portrait-img">
                   <div class="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent pointer-events-none"></div>
-                  <div class="absolute bottom-2 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-white/92 backdrop-blur-xs text-[10px] font-khmer-title font-bold text-[#2D5A43] whitespace-nowrap shadow-xs">
+                  <div class="absolute bottom-2 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-white/95 text-[10px] font-khmer-title font-bold text-[#2D5A43] whitespace-nowrap shadow-xs">
                     🌸 កូនស្រី • ស្រីនិច
                   </div>
                 </div>
@@ -485,7 +481,7 @@
 
             <!-- Event Date & Ceremony Snippet Card Below Portraits -->
             <div class="w-full max-w-[325px] mx-auto mt-2 px-1 text-center">
-              <div class="bg-white/94 backdrop-blur-xs py-2 px-3 rounded-2xl border border-[#4E7D63]/25 shadow-xs">
+              <div class="bg-white/95 py-2 px-3 rounded-2xl border border-[#4E7D63]/25 shadow-xs">
                 <p class="text-xs sm:text-sm font-khmer-title font-bold text-[#1E4833] leading-snug" id="opening-date-solar">
                   ថ្ងៃសៅរ៍ ទី២៤ ខែមករា ឆ្នាំ២០២៧
                 </p>
@@ -499,7 +495,7 @@
 
           <!-- Subtle Modern Scroll Indicator (Bilingual / Khmer Translated) -->
           <div class="pt-2 pb-1 flex flex-col items-center select-none cursor-pointer group" onclick="scrollToTicketContent()" title="សូមអូសចុះក្រោម • Scroll Down">
-            <div class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white/85 backdrop-blur-md border border-[#C5A059]/50 text-[#9B7126] shadow-2xs transition group-hover:scale-105 active:scale-95">
+            <div class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white/92 border border-[#C5A059]/50 text-[#9B7126] shadow-2xs transition group-hover:scale-105 active:scale-95">
               <span class="text-[10px] sm:text-[11px] font-khmer-title tracking-wider font-semibold" id="cover-scroll-indicator-text" data-kh="សូមអូសចុះក្រោម" data-en="Scroll Down">
                 សូមអូសចុះក្រោម
               </span>
@@ -550,7 +546,7 @@
     <!-- ================= 3. POLAROID SCRAPBOOK COUPLE STORY ================= -->
     <section id="hero-section" class="text-center mb-12 reveal-on-scroll">
       <!-- Section Header Pill -->
-      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/75 backdrop-blur-md border border-white/85 shadow-xs text-[11px] font-bold text-[#1E4833] uppercase tracking-wider mb-2">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/90 border border-white/85 shadow-xs text-[11px] font-bold text-[#1E4833] uppercase tracking-wider mb-2">
         <img src="/images/ui-icons/love-story.svg" alt="" class="ui-svg-icon w-5 h-5">
         <span id="hero-motif-text" data-kh="ដំណើរនៃសេចក្តីស្រឡាញ់" data-en="Our Love Story">ដំណើរនៃសេចក្តីស្រឡាញ់ • OUR LOVE STORY</span>
       </div>
@@ -574,7 +570,7 @@
 
           <!-- Photo Canvas -->
           <div class="w-full aspect-[4/3] rounded-2xl overflow-hidden bg-[#FAF8F5] shadow-inner relative group">
-            <img id="main-couple-img" src="https://lh3.googleusercontent.com/d/1xRtVnwF-u0dXCX8e6otVhdCQv-Shl8S6" alt="Couple" onclick="openLightbox(this.src, 'រូបថតគូស្នេហ៍ចម្បង / Couple Portrait')" class="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105 cursor-pointer" title="ចុចដើម្បីមើលរូបធំ (Click to zoom)">
+            <img id="main-couple-img" src="https://lh3.googleusercontent.com/d/1xRtVnwF-u0dXCX8e6otVhdCQv-Shl8S6=w720" alt="Couple" loading="lazy" decoding="async" referrerpolicy="no-referrer" onclick="openLightbox(this.dataset.fullSrc || this.src, 'រូបថតគូស្នេហ៍ចម្បង / Couple Portrait')" class="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105 cursor-pointer" title="ចុចដើម្បីមើលរូបធំ (Click to zoom)">
             <div class="absolute inset-0 pointer-events-none ring-1 ring-inset ring-black/5 rounded-2xl"></div>
           </div>
 
@@ -601,7 +597,7 @@
       </div>
 
       <!-- Couple Quote Encased in Frosted Pill -->
-      <div class="w-full px-5 py-3 rounded-2xl bg-white/70 backdrop-blur-xl border border-white/85 shadow-sm text-center">
+      <div class="w-full px-5 py-3 rounded-2xl bg-white/90 border border-white/85 shadow-sm text-center">
         <p id="couple-quote" class="text-xs sm:text-sm italic text-[#5D4E46] leading-relaxed font-khmer-body">
           «សេចក្ដីស្រឡាញ់ គឺការរួមរស់ ផ្ដល់ក្ដីសុខ និងដើរទៅមុខជាមួយគ្នាជារៀងរហូត»
         </p>
@@ -612,7 +608,7 @@
     <section id="presentation-section" class="cute-pastel-card mb-10 text-center reveal-on-scroll">
 
       <!-- Personalized Guest Banner (shown when guest link opened) -->
-      <div id="main-guest-invitation-banner" class="mb-5 py-3 px-4 rounded-2xl bg-white/75 backdrop-blur-md border border-[#C5A059]/40 shadow-xs hidden">
+      <div id="main-guest-invitation-banner" class="mb-5 py-3 px-4 rounded-2xl bg-white/92 border border-[#C5A059]/40 shadow-xs hidden">
         <span class="text-xs text-[#C5A059] font-bold block uppercase tracking-wider mb-0.5">✨ សូមគោរពអញ្ជើញ ✨</span>
         <h3 id="main-guest-invitation-name" class="font-khmer-title text-lg sm:text-xl text-[#1E4833] font-bold"></h3>
       </div>
@@ -631,9 +627,9 @@
       <!-- Two Columns: Groom Side & Bride Side (Pastel Medallion Cards) -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 my-4 w-full">
         <!-- Groom Side -->
-        <div class="p-5 bg-white/65 backdrop-blur-xl rounded-3xl border border-white/85 shadow-sm ring-1 ring-[#1E4833]/15 transition hover:shadow-md hover:bg-white/75">
+        <div class="p-5 bg-white/88 rounded-3xl border border-white/85 shadow-sm ring-1 ring-[#1E4833]/15 transition hover:shadow-md hover:bg-white/95">
           <div class="w-24 h-24 mx-auto rounded-full overflow-hidden border-3 border-[#1E4833] shadow-md mb-3 ring-4 ring-[#1E4833]/15">
-            <img id="groom-img" src="https://lh3.googleusercontent.com/d/1z1iQkimZmo81RCOCn4AKkkGbdS5VzT5v" alt="Groom" class="w-full h-full object-cover">
+            <img id="groom-img" src="https://lh3.googleusercontent.com/d/1z1iQkimZmo81RCOCn4AKkkGbdS5VzT5v=w240" alt="Groom" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="w-full h-full object-cover">
           </div>
           <h3 id="groom-parents-heading" class="text-xs font-bold text-[#1E4833] uppercase tracking-wider mb-2 font-khmer-title">
             លោកឪពុក អ្នកម្តាយ ខាងកូនប្រុស
@@ -646,9 +642,9 @@
         </div>
 
         <!-- Bride Side -->
-        <div class="p-5 bg-white/65 backdrop-blur-xl rounded-3xl border border-white/85 shadow-sm ring-1 ring-[#C5A059]/20 transition hover:shadow-md hover:bg-white/75">
+        <div class="p-5 bg-white/88 rounded-3xl border border-white/85 shadow-sm ring-1 ring-[#C5A059]/20 transition hover:shadow-md hover:bg-white/95">
           <div class="w-24 h-24 mx-auto rounded-full overflow-hidden border-3 border-[#FF8BA7] shadow-md mb-3 ring-4 ring-[#FF8BA7]/20">
-            <img id="bride-img" src="/uploads/bride-real-portrait.jpg" alt="Bride" class="w-full h-full object-cover">
+            <img id="bride-img" src="/uploads/bride-real-portrait.jpg" alt="Bride" loading="lazy" decoding="async" referrerpolicy="no-referrer" class="w-full h-full object-cover">
           </div>
           <h3 id="bride-parents-heading" class="text-xs font-bold text-[#E73360] uppercase tracking-wider mb-2 font-khmer-title">
             លោកឪពុក អ្នកម្តាយ ខាងកូនស្រី
@@ -727,9 +723,16 @@
         </p>
       </div>
 
-      <!-- Google Maps Embed -->
-      <div class="rounded-3xl overflow-hidden shadow-md border-2 border-[#FF8BA7]/35 mb-5 aspect-16/9 w-full">
-        <iframe id="map-iframe" src="" width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
+      <!-- Google Maps Embed (Click-to-load facade to save ~100MB RAM on initial load) -->
+      <div id="map-embed-wrapper" class="rounded-3xl overflow-hidden shadow-md border-2 border-[#FF8BA7]/35 mb-5 aspect-16/9 w-full relative bg-gradient-to-br from-[#F3F8F5] via-[#FAF6ED] to-[#EFE8D8]">
+        <button id="map-facade-btn" type="button" onclick="loadInteractiveMap()" class="w-full h-full flex flex-col items-center justify-center gap-2 p-4 text-center cursor-pointer group hover:bg-[#1E4833]/5 transition">
+          <div class="w-12 h-12 rounded-full bg-[#1E4833]/10 border border-[#C5A059]/50 flex items-center justify-center shadow-xs group-hover:scale-105 transition">
+            <img src="/images/ui-icons/venue-pin.svg" alt="" class="w-6 h-6">
+          </div>
+          <span class="font-khmer-title text-xs sm:text-sm font-bold text-[#1E4833]" data-kh="ចុចដើម្បីបង្ហាញផែនទីទីតាំង" data-en="Tap to Load Interactive Map">ចុចដើម្បីបង្ហាញផែនទីទីតាំង</span>
+          <span class="text-[10px] sm:text-xs text-[#685D56] font-khmer-body" data-kh="Google Maps • សន្សំទិន្នន័យ និងល្បឿនលឿន" data-en="Google Maps • Fast & Data-Friendly">Google Maps • សន្សំទិន្នន័យ និងល្បឿនលឿន</span>
+        </button>
+        <iframe id="map-iframe" data-src="" width="100%" height="100%" style="border:0; display:none;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
       </div>
 
       <!-- Action Buttons -->
@@ -761,21 +764,21 @@
 
       <!-- Gallery Carousel -->
       <div id="gallery-carousel" class="relative w-full max-w-md mx-auto select-none">
-        <div class="relative overflow-hidden rounded-3xl p-1.5 bg-white/75 backdrop-blur-xl shadow-lg border border-white/85 ring-1 ring-[#4E7D63]/15">
+        <div class="relative overflow-hidden rounded-3xl p-1.5 bg-white/90 shadow-lg border border-white/85 ring-1 ring-[#4E7D63]/15">
           <div id="gallery-container" class="relative w-full overflow-hidden rounded-2xl h-[340px] sm:h-[420px] bg-[#1E4833]/5">
             <!-- Track rendered dynamically -->
           </div>
 
           <!-- Prev / Next Buttons -->
-          <button type="button" id="gallery-prev-btn" aria-label="Previous photo" class="hidden absolute left-3.5 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-white/85 hover:bg-white text-[#1E4833] border border-[#4E7D63]/20 shadow-md backdrop-blur-md flex items-center justify-center transition active:scale-90 cursor-pointer">
+          <button type="button" id="gallery-prev-btn" aria-label="Previous photo" class="hidden absolute left-3.5 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-white/92 hover:bg-white text-[#1E4833] border border-[#4E7D63]/20 shadow-md flex items-center justify-center transition active:scale-90 cursor-pointer">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
           </button>
-          <button type="button" id="gallery-next-btn" aria-label="Next photo" class="hidden absolute right-3.5 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-white/85 hover:bg-white text-[#1E4833] border border-[#4E7D63]/20 shadow-md backdrop-blur-md flex items-center justify-center transition active:scale-90 cursor-pointer">
+          <button type="button" id="gallery-next-btn" aria-label="Next photo" class="hidden absolute right-3.5 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-white/92 hover:bg-white text-[#1E4833] border border-[#4E7D63]/20 shadow-md flex items-center justify-center transition active:scale-90 cursor-pointer">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
           </button>
 
           <!-- Slide Counter -->
-          <div id="gallery-counter" class="hidden absolute top-3.5 right-3.5 z-10 px-2.5 py-1 rounded-full bg-[#1E4833]/75 text-white text-[11px] font-bold font-mono backdrop-blur-md shadow-xs">
+          <div id="gallery-counter" class="hidden absolute top-3.5 right-3.5 z-10 px-2.5 py-1 rounded-full bg-[#1E4833]/85 text-white text-[11px] font-bold font-mono shadow-xs">
             1 / 1
           </div>
         </div>
@@ -804,7 +807,7 @@
       </p>
 
       <!-- Mobile Tab Switcher for Groom & Bride QR -->
-      <div class="sm:hidden flex items-center justify-center p-1 bg-white/80 backdrop-blur-md rounded-full border border-[#4E7D63]/30 max-w-[280px] mx-auto mb-3.5 shadow-xs">
+      <div class="sm:hidden flex items-center justify-center p-1 bg-white/92 rounded-full border border-[#4E7D63]/30 max-w-[280px] mx-auto mb-3.5 shadow-xs">
         <button id="qr-tab-btn-groom" type="button" onclick="switchQrTab('groom')" class="flex-1 py-1.5 px-3 rounded-full text-xs font-bold transition-all duration-300 bg-[#1E4833] text-white shadow-xs">
           🌿 ខាងកូនប្រុស
         </button>
@@ -816,10 +819,10 @@
       <!-- Two QR Cards: Groom & Bride -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full mx-auto">
         <!-- Groom KHQR Card -->
-        <div id="qr-card-groom" class="p-4 sm:p-5 bg-white/70 backdrop-blur-xl rounded-3xl border border-white/85 shadow-sm text-center transition hover:shadow-md hover:bg-white/80 ring-1 ring-[#86EFAC]/30">
+        <div id="qr-card-groom" class="p-4 sm:p-5 bg-white/90 rounded-3xl border border-white/85 shadow-sm text-center transition hover:shadow-md hover:bg-white/95 ring-1 ring-[#86EFAC]/30">
           <span class="text-xs font-bold text-white bg-[#1E4833] px-3.5 py-1 rounded-full hidden sm:inline-block mb-3" data-kh="ខាងកូនប្រុស" data-en="Groom's Side">ខាងកូនប្រុស</span>
-          <div class="bg-white/60 backdrop-blur-md p-2.5 sm:p-3 rounded-2xl border border-white/80 inline-block shadow-inner mb-2.5">
-            <img id="groom-qr-img" src="" alt="Groom QR" onclick="openQrModal('groom')" class="w-32 h-32 sm:w-36 sm:h-36 object-contain mx-auto cursor-pointer hover:scale-105 transition" title="ចុចដើម្បីពង្រីក QR Code">
+          <div class="bg-white/92 p-2.5 sm:p-3 rounded-2xl border border-white/80 inline-block shadow-inner mb-2.5">
+            <img id="groom-qr-img" src="" alt="Groom QR" loading="lazy" decoding="async" onclick="openQrModal('groom')" class="w-32 h-32 sm:w-36 sm:h-36 object-contain mx-auto cursor-pointer hover:scale-105 transition" title="ចុចដើម្បីពង្រីក QR Code">
           </div>
           <h5 id="groom-bank-name" class="text-xs font-bold text-[#1E4833]">ABA Bank / KHQR</h5>
           <p id="groom-acc-name" class="text-xs font-semibold text-[#8C6A18] uppercase mt-0.5">CHAN NARAK</p>
@@ -831,10 +834,10 @@
         </div>
 
         <!-- Bride KHQR Card -->
-        <div id="qr-card-bride" class="p-4 sm:p-5 bg-white/70 backdrop-blur-xl rounded-3xl border border-white/85 shadow-sm text-center transition hover:shadow-md hover:bg-white/80 ring-1 ring-[#C5A059]/30 hidden-mobile sm:block">
+        <div id="qr-card-bride" class="p-4 sm:p-5 bg-white/90 rounded-3xl border border-white/85 shadow-sm text-center transition hover:shadow-md hover:bg-white/95 ring-1 ring-[#C5A059]/30 hidden-mobile sm:block">
           <span class="text-xs font-bold text-white bg-[#2D5A43] px-3.5 py-1 rounded-full hidden sm:inline-block mb-3" data-kh="ខាងកូនស្រី" data-en="Bride's Side">ខាងកូនស្រី</span>
-          <div class="bg-white/60 backdrop-blur-md p-2.5 sm:p-3 rounded-2xl border border-white/80 inline-block shadow-inner mb-2.5">
-            <img id="bride-qr-img" src="" alt="Bride QR" onclick="openQrModal('bride')" class="w-32 h-32 sm:w-36 sm:h-36 object-contain mx-auto cursor-pointer hover:scale-105 transition" title="ចុចដើម្បីពង្រីក QR Code">
+          <div class="bg-white/92 p-2.5 sm:p-3 rounded-2xl border border-white/80 inline-block shadow-inner mb-2.5">
+            <img id="bride-qr-img" src="" alt="Bride QR" loading="lazy" decoding="async" onclick="openQrModal('bride')" class="w-32 h-32 sm:w-36 sm:h-36 object-contain mx-auto cursor-pointer hover:scale-105 transition" title="ចុចដើម្បីពង្រីក QR Code">
           </div>
           <h5 id="bride-bank-name" class="text-xs font-bold text-[#1E4833]">Bakong / ACLEDA</h5>
           <p id="bride-acc-name" class="text-xs font-semibold text-[#8C6A18] uppercase mt-0.5">LY SREYMECH</p>
@@ -920,7 +923,7 @@
       </div>
 
       <!-- Quick Wish Submission Form -->
-      <div id="wish-form-card" class="bg-white/60 backdrop-blur-md p-4 sm:p-5 rounded-2xl border border-white/80 shadow-xs ring-1 ring-[#4E7D63]/20 mb-5 w-full mx-auto">
+      <div id="wish-form-card" class="bg-white/90 p-4 sm:p-5 rounded-2xl border border-white/85 shadow-xs ring-1 ring-[#4E7D63]/20 mb-5 w-full mx-auto">
         <form id="wish-form" class="space-y-3">
           <div>
             <input type="text" id="wish-sender-name" required readonly placeholder="ឈ្មោះរបស់អ្នក *" class="w-full px-3.5 py-2.5 text-xs rounded-2xl border border-[#4E7D63]/30 bg-[#FAF8F5] text-[#1E4833] font-semibold focus:outline-none cursor-default">
@@ -997,18 +1000,18 @@
       <button id="lightbox-close" onclick="closeLightbox()" class="absolute -top-10 right-2 text-white hover:text-amber-300 text-2xl font-bold cursor-pointer transition" title="បិទ (Close)">✕</button>
       
       <!-- Previous Photo Button (Left Arrow) -->
-      <button id="lightbox-prev" type="button" onclick="prevLightboxImage(event)" class="absolute left-2 sm:-left-14 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-black/65 hover:bg-[#1E4833] text-white flex items-center justify-center text-xl font-bold border border-white/30 shadow-2xl transition-all hover:scale-110 active:scale-95 cursor-pointer backdrop-blur-xs" title="រូបថតមុន (Previous Photo)" aria-label="Previous Photo">
+      <button id="lightbox-prev" type="button" onclick="prevLightboxImage(event)" class="absolute left-2 sm:-left-14 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-black/75 hover:bg-[#1E4833] text-white flex items-center justify-center text-xl font-bold border border-white/30 shadow-2xl transition-all hover:scale-110 active:scale-95 cursor-pointer" title="រូបថតមុន (Previous Photo)" aria-label="Previous Photo">
         ❮
       </button>
 
       <!-- Next Photo Button (Right Arrow) -->
-      <button id="lightbox-next" type="button" onclick="nextLightboxImage(event)" class="absolute right-2 sm:-right-14 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-black/65 hover:bg-[#1E4833] text-white flex items-center justify-center text-xl font-bold border border-white/30 shadow-2xl transition-all hover:scale-110 active:scale-95 cursor-pointer backdrop-blur-xs" title="រូបថតបន្ទាប់ (Next Photo)" aria-label="Next Photo">
+      <button id="lightbox-next" type="button" onclick="nextLightboxImage(event)" class="absolute right-2 sm:-right-14 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-black/75 hover:bg-[#1E4833] text-white flex items-center justify-center text-xl font-bold border border-white/30 shadow-2xl transition-all hover:scale-110 active:scale-95 cursor-pointer" title="រូបថតបន្ទាប់ (Next Photo)" aria-label="Next Photo">
         ❯
       </button>
 
       <!-- Main Lightbox Image Frame -->
       <div id="lightbox-frame" class="relative inline-block rounded-2xl overflow-hidden shadow-2xl border-2 border-white/20 bg-black/20">
-        <img id="lightbox-img" src="" alt="Zoom" class="max-h-[75vh] w-auto mx-auto object-contain">
+        <img id="lightbox-img" src="" alt="Zoom" referrerpolicy="no-referrer" class="max-h-[75vh] w-auto mx-auto object-contain">
       </div>
       
       <!-- Caption & Counter Bar -->
@@ -1026,24 +1029,21 @@
   <div id="yt-bg-audio-container" style="position:fixed;bottom:-500px;left:-500px;width:1px;height:1px;opacity:0.001;pointer-events:none;overflow:hidden;"></div>
 
   <!-- ================= QR CODE ZOOM MODAL ================= -->
-  <div id="qr-lightbox-modal" class="qr-modal-overlay hidden fixed inset-0 z-[120] bg-black/80 backdrop-blur-md flex items-center justify-center p-4" onclick="closeQrModal()">
-    <div class="relative bg-white/85 backdrop-blur-2xl rounded-3xl p-6 max-w-sm w-full text-center shadow-2xl border border-white/85 ring-1 ring-[#1E4833]/20" onclick="event.stopPropagation()">
+  <div id="qr-lightbox-modal" class="qr-modal-overlay hidden fixed inset-0 z-[120] bg-black/82 flex items-center justify-center p-4" onclick="closeQrModal()">
+    <div class="relative bg-white/95 rounded-3xl p-6 max-w-sm w-full text-center shadow-2xl border border-white/90 ring-1 ring-[#1E4833]/20" onclick="event.stopPropagation()">
       <button type="button" onclick="closeQrModal()" class="absolute top-3 right-4 text-gray-400 hover:text-gray-700 text-2xl font-bold">&times;</button>
       <h4 id="qr-modal-title" class="font-khmer-title text-base font-bold text-[#1E4833] mb-1">ABA Bank (KHQR)</h4>
       <p id="qr-modal-acc" class="text-xs text-[#8C6A18] font-mono font-semibold mb-4">001 888 999 (USD)</p>
-      <div class="p-2.5 bg-white/60 backdrop-blur-md rounded-2xl border border-white/80 inline-block shadow-inner mb-4 ring-2 ring-[#4E7D63]/15">
+      <div class="p-2.5 bg-white rounded-2xl border border-white/80 inline-block shadow-inner mb-4 ring-2 ring-[#4E7D63]/15">
         <img id="qr-modal-img" src="" alt="KHQR Code" class="w-60 h-60 object-contain mx-auto">
       </div>
       <p class="text-xs text-[#5D4E46] font-khmer-body">ស្កេនជាមួយកម្មវិធីធនាគារណាមួយតាមរយៈ KHQR</p>
     </div>
   </div>
 
-  <!-- Swiper 11 & Fancybox 5 JS Libraries (Deferred for instant HTML parse) -->
-  <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js" defer></script>
-  <script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.umd.js" defer></script>
-  <!-- Interactive Blossom Bloom & Fairy Trail Engine -->
-  <script src="/js/blossom-fx.js?v=20261027_blossom" defer></script>
-  <!-- Main Invitation Logic (with cache-busting version query) -->
-  <script src="/js/invitation.js?v=20261228_no_video" defer></script>
+  <!-- Interactive Blossom Bloom & Fairy Trail Engine (Lazy GPU canvas) -->
+  <script src="/js/blossom-fx.js?v=20261229_mem_opt" defer></script>
+  <!-- Main Invitation Logic (Swiper & Fancybox loaded on demand) -->
+  <script src="/js/invitation.js?v=20261229_mem_opt" defer></script>
 </body>
 </html>

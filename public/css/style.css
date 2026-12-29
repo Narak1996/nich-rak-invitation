@@ -133,8 +133,6 @@ body.theme-khmer-traditional .rounded-3xl.p-6,
 body.theme-khmer-traditional #wish-form-card,
 body.theme-khmer-traditional .bg-white.rounded-2xl {
   background: rgba(255, 255, 255, 0.94) !important;
-  backdrop-filter: blur(12px) !important;
-  -webkit-backdrop-filter: blur(12px) !important;
   border: 1.5px solid rgba(197, 160, 89, 0.45) !important;
   border-radius: 24px !important;
   box-shadow: 0 16px 40px -10px rgba(30, 72, 51, 0.08), inset 0 1px 1px rgba(255, 255, 255, 0.92) !important;
@@ -163,9 +161,7 @@ body.theme-khmer-traditional .khmer-corner-br,
 
 /* Khmer Inner Cards & Sub-elements */
 body.theme-khmer-traditional .bg-\[\#FAF7F2\] {
-  background-color: rgba(253, 251, 247, 0.85) !important;
-  backdrop-filter: blur(4px) !important;
-  -webkit-backdrop-filter: blur(4px) !important;
+  background-color: rgba(253, 251, 247, 0.92) !important;
   border-color: rgba(229, 213, 188, 0.65) !important;
   box-shadow: 0 2px 10px rgba(30, 72, 51, 0.03) !important;
 }
@@ -191,9 +187,7 @@ body.theme-khmer-traditional .border-gold {
 
 /* Khmer Countdown */
 body.theme-khmer-traditional .countdown-box {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(250, 246, 237, 0.90) 100%) !important;
-  backdrop-filter: blur(8px) !important;
-  -webkit-backdrop-filter: blur(8px) !important;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(250, 246, 237, 0.92) 100%) !important;
   border: 1.5px solid rgba(197, 160, 89, 0.5) !important;
   border-radius: 18px !important;
   box-shadow: 0 8px 24px -6px rgba(30, 72, 51, 0.08) !important;
@@ -658,9 +652,9 @@ body.theme-royal-midnight .agenda-icon-medallion {
   justify-content: center !important;
   gap: 6px !important;
   padding: 8px 16px !important;
-  background: rgba(255, 255, 255, 0.88) !important;
-  backdrop-filter: blur(28px) saturate(190%) !important;
-  -webkit-backdrop-filter: blur(28px) saturate(190%) !important;
+  background: rgba(255, 255, 255, 0.94) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
   border: 1.5px solid rgba(255, 255, 255, 0.95) !important;
   border-radius: 999px !important;
   box-shadow: 0 16px 40px rgba(27, 67, 50, 0.18), 0 0 0 1px rgba(78, 125, 99, 0.15) inset !important;
@@ -869,8 +863,6 @@ body.theme-khmer-traditional .bottom-nav-item.active-nav-tab {
   top: -45px;
   pointer-events: none;
   z-index: 45;
-  will-change: transform, opacity;
-  display: flex;
   align-items: center;
   justify-content: center;
   animation-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94);
@@ -950,8 +942,6 @@ body.theme-khmer-traditional .bottom-nav-item.active-nav-tab {
   inset: 0;
   z-index: 10020;
   background: rgba(10, 20, 15, 0.94);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
   align-items: center;
   justify-content: center;
   padding: 16px;
@@ -959,6 +949,8 @@ body.theme-khmer-traditional .bottom-nav-item.active-nav-tab {
 }
 .lightbox-modal.active {
   display: flex;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   animation: lbFadeIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 @keyframes lbFadeIn {
@@ -967,7 +959,7 @@ body.theme-khmer-traditional .bottom-nav-item.active-nav-tab {
 }
 
 #lightbox-frame {
-  will-change: transform, opacity;
+  contain: layout style;
 }
 #lightbox-frame.lb-enter-zoom {
   animation: lbZoomIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
@@ -1182,9 +1174,7 @@ body {
     padding: 3px !important;
     gap: 0 !important;
     border-radius: 9999px !important;
-    background: rgba(255, 255, 255, 0.94) !important;
-    backdrop-filter: blur(20px) !important;
-    -webkit-backdrop-filter: blur(20px) !important;
+    background: rgba(255, 255, 255, 0.95) !important;
     border: 1.5px solid rgba(197, 160, 89, 0.65) !important;
     box-shadow: 0 4px 18px rgba(30, 72, 51, 0.16) !important;
     z-index: 1000 !important;
@@ -1301,7 +1291,6 @@ body {
   width: 100%;
   height: 100%;
   transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform;
 }
 #gallery-track.is-dragging {
   transition: none !important;
@@ -1327,7 +1316,6 @@ body {
   transition:
     transform 0.85s cubic-bezier(0.22, 1, 0.36, 1),
     opacity 0.65s ease;
-  will-change: transform, opacity;
 }
 
 .gallery-slide.is-active .gallery-slide-img {
@@ -1698,11 +1686,9 @@ body.theme-khmer-traditional #envelope-screen {
   display: flex !important;
   flex-direction: column !important;
   justify-content: space-between !important;
-  background: rgba(255, 255, 255, 0.68) !important;
-  backdrop-filter: blur(24px) saturate(170%) !important;
-  -webkit-backdrop-filter: blur(24px) saturate(170%) !important;
+  background: rgba(255, 255, 255, 0.88) !important;
   border-radius: 28px;
-  border: 1.5px solid rgba(255, 255, 255, 0.85) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.9) !important;
   box-shadow: 
     0 20px 50px -10px rgba(30, 72, 51, 0.12),
     0 0 0 1px rgba(197, 160, 89, 0.3) inset,
@@ -1886,17 +1872,13 @@ body.theme-khmer-traditional #envelope-screen {
   position: relative;
 }
 
-/* Ambient Luminous Light Orbs for Frosted Glass Depth & Refraction */
+/* Ambient Luminous Light Orbs (Soft radial gradients — zero GPU blur filter memory) */
 .ambient-glow-orb {
   position: fixed;
   border-radius: 9999px;
-  filter: blur(65px);
-  -webkit-filter: blur(65px);
   pointer-events: none;
   z-index: 0;
-  opacity: 0.55;
-  transform: translate3d(0, 0, 0);
-  will-change: transform;
+  opacity: 0.52;
 }
 
 .ambient-orb-1 {
@@ -1904,7 +1886,7 @@ body.theme-khmer-traditional #envelope-screen {
   height: 360px;
   top: 4%;
   left: -80px;
-  background: radial-gradient(circle, rgba(78, 125, 99, 0.22) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(78, 125, 99, 0.18) 0%, rgba(78, 125, 99, 0.08) 38%, transparent 72%);
   animation: orbDrift1 22s ease-in-out infinite alternate;
 }
 
@@ -1913,7 +1895,7 @@ body.theme-khmer-traditional #envelope-screen {
   height: 400px;
   top: 28%;
   right: -90px;
-  background: radial-gradient(circle, rgba(212, 175, 55, 0.24) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(212, 175, 55, 0.20) 0%, rgba(212, 175, 55, 0.09) 38%, transparent 72%);
   animation: orbDrift2 26s ease-in-out infinite alternate;
 }
 
@@ -1922,7 +1904,7 @@ body.theme-khmer-traditional #envelope-screen {
   height: 340px;
   bottom: 12%;
   left: 8%;
-  background: radial-gradient(circle, rgba(78, 125, 99, 0.16) 0%, transparent 70%);
+  background: radial-gradient(circle, rgba(78, 125, 99, 0.14) 0%, rgba(78, 125, 99, 0.06) 38%, transparent 72%);
   animation: orbDrift1 28s ease-in-out infinite alternate-reverse;
 }
 
@@ -1936,17 +1918,15 @@ body.theme-khmer-traditional #envelope-screen {
   100% { transform: translate3d(-45px, 40px, 0) scale(1.10); }
 }
 
-/* Modern Botanical Polaroid Scrapbook Frame (Frosted Glass Blur) */
+/* Modern Botanical Polaroid Scrapbook Frame */
 .polaroid-scrapbook {
   width: 100% !important;
   max-width: 100% !important;
   box-sizing: border-box !important;
-  background: rgba(255, 255, 255, 0.76) !important;
-  backdrop-filter: blur(20px) saturate(160%) !important;
-  -webkit-backdrop-filter: blur(20px) saturate(160%) !important;
+  background: rgba(255, 255, 255, 0.90) !important;
   padding: 12px 12px 24px 12px;
   border-radius: 28px;
-  border: 1.5px solid rgba(255, 255, 255, 0.9) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.92) !important;
   box-shadow: 
     0 20px 45px -10px rgba(30, 72, 51, 0.12),
     0 2px 10px rgba(0, 0, 0, 0.03),
@@ -1956,7 +1936,7 @@ body.theme-khmer-traditional #envelope-screen {
 }
 
 .polaroid-scrapbook:hover {
-  background: rgba(255, 255, 255, 0.85) !important;
+  background: rgba(255, 255, 255, 0.95) !important;
   transform: translateY(-6px) scale(1.015);
   box-shadow: 
     0 28px 60px -10px rgba(30, 72, 51, 0.20),
@@ -1971,8 +1951,7 @@ body.theme-khmer-traditional #envelope-screen {
   transform: translateX(-50%) rotate(-1deg);
   width: 90px;
   height: 24px;
-  background: linear-gradient(135deg, rgba(230, 242, 235, 0.9) 0%, rgba(215, 232, 222, 0.8) 100%);
-  backdrop-filter: blur(4px);
+  background: linear-gradient(135deg, rgba(230, 242, 235, 0.92) 0%, rgba(215, 232, 222, 0.86) 100%);
   border-left: 3px dashed rgba(78, 125, 99, 0.4);
   border-right: 3px dashed rgba(78, 125, 99, 0.4);
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.04);
@@ -2032,10 +2011,8 @@ body.theme-khmer-traditional #envelope-screen {
   flex-wrap: wrap;
   gap: 8px 14px;
   padding: 12px 26px;
-  background: rgba(255, 255, 255, 0.68) !important;
-  backdrop-filter: blur(20px) saturate(160%) !important;
-  -webkit-backdrop-filter: blur(20px) saturate(160%) !important;
-  border: 1.5px solid rgba(255, 255, 255, 0.85) !important;
+  background: rgba(255, 255, 255, 0.88) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.9) !important;
   border-radius: 999px;
   box-shadow: 
     0 14px 35px -5px rgba(30, 72, 51, 0.10),
@@ -2083,11 +2060,9 @@ body.theme-khmer-traditional #envelope-screen {
   width: 100% !important;
   max-width: 100% !important;
   box-sizing: border-box !important;
-  background: rgba(255, 255, 255, 0.68) !important;
-  backdrop-filter: blur(24px) saturate(170%) !important;
-  -webkit-backdrop-filter: blur(24px) saturate(170%) !important;
+  background: rgba(255, 255, 255, 0.88) !important;
   border-radius: 32px;
-  border: 1.5px solid rgba(255, 255, 255, 0.85) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.9) !important;
   box-shadow: 
     0 20px 50px -10px rgba(30, 72, 51, 0.08),
     0 0 0 1px rgba(78, 125, 99, 0.18) inset,
@@ -2095,14 +2070,24 @@ body.theme-khmer-traditional #envelope-screen {
   padding: 30px 24px;
   position: relative;
   transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 520px;
 }
 
 .cute-pastel-card:hover {
-  background: rgba(255, 255, 255, 0.75) !important;
+  background: rgba(255, 255, 255, 0.93) !important;
   box-shadow: 
     0 26px 60px -10px rgba(30, 72, 51, 0.14),
     0 0 0 1px rgba(197, 160, 89, 0.35) inset,
     0 1px 0 0 rgba(255, 255, 255, 1) inset !important;
+}
+
+/* Pause CSS animations inside off-screen sections to save GPU/CPU memory */
+.perf-offscreen,
+.perf-offscreen *,
+.perf-offscreen *::before,
+.perf-offscreen *::after {
+  animation-play-state: paused !important;
 }
 
 /* Cute Wishes Pastel Frosted Glass Sticky Notes */
@@ -2110,10 +2095,8 @@ body.theme-khmer-traditional #envelope-screen {
   border-radius: 24px;
   padding: 16px 20px;
   position: relative;
-  backdrop-filter: blur(16px) saturate(150%) !important;
-  -webkit-backdrop-filter: blur(16px) saturate(150%) !important;
   box-shadow: 0 10px 25px -4px rgba(30, 72, 51, 0.06), 0 0 0 1px rgba(255, 255, 255, 0.6) inset !important;
-  border: 1.5px solid rgba(255, 255, 255, 0.8) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.85) !important;
   transition: transform 0.35s ease, box-shadow 0.35s ease;
 }
 
@@ -2122,10 +2105,10 @@ body.theme-khmer-traditional #envelope-screen {
   box-shadow: 0 16px 35px -6px rgba(30, 72, 51, 0.10);
 }
 
-.cute-wish-note.note-pink { background: rgba(255, 240, 243, 0.72) !important; border-color: rgba(255, 214, 222, 0.8) !important; }
-.cute-wish-note.note-mint { background: rgba(240, 255, 244, 0.72) !important; border-color: rgba(198, 246, 213, 0.8) !important; }
-.cute-wish-note.note-yellow { background: rgba(254, 252, 191, 0.72) !important; border-color: rgba(250, 240, 137, 0.8) !important; }
-.cute-wish-note.note-purple { background: rgba(250, 245, 255, 0.72) !important; border-color: rgba(233, 216, 253, 0.8) !important; }
+.cute-wish-note.note-pink { background: rgba(255, 240, 243, 0.88) !important; border-color: rgba(255, 214, 222, 0.85) !important; }
+.cute-wish-note.note-mint { background: rgba(240, 255, 244, 0.88) !important; border-color: rgba(198, 246, 213, 0.85) !important; }
+.cute-wish-note.note-yellow { background: rgba(254, 252, 191, 0.88) !important; border-color: rgba(250, 240, 137, 0.85) !important; }
+.cute-wish-note.note-purple { background: rgba(250, 245, 255, 0.88) !important; border-color: rgba(233, 216, 253, 0.85) !important; }
 
 /* Cute Vinyl Spinning Music Player (Top Right) */
 .cute-floating-music {
@@ -2137,10 +2120,8 @@ body.theme-khmer-traditional #envelope-screen {
   align-items: center;
   gap: 8px;
   padding: 6px 14px 6px 6px;
-  background: rgba(255, 255, 255, 0.72) !important;
-  backdrop-filter: blur(20px) saturate(160%) !important;
-  -webkit-backdrop-filter: blur(20px) saturate(160%) !important;
-  border: 1.5px solid rgba(255, 255, 255, 0.85) !important;
+  background: rgba(255, 255, 255, 0.92) !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.9) !important;
   border-radius: 999px;
   box-shadow: 0 8px 24px rgba(30, 72, 51, 0.15), 0 0 0 1px rgba(197, 160, 89, 0.35) inset;
   cursor: pointer;
@@ -2333,8 +2314,6 @@ body.theme-configured #welcome-khmer.pinterest-opening-poster,
 body.theme-configured .cute-pastel-card,
 body.theme-configured .polaroid-scrapbook {
   background-color: var(--theme-card-alpha) !important;
-  backdrop-filter: blur(var(--theme-card-blur, 12px)) !important;
-  -webkit-backdrop-filter: blur(var(--theme-card-blur, 12px)) !important;
   border-radius: var(--theme-radius) !important;
   border-width: var(--theme-border-width) !important;
   border-style: var(--theme-border-style) !important;
@@ -2641,8 +2620,6 @@ body.concept-chinese #welcome-khmer.pinterest-opening-poster {
 
 body.concept-modern .cute-pastel-card,
 body.concept-modern #welcome-khmer.pinterest-opening-poster {
-  backdrop-filter: blur(22px) saturate(160%) !important;
-  -webkit-backdrop-filter: blur(22px) saturate(160%) !important;
   box-shadow: 0 12px 32px -12px rgba(15, 23, 42, 0.12) !important;
 }
 body.concept-modern .ambient-glow-orb {
@@ -2715,14 +2692,11 @@ body.concept-3d #bottom-nav-dock {
 
 /* ---------- CONCEPT 7: PARALLAX DEPTH (Multi-Layer Scroll Motion + Luminous Glass) ---------- */
 body.concept-parallax.wedding-bg-pattern::before {
-  transform: translate3d(0, var(--parallax-bg-y, 0px), 0) scale(1.12);
-  will-change: transform;
+  transform: translate3d(0, var(--parallax-bg-y, 0px), 0) scale(1.08);
 }
 body.concept-parallax .cute-pastel-card,
 body.concept-parallax #welcome-khmer.pinterest-opening-poster {
-  backdrop-filter: blur(var(--theme-card-blur, 18px)) saturate(175%) !important;
-  -webkit-backdrop-filter: blur(var(--theme-card-blur, 18px)) saturate(175%) !important;
-  border-color: rgba(255, 255, 255, 0.72) !important;
+  border-color: rgba(255, 255, 255, 0.78) !important;
   box-shadow:
     0 26px 56px -14px color-mix(in srgb, var(--theme-primary) 20%, transparent),
     inset 0 1.5px 0 rgba(255, 255, 255, 0.88),
@@ -2733,8 +2707,8 @@ body.concept-parallax .cover-portrait-card {
   transition: transform 0.18s ease-out;
 }
 body.concept-parallax #bottom-nav-dock {
-  backdrop-filter: blur(22px) saturate(180%) !important;
-  -webkit-backdrop-filter: blur(22px) saturate(180%) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
   box-shadow: 0 20px 44px -8px rgba(15, 23, 42, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
 }
 
@@ -3268,7 +3242,6 @@ body.anim-none .reveal-on-scroll {
   border-radius: 99px;
   background: rgba(255, 255, 255, 0.35);
   overflow: hidden;
-  backdrop-filter: blur(4px);
 }
 .story-bar-fill {
   height: 100%;
