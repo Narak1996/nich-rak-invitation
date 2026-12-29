@@ -1163,606 +1163,224 @@ function renderAgenda() {
   });
 }
 
-// Gallery Carousel State
-let gallerySlideIndex = 0;
-let galleryAutoplayTimer = null;
-let gallerySwiperInstance = null;
-let galleryTouchStartX = 0;
-let galleryTouchStartY = 0;
-let galleryTouchEndX = 0;
-let galleryIsDragging = false;
-let galleryIsHorizontalSwipe = null;
-let galleryEventsBound = false;
-const GALLERY_AUTOPLAY_MS = 4500;
-const SWIPER_CAROUSEL_STYLES = ['coverflow-3d', 'card-stack', 'cube-3d', 'book-flip', 'story-reels'];
+// Interactive 3D Wedding Photobook State (StPageFlip / page-flip@2.0.7)
+let photobookInstance = null;
+let photobookCurrentPage = 0;
+let photobookControlsBound = false;
 
-function restartGalleryProgressBar(running) {
-  const fill = document.getElementById('gallery-progress-fill');
-  if (!fill) return;
-  fill.classList.remove('is-running');
-  void fill.offsetWidth; // Force reflow to cleanly restart CSS progress animation
-  if (running) {
-    fill.classList.add('is-running');
-  }
-}
-
-let galleryUserPaused = false;
-
-function updateGalleryPauseButtonUI() {
-  const btn = document.getElementById('gallery-autoplay-toggle');
-  if (!btn) return;
-  btn.setAttribute('aria-label', galleryUserPaused ? 'Play slideshow' : 'Pause slideshow');
-  btn.innerHTML = `<i data-lucide="${galleryUserPaused ? 'play' : 'pause'}" class="w-3.5 h-3.5"></i>`;
-  initLucideIcons();
-}
-
-function stopGalleryAutoplay() {
-  if (galleryAutoplayTimer) {
-    clearInterval(galleryAutoplayTimer);
-    galleryAutoplayTimer = null;
-  }
-  if (gallerySwiperInstance && gallerySwiperInstance.autoplay) {
-    try { gallerySwiperInstance.autoplay.stop(); } catch (_) {}
-  }
-  const carouselEl = document.getElementById('gallery-carousel');
-  if (carouselEl) carouselEl.classList.add('is-paused');
-}
-
-function startGalleryAutoplay(total) {
-  stopGalleryAutoplay();
-  if (total <= 1 || galleryUserPaused) {
-    restartGalleryProgressBar(false);
-    return;
-  }
-  const carouselEl = document.getElementById('gallery-carousel');
-  if (carouselEl) carouselEl.classList.remove('is-paused');
-  if (gallerySwiperInstance && gallerySwiperInstance.autoplay) {
-    try { gallerySwiperInstance.autoplay.start(); } catch (_) {}
-    return;
-  }
-  restartGalleryProgressBar(true);
-  galleryAutoplayTimer = setInterval(() => {
-    goToGallerySlide(gallerySlideIndex + 1, false);
-  }, GALLERY_AUTOPLAY_MS);
-}
-
-function syncGalleryControlsUI(activeIdx, total) {
-  gallerySlideIndex = ((activeIdx % total) + total) % total;
-
-  const counter = document.getElementById('gallery-counter');
-  if (counter) counter.textContent = `${gallerySlideIndex + 1} / ${total}`;
-
-  // Update dots
-  const dots = document.querySelectorAll('#gallery-dots button');
-  dots.forEach((d, i) => {
-    const active = i === gallerySlideIndex;
-    d.className = active
-      ? 'h-2 w-6 rounded-full bg-[#1E4833] transition-all duration-300 cursor-pointer shadow-xs'
-      : 'h-2 w-2 rounded-full bg-[#4E7D63]/30 hover:bg-[#4E7D63]/60 transition-all duration-300 cursor-pointer';
-  });
-
-  // Update thumbnails (scroll only horizontally inside the strip, never scroll the page!)
-  const thumbsEl = document.getElementById('gallery-thumbs');
-  const thumbs = document.querySelectorAll('#gallery-thumbs button');
-  thumbs.forEach((t, i) => {
-    const active = i === gallerySlideIndex;
-    t.className = active
-      ? 'w-12 h-14 rounded-xl overflow-hidden shrink-0 ring-2 ring-[#C5A059] border border-white shadow-md scale-105 opacity-100 cursor-pointer'
-      : 'w-12 h-14 rounded-xl overflow-hidden shrink-0 border border-white/70 opacity-60 hover:opacity-95 cursor-pointer';
-    if (active && thumbsEl) {
-      const targetLeft = t.offsetLeft - (thumbsEl.clientWidth / 2) + (t.clientWidth / 2);
-      thumbsEl.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
-    }
-  });
-
-  // Update Story Reels segmented progress bars & ambient glow if present
-  const storyBars = document.querySelectorAll('#gallery-story-bars .story-bar-fill');
-  storyBars.forEach((bar, i) => {
-    bar.classList.remove('is-active', 'is-done');
-    void bar.offsetWidth;
-    if (i < gallerySlideIndex) bar.classList.add('is-done');
-    else if (i === gallerySlideIndex) bar.classList.add('is-active');
-  });
-
-  const ambientEl = document.getElementById('gallery-ambient-glow');
-  const activeItem = (weddingData.gallery || [])[gallerySlideIndex];
-  if (ambientEl && activeItem && activeItem.url) {
-    ambientEl.style.backgroundImage = `url("${resolveGoogleDriveUrl(activeItem.url, 320)}")`;
-  }
-}
-
-function triggerGalleryHeartBurst(btnEl, evt) {
-  if (evt) evt.stopPropagation();
-  const rect = btnEl ? btnEl.getBoundingClientRect() : null;
-  if (typeof confetti === 'function' && rect) {
-    confetti({
-      particleCount: 16,
-      spread: 55,
-      startVelocity: 22,
-      scalar: 0.75,
-      colors: ['#FF8BA7', '#C5A059', '#E5C384', '#FF5C8A'],
-      origin: {
-        x: (rect.left + rect.width / 2) / window.innerWidth,
-        y: (rect.top + rect.height / 2) / window.innerHeight
-      }
-    });
-  }
-  if (btnEl) {
-    btnEl.classList.add('scale-125', 'text-rose-500');
-    setTimeout(() => btnEl.classList.remove('scale-125'), 300);
-  }
-}
-
-function goToGallerySlide(targetIndex, resetTimer = true) {
-  const total = (weddingData.gallery || []).length;
-  if (total === 0) return;
-
-  const normalized = ((targetIndex % total) + total) % total;
-
-  // Delegate to Swiper if active
-  if (gallerySwiperInstance) {
-    if (gallerySwiperInstance.params.loop) {
-      gallerySwiperInstance.slideToLoop(normalized);
-    } else {
-      gallerySwiperInstance.slideTo(normalized);
-    }
-    syncGalleryControlsUI(normalized, total);
-    return;
-  }
-
-  const track = document.getElementById('gallery-track');
-  if (!track) return;
-
-  gallerySlideIndex = normalized;
-  track.classList.remove('is-dragging');
-  track.style.transform = `translate3d(-${gallerySlideIndex * 100}%, 0, 0)`;
-
-  // Trigger per-slide Ken Burns & caption entrance animation
-  const slides = track.querySelectorAll('.gallery-slide');
-  slides.forEach((slide, i) => {
-    const isActive = i === gallerySlideIndex;
-    if (isActive) {
-      slide.classList.remove('is-active');
-      void slide.offsetWidth; // Restart smooth Ken Burns zoom on re-entry
-      slide.classList.add('is-active');
-    } else {
-      slide.classList.remove('is-active');
-    }
-  });
-
-  syncGalleryControlsUI(gallerySlideIndex, total);
-
-  if (resetTimer) {
-    startGalleryAutoplay(total);
-  } else if (total > 1) {
-    restartGalleryProgressBar(true);
-  }
-}
-
-// Render Gallery Carousel
-function renderGallery() {
-  const container = document.getElementById('gallery-container');
-  const dotsEl = document.getElementById('gallery-dots');
-  const thumbsEl = document.getElementById('gallery-thumbs');
-  const prevBtn = document.getElementById('gallery-prev-btn');
-  const nextBtn = document.getElementById('gallery-next-btn');
-  const counterEl = document.getElementById('gallery-counter');
-  const carouselEl = document.getElementById('gallery-carousel');
-  if (!container) return;
-
-  container.innerHTML = '';
-  if (dotsEl) dotsEl.innerHTML = '';
-  if (thumbsEl) thumbsEl.innerHTML = '';
-  stopGalleryAutoplay();
-  if (gallerySwiperInstance) {
-    try { gallerySwiperInstance.destroy(true, true); } catch (_) {}
-    gallerySwiperInstance = null;
-  }
-  const existingGlow = document.getElementById('gallery-ambient-glow');
-  if (existingGlow) existingGlow.remove();
-
+function updatePhotobookIndicator(pageIndex, photoCount) {
+  photobookCurrentPage = pageIndex;
+  const ind = document.getElementById('photobook-page-indicator');
+  const prevBtn = document.getElementById('photobook-prev-btn');
+  const nextBtn = document.getElementById('photobook-next-btn');
+  const totalPages = photoCount + 2; // Front cover + photos + back cover
   const isKh = currentLang === 'kh';
-  if (!weddingData.gallery || !weddingData.gallery.length) {
-    if (prevBtn) prevBtn.classList.add('hidden');
-    if (nextBtn) nextBtn.classList.add('hidden');
-    if (counterEl) counterEl.classList.add('hidden');
-    return;
+
+  if (ind) {
+    if (pageIndex <= 0) {
+      ind.textContent = isKh ? 'គម្របមុខ' : 'Cover';
+    } else if (pageIndex >= totalPages - 1) {
+      ind.textContent = isKh ? 'គម្របក្រោយ' : 'Back';
+    } else {
+      ind.textContent = `${pageIndex} / ${photoCount}`;
+    }
+  }
+  if (prevBtn) prevBtn.disabled = pageIndex <= 0;
+  if (nextBtn) nextBtn.disabled = pageIndex >= totalPages - 1;
+}
+
+function renderGallery() {
+  const wrap = document.getElementById('wedding-photobook-wrap');
+  const controls = document.getElementById('photobook-controls');
+  if (!wrap) return;
+
+  if (photobookInstance) {
+    try { photobookInstance.destroy(); } catch (_) {}
+    photobookInstance = null;
   }
 
-  // Deduplicate gallery photos to prevent duplicate display
+  // Deduplicate gallery photos
   const seenUrls = new Set();
   const uniqueGallery = [];
-  weddingData.gallery.forEach(item => {
+  (weddingData.gallery || []).forEach(item => {
     const u = resolveGoogleDriveUrl(item.url || '').trim();
     if (u && !seenUrls.has(u)) {
       seenUrls.add(u);
-      uniqueGallery.push({
-        ...item,
-        url: u
-      });
+      uniqueGallery.push({ ...item, url: u });
     }
   });
-
   weddingData.gallery = uniqueGallery;
+
   const total = uniqueGallery.length;
-  if (gallerySlideIndex >= total) gallerySlideIndex = 0;
-
-  // Read Gallery Mode & Style from Theme Config
-  const rawTheme = (weddingData && weddingData.theme) || {};
-  const galleryMode = rawTheme.galleryMode === 'gallery' ? 'gallery' : 'carousel';
-  const validCarouselStyles = [
-    'classic-slide', 'coverflow-3d', 'polaroid-frame', 'luxury-gold-arch',
-    'card-stack', 'cube-3d', 'book-flip', 'story-reels'
-  ];
-  const validGridStyles = [
-    'masonry', 'bento-grid', 'polaroid-wall', 'filmstrip',
-    'cinema-reel', 'magazine-spread', 'diamond-mosaic', 'accordion-strip'
-  ];
-  const galleryStyle = galleryMode === 'gallery'
-    ? (validGridStyles.includes(rawTheme.galleryStyle) ? rawTheme.galleryStyle : 'masonry')
-    : (validCarouselStyles.includes(rawTheme.galleryStyle) ? rawTheme.galleryStyle : 'classic-slide');
-
-  // Reset mode/style classes on #gallery-carousel
-  if (carouselEl) {
-    carouselEl.classList.remove(
-      'gallery-mode-carousel', 'gallery-mode-grid',
-      'gallery-style-classic-slide', 'gallery-style-coverflow-3d', 'gallery-style-polaroid-frame', 'gallery-style-luxury-gold-arch',
-      'gallery-style-card-stack', 'gallery-style-cube-3d', 'gallery-style-book-flip', 'gallery-style-story-reels',
-      'gallery-style-masonry', 'gallery-style-bento-grid', 'gallery-style-polaroid-wall', 'gallery-style-filmstrip',
-      'gallery-style-cinema-reel', 'gallery-style-magazine-spread', 'gallery-style-diamond-mosaic', 'gallery-style-accordion-strip'
-    );
-    carouselEl.classList.add(galleryMode === 'gallery' ? 'gallery-mode-grid' : 'gallery-mode-carousel');
-    carouselEl.classList.add(`gallery-style-${galleryStyle}`);
-  }
-
-  // ---- MODE A: IMAGE GALLERY GRID (8 Styles) ----
-  if (galleryMode === 'gallery') {
-    if (prevBtn) prevBtn.classList.add('hidden');
-    if (nextBtn) nextBtn.classList.add('hidden');
-    if (counterEl) counterEl.classList.add('hidden');
-    if (dotsEl) dotsEl.classList.add('hidden');
-    if (thumbsEl) thumbsEl.classList.add('hidden');
-
-    const gridClassMap = {
-      'masonry': 'gallery-grid-masonry',
-      'bento-grid': 'gallery-grid-bento',
-      'polaroid-wall': 'gallery-grid-polaroid-wall',
-      'filmstrip': 'gallery-grid-filmstrip',
-      'cinema-reel': 'gallery-grid-cinema-reel',
-      'magazine-spread': 'gallery-grid-magazine-spread',
-      'diamond-mosaic': 'gallery-grid-diamond-mosaic',
-      'accordion-strip': 'gallery-grid-accordion-strip'
-    };
-    const gridWrap = document.createElement('div');
-    gridWrap.className = gridClassMap[galleryStyle] || 'gallery-grid-masonry';
-
-    uniqueGallery.forEach((img, index) => {
-      const directUrl = resolveGoogleDriveUrl(img.url, 640);
-      const caption = isKh ? (img.caption_kh || '') : (img.caption_en || '');
-      const card = document.createElement('div');
-      card.className = 'gallery-grid-item group';
-      if (galleryStyle === 'accordion-strip' && index === 0) {
-        card.classList.add('is-expanded');
-      }
-
-      if (galleryStyle === 'polaroid-wall') {
-        card.innerHTML = `
-          <img src="${directUrl}" alt="${escapeHTML(img.caption_en || 'Wedding')}" onerror="this.onerror=null; this.src='/images/wedding-og-cover.jpg';" loading="lazy" decoding="async" referrerpolicy="no-referrer">
-          <div class="gallery-polaroid-label font-khmer-body">${escapeHTML(caption || 'Pre-Wedding')}</div>
-        `;
-      } else if (galleryStyle === 'cinema-reel') {
-        const frameNum = String(index + 1).padStart(2, '0');
-        card.innerHTML = `
-          <div class="cinema-sprockets cinema-sprockets-top"></div>
-          <div class="cinema-frame-wrap">
-            <img src="${directUrl}" alt="${escapeHTML(img.caption_en || 'Wedding')}" onerror="this.onerror=null; this.src='/images/wedding-og-cover.jpg';" loading="lazy" decoding="async" referrerpolicy="no-referrer">
-            <span class="cinema-frame-num">${frameNum}</span>
-            <div class="cinema-frame-caption font-khmer-body">${escapeHTML(caption || 'Pre-Wedding')}</div>
-          </div>
-          <div class="cinema-sprockets cinema-sprockets-bottom"></div>
-        `;
-      } else {
-        card.innerHTML = `
-          <img src="${directUrl}" alt="${escapeHTML(img.caption_en || 'Wedding')}" onerror="this.onerror=null; this.src='/images/wedding-og-cover.jpg';" loading="lazy" decoding="async" referrerpolicy="no-referrer">
-          <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent p-2.5 pt-7 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end justify-between gap-1">
-            <span class="text-white text-[10px] sm:text-xs font-khmer-body truncate">${escapeHTML(caption)}</span>
-            <span class="shrink-0 w-5 h-5 rounded-full bg-white/85 text-[#1E4833] text-[10px] flex items-center justify-center">🔍</span>
-          </div>
-        `;
-      }
-
-      if (galleryStyle === 'accordion-strip') {
-        card.addEventListener('click', () => {
-          if (card.classList.contains('is-expanded')) {
-            openLightboxByIndex(index);
-          } else {
-            gridWrap.querySelectorAll('.gallery-grid-item').forEach(el => el.classList.remove('is-expanded'));
-            card.classList.add('is-expanded');
-          }
-        });
-      } else {
-        card.addEventListener('click', () => openLightboxByIndex(index));
-      }
-      gridWrap.appendChild(card);
-    });
-
-    container.appendChild(gridWrap);
+  if (total === 0) {
+    wrap.innerHTML = '<div class="py-10 text-xs text-[#7A6F68]">មិនទាន់មានរូបភាពអនុស្សាវរីយ៍</div>';
+    if (controls) controls.classList.add('hidden');
     return;
   }
+  if (controls) controls.classList.remove('hidden');
 
-  // ---- MODE B: CAROUSEL SLIDER (8 Styles: 3 Native + 5 Swiper 11 Powered) ----
-  if (dotsEl) dotsEl.classList.remove('hidden');
-  if (thumbsEl) thumbsEl.classList.remove('hidden');
+  const isKh = currentLang === 'kh';
+  const w = weddingData.wedding || {};
+  const coupleKh = `${w.groom?.name_kh || 'ឡេង ចាន់ណារៈ'} & ${w.bride?.name_kh || 'នាត ស្រីនិច'}`;
+  const coupleEn = `${w.groom?.name_en || 'Chan Narak'} & ${w.bride?.name_en || 'Neat Sreynich'}`;
+  const dateStr = isKh ? toKhmerNumber(w.date_solar_kh || '') : (w.date_solar_en || '');
+  const coverPhoto = resolveGoogleDriveUrl(w.couple_photo || uniqueGallery[0].url, 640);
 
-  const needsSwiper = SWIPER_CAROUSEL_STYLES.includes(galleryStyle);
-  if (needsSwiper && typeof window.Swiper !== 'function') {
-    // Load Swiper 11 dynamically ONLY when a Swiper 3D carousel style is configured
-    loadStylesheetOnce('https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css');
-    loadScriptOnce('https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js')
-      .then(() => { if (typeof window.Swiper === 'function') renderGallery(); })
-      .catch(() => {});
-  }
-  const useSwiper = typeof window.Swiper === 'function' && needsSwiper;
+  // Fresh book container element for StPageFlip
+  wrap.innerHTML = '<div id="wedding-photobook" class="wedding-photobook"></div>';
+  const bookEl = document.getElementById('wedding-photobook');
 
-  // Ambient Backlight Glow for Story Reels
-  if (galleryStyle === 'story-reels' && carouselEl) {
-    const glow = document.createElement('div');
-    glow.id = 'gallery-ambient-glow';
-    glow.className = 'gallery-ambient-glow';
-    glow.style.backgroundImage = `url("${resolveGoogleDriveUrl(uniqueGallery[gallerySlideIndex]?.url || '', 320)}")`;
-    carouselEl.insertBefore(glow, carouselEl.firstChild);
-  }
-
-  // Shared Dots & Thumbnails builder (160px thumbnails save ~98% decoded RAM vs full 1600px!)
-  uniqueGallery.forEach((img, index) => {
-    const thumbUrl = resolveGoogleDriveUrl(img.url, 160);
-    if (dotsEl && total > 1) {
-      const dot = document.createElement('button');
-      dot.type = 'button';
-      dot.setAttribute('aria-label', `Go to photo ${index + 1}`);
-      dot.addEventListener('click', () => goToGallerySlide(index));
-      dotsEl.appendChild(dot);
-    }
-    if (thumbsEl && total > 1) {
-      const thumb = document.createElement('button');
-      thumb.type = 'button';
-      thumb.setAttribute('aria-label', `View photo ${index + 1}`);
-      thumb.innerHTML = `<img src="${thumbUrl}" alt="" onerror="this.onerror=null; this.src='/images/wedding-og-cover.jpg';" class="w-full h-full object-cover" loading="lazy" decoding="async" referrerpolicy="no-referrer">`;
-      thumb.addEventListener('click', () => goToGallerySlide(index));
-      thumbsEl.appendChild(thumb);
-    }
-  });
-
-  if (useSwiper) {
-    // Story Reels segmented progress bar at top
-    if (galleryStyle === 'story-reels' && total > 1) {
-      const storyBars = document.createElement('div');
-      storyBars.id = 'gallery-story-bars';
-      storyBars.className = 'gallery-story-bars';
-      storyBars.innerHTML = uniqueGallery.map(() => '<div class="story-bar-track"><div class="story-bar-fill"></div></div>').join('');
-      container.appendChild(storyBars);
-    }
-
-    const swiperEl = document.createElement('div');
-    swiperEl.className = `swiper gallery-swiper gallery-swiper-${galleryStyle}`;
-    const wrapperEl = document.createElement('div');
-    wrapperEl.className = 'swiper-wrapper';
-
-    uniqueGallery.forEach((img, index) => {
-      const directUrl = resolveGoogleDriveUrl(img.url, 800);
-      const caption = isKh ? (img.caption_kh || '') : (img.caption_en || '');
-      const slide = document.createElement('div');
-      slide.className = 'swiper-slide gallery-slide group';
-      slide.innerHTML = `
-        <img src="${directUrl}" alt="${escapeHTML(img.caption_en || 'Wedding')}" onerror="this.onerror=null; this.src='/images/wedding-og-cover.jpg'; this.classList.add('opacity-75');" class="gallery-slide-img" loading="lazy" decoding="async" referrerpolicy="no-referrer">
-        <div class="gallery-slide-caption absolute inset-x-0 bottom-0 z-[2] bg-gradient-to-t from-[#1E4833]/85 via-[#1E4833]/35 to-transparent p-4 pt-10 flex items-end justify-between gap-2">
-          <span class="text-white text-xs sm:text-sm font-medium font-khmer-body leading-snug drop-shadow-md text-left">
-            ${escapeHTML(caption)}
-          </span>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" class="gallery-heart-btn w-7 h-7 rounded-full bg-white/92 text-xs flex items-center justify-center shadow-xs transition active:scale-90 cursor-pointer" aria-label="Like photo">❤️</button>
-            <span class="px-2 py-1 rounded-full bg-white/90 text-[10px] text-[#1E4833] font-bold border border-white/80 shadow-xs">🔍</span>
-          </div>
+  // 1. Front Hard Cover
+  const frontCover = document.createElement('div');
+  frontCover.className = 'photobook-page photobook-cover photobook-cover-front';
+  frontCover.setAttribute('data-density', 'hard');
+  frontCover.innerHTML = `
+    <div class="photobook-cover-inner">
+      <div class="photobook-cover-frame">
+        <div class="photobook-cover-badge">${isKh ? 'សៀវភៅអនុស្សាវរីយ៍' : 'WEDDING ALBUM'}</div>
+        <div class="photobook-cover-photo-wrap">
+          <img src="${coverPhoto}" alt="Wedding Album Cover" referrerpolicy="no-referrer" decoding="async">
         </div>
-      `;
-      const heartBtn = slide.querySelector('.gallery-heart-btn');
-      if (heartBtn) {
-        heartBtn.addEventListener('click', (e) => triggerGalleryHeartBurst(heartBtn, e));
-      }
-      slide.addEventListener('click', () => openLightboxByIndex(index));
-      wrapperEl.appendChild(slide);
-    });
+        <h4 class="photobook-cover-names font-khmer-title">${escapeHTML(coupleKh)}</h4>
+        <p class="photobook-cover-en font-en-script">${escapeHTML(coupleEn)}</p>
+        <p class="photobook-cover-date">${escapeHTML(dateStr)}</p>
+        <div class="photobook-flip-hint">
+          <span>${isKh ? 'បើកសៀវភៅ • Flip to Open' : 'Flip Corner to Open'}</span>
+          <span class="photobook-flip-arrow">→</span>
+        </div>
+      </div>
+    </div>
+  `;
+  bookEl.appendChild(frontCover);
 
-    swiperEl.appendChild(wrapperEl);
-    container.appendChild(swiperEl);
-
-    const swiperConfig = {
-      initialSlide: gallerySlideIndex,
-      grabCursor: true,
-      speed: 600,
-      loop: total > 2 && galleryStyle !== 'card-stack',
-      autoplay: total > 1 ? { delay: GALLERY_AUTOPLAY_MS, disableOnInteraction: false, pauseOnMouseEnter: true } : false,
-      on: {
-        slideChange(sw) {
-          syncGalleryControlsUI(sw.realIndex, total);
-        }
-      }
-    };
-
-    if (galleryStyle === 'coverflow-3d') {
-      swiperConfig.effect = 'coverflow';
-      swiperConfig.centeredSlides = true;
-      swiperConfig.slidesPerView = 'auto';
-      swiperConfig.coverflowEffect = { rotate: 28, stretch: 0, depth: 140, modifier: 1, slideShadows: true };
-    } else if (galleryStyle === 'card-stack') {
-      swiperConfig.effect = 'cards';
-      swiperConfig.cardsEffect = { perSlideOffset: 8, perSlideRotate: 3, rotate: true, slideShadows: true };
-    } else if (galleryStyle === 'cube-3d') {
-      swiperConfig.effect = 'cube';
-      swiperConfig.cubeEffect = { shadow: true, slideShadows: true, shadowOffset: 18, shadowScale: 0.88 };
-    } else if (galleryStyle === 'book-flip') {
-      swiperConfig.effect = 'flip';
-      swiperConfig.flipEffect = { slideShadows: true, limitRotation: true };
-    } else if (galleryStyle === 'story-reels') {
-      swiperConfig.effect = 'fade';
-      swiperConfig.fadeEffect = { crossFade: true };
-    }
-
-    gallerySwiperInstance = new window.Swiper(swiperEl, swiperConfig);
-
-    if (prevBtn) prevBtn.classList.toggle('hidden', total <= 1);
-    if (nextBtn) nextBtn.classList.toggle('hidden', total <= 1);
-    if (counterEl) counterEl.classList.toggle('hidden', total === 0);
-
-    if (!galleryEventsBound) {
-      galleryEventsBound = true;
-      if (prevBtn) prevBtn.addEventListener('click', () => goToGallerySlide(gallerySlideIndex - 1));
-      if (nextBtn) nextBtn.addEventListener('click', () => goToGallerySlide(gallerySlideIndex + 1));
-      if (carouselEl) {
-        carouselEl.addEventListener('mouseenter', stopGalleryAutoplay);
-        carouselEl.addEventListener('mouseleave', () => startGalleryAutoplay((weddingData.gallery || []).length));
-      }
-    }
-
-    syncGalleryControlsUI(gallerySlideIndex, total);
-    return;
-  }
-
-  // ---- NATIVE CAROUSEL TRACK (classic-slide | polaroid-frame | luxury-gold-arch | fallback) ----
-  // Autoplay Progress Bar (for multi-photo galleries)
-  if (total > 1) {
-    const progressTrack = document.createElement('div');
-    progressTrack.className = 'gallery-progress-track';
-    progressTrack.innerHTML = '<div id="gallery-progress-fill" class="gallery-progress-fill"></div>';
-    container.appendChild(progressTrack);
-  }
-
-  // Slide Track
-  const track = document.createElement('div');
-  track.id = 'gallery-track';
-
+  // 2. Photo Spread Pages
   uniqueGallery.forEach((img, index) => {
     const directUrl = resolveGoogleDriveUrl(img.url, 800);
-    const caption = isKh ? (img.caption_kh || '') : (img.caption_en || '');
-    const slide = document.createElement('div');
-    slide.className = 'gallery-slide group';
-    slide.innerHTML = `
-      <img src="${directUrl}" alt="${escapeHTML(img.caption_en || 'Wedding')}" onerror="this.onerror=null; this.src='/images/wedding-og-cover.jpg'; this.classList.add('opacity-75');" class="gallery-slide-img" loading="lazy" decoding="async" referrerpolicy="no-referrer">
-      <div class="gallery-slide-caption absolute inset-x-0 bottom-0 z-[2] bg-gradient-to-t from-[#1E4833]/85 via-[#1E4833]/35 to-transparent p-4 pt-10 flex items-end justify-between gap-2">
-        <span class="text-white text-xs sm:text-sm font-medium font-khmer-body leading-snug drop-shadow-md text-left">
-          ${escapeHTML(caption)}
-        </span>
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button type="button" class="gallery-heart-btn w-7 h-7 rounded-full bg-white/92 text-xs flex items-center justify-center shadow-xs transition active:scale-90 cursor-pointer" aria-label="Like photo">❤️</button>
-          <span class="px-2 py-0.5 rounded-full bg-white/90 text-[10px] text-[#1E4833] font-bold border border-white/80 shadow-xs">🔍</span>
+    const caption = isKh ? (img.caption_kh || img.caption_en || '') : (img.caption_en || img.caption_kh || '');
+    const pageNum = String(index + 1).padStart(2, '0');
+    const page = document.createElement('div');
+    page.className = 'photobook-page photobook-photo-page';
+    page.setAttribute('data-density', 'soft');
+    page.innerHTML = `
+      <div class="photobook-page-inner">
+        <div class="photobook-photo-frame">
+          <img src="${directUrl}" alt="${escapeHTML(caption || 'Wedding Photo')}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null; this.src='/images/wedding-og-cover.jpg';">
+          <button type="button" class="photobook-page-zoom" data-photo-index="${index}" aria-label="Zoom photo" title="ពង្រីករូបភាព (Zoom)">
+            <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+        <div class="photobook-page-footer">
+          <span class="photobook-page-caption font-khmer-body">${escapeHTML(caption || (isKh ? 'អនុស្សាវរីយ៍ដ៏ផ្អែមល្ហែម' : 'Sweet Memories'))}</span>
+          <span class="photobook-page-num">${pageNum}</span>
         </div>
       </div>
     `;
-    const heartBtn = slide.querySelector('.gallery-heart-btn');
-    if (heartBtn) {
-      heartBtn.addEventListener('click', (e) => triggerGalleryHeartBurst(heartBtn, e));
+    const zoomBtn = page.querySelector('.photobook-page-zoom');
+    if (zoomBtn) {
+      const stopAndOpen = (e) => {
+        e.stopPropagation();
+        e.preventDefault();
+        openLightboxByIndex(index);
+      };
+      zoomBtn.addEventListener('pointerdown', (e) => e.stopPropagation());
+      zoomBtn.addEventListener('mousedown', (e) => e.stopPropagation());
+      zoomBtn.addEventListener('touchstart', (e) => e.stopPropagation(), { passive: true });
+      zoomBtn.addEventListener('click', stopAndOpen);
     }
-    slide.addEventListener('click', () => {
-      if (galleryIsDragging) return;
-      openLightboxByIndex(index);
-    });
-    track.appendChild(slide);
+    bookEl.appendChild(page);
   });
 
-  container.appendChild(track);
+  // 3. Back Hard Cover
+  const backCover = document.createElement('div');
+  backCover.className = 'photobook-page photobook-cover photobook-cover-back';
+  backCover.setAttribute('data-density', 'hard');
+  backCover.innerHTML = `
+    <div class="photobook-cover-inner">
+      <div class="photobook-cover-frame photobook-back-frame">
+        <img src="/images/opening/gold-rings-3d-sm.png" alt="" class="w-12 h-12 object-contain mx-auto mb-3 opacity-95">
+        <h4 class="photobook-cover-names font-khmer-title">${isKh ? 'ស្រឡាញ់គ្នាជារៀងរហូត' : 'Forever & Always'}</h4>
+        <p class="photobook-cover-en font-en-script mt-1">${escapeHTML(coupleEn)}</p>
+        <p class="text-[11px] opacity-80 mt-3 font-khmer-body">${isKh ? 'សូមអរគុណដែលបានចូលរួមអបអរសាទរ' : 'Thank you for celebrating with us'}</p>
+        <button type="button" class="photobook-restart-btn mt-5 px-4 py-1.5 rounded-full text-[11px] font-bold cursor-pointer">
+          ↺ ${isKh ? 'ត្រឡប់ទៅគម្របមុខ' : 'Back to Cover'}
+        </button>
+      </div>
+    </div>
+  `;
+  const restartBtn = backCover.querySelector('.photobook-restart-btn');
+  if (restartBtn) {
+    restartBtn.addEventListener('pointerdown', (e) => e.stopPropagation());
+    restartBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (photobookInstance) photobookInstance.flip(0);
+    });
+  }
+  bookEl.appendChild(backCover);
 
-  if (prevBtn) prevBtn.classList.toggle('hidden', total <= 1);
-  if (nextBtn) nextBtn.classList.toggle('hidden', total <= 1);
-  if (counterEl) counterEl.classList.toggle('hidden', total === 0);
-  const pauseToggleBtn = document.getElementById('gallery-autoplay-toggle');
-  if (pauseToggleBtn) {
-    pauseToggleBtn.classList.toggle('hidden', total <= 1);
-    updateGalleryPauseButtonUI();
+  // Initialize StPageFlip (load dynamically if deferred script hasn't finished yet)
+  const mountPageFlip = () => {
+    if (!(window.St && typeof window.St.PageFlip === 'function')) return false;
+    const stageWidth = Math.min(350, Math.max(250, wrap.clientWidth - 12));
+    const stageHeight = Math.round(stageWidth * 1.28);
+
+    photobookInstance = new window.St.PageFlip(bookEl, {
+      width: stageWidth,
+      height: stageHeight,
+      size: 'fixed',
+      minWidth: 240,
+      maxWidth: 360,
+      minHeight: 310,
+      maxHeight: 460,
+      maxShadowOpacity: 0.45,
+      showCover: true,
+      usePortrait: true,
+      mobileScrollSupport: true,
+      flippingTime: 760,
+      drawShadow: true,
+      autoSize: true
+    });
+
+    photobookInstance.loadFromHTML(bookEl.querySelectorAll('.photobook-page'));
+    photobookInstance.on('flip', (e) => {
+      updatePhotobookIndicator(e.data, total);
+    });
+    updatePhotobookIndicator(0, total);
+    initLucideIcons();
+    return true;
+  };
+
+  if (!mountPageFlip()) {
+    loadScriptOnce('https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js')
+      .then(() => mountPageFlip())
+      .catch(() => {});
   }
 
-  if (!galleryEventsBound) {
-    galleryEventsBound = true;
-    if (prevBtn) prevBtn.addEventListener('click', () => goToGallerySlide(gallerySlideIndex - 1));
-    if (nextBtn) nextBtn.addEventListener('click', () => goToGallerySlide(gallerySlideIndex + 1));
-    if (pauseToggleBtn) {
-      pauseToggleBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        galleryUserPaused = !galleryUserPaused;
-        updateGalleryPauseButtonUI();
-        if (galleryUserPaused) {
-          stopGalleryAutoplay();
-        } else {
-          startGalleryAutoplay((weddingData.gallery || []).length);
-        }
+  // Bind control bar buttons once
+  if (!photobookControlsBound) {
+    photobookControlsBound = true;
+    const prevBtn = document.getElementById('photobook-prev-btn');
+    const nextBtn = document.getElementById('photobook-next-btn');
+    const zoomBtn = document.getElementById('photobook-zoom-btn');
+
+    if (prevBtn) {
+      prevBtn.addEventListener('click', () => {
+        if (photobookInstance) photobookInstance.flipPrev('top');
       });
     }
-
-    if (carouselEl) {
-      carouselEl.addEventListener('mouseenter', stopGalleryAutoplay);
-      carouselEl.addEventListener('mouseleave', () => startGalleryAutoplay((weddingData.gallery || []).length));
+    if (nextBtn) {
+      nextBtn.addEventListener('click', () => {
+        if (photobookInstance) photobookInstance.flipNext('top');
+      });
     }
-
-    // Tactile touch drag-follow swipe
-    container.addEventListener('touchstart', (e) => {
-      const touch = e.changedTouches[0];
-      galleryTouchStartX = touch.clientX;
-      galleryTouchStartY = touch.clientY;
-      galleryTouchEndX = touch.clientX;
-      galleryIsDragging = false;
-      galleryIsHorizontalSwipe = null;
-      stopGalleryAutoplay();
-    }, { passive: true });
-
-    container.addEventListener('touchmove', (e) => {
-      const totalSlides = (weddingData.gallery || []).length;
-      if (totalSlides <= 1) return;
-      const touch = e.changedTouches[0];
-      const dx = touch.clientX - galleryTouchStartX;
-      const dy = touch.clientY - galleryTouchStartY;
-
-      if (galleryIsHorizontalSwipe === null && (Math.abs(dx) > 6 || Math.abs(dy) > 6)) {
-        galleryIsHorizontalSwipe = Math.abs(dx) > Math.abs(dy);
-      }
-
-      if (galleryIsHorizontalSwipe) {
-        galleryIsDragging = true;
-        galleryTouchEndX = touch.clientX;
-        const activeTrack = document.getElementById('gallery-track');
-        if (activeTrack && container.clientWidth > 0) {
-          activeTrack.classList.add('is-dragging');
-          const pctDelta = (dx / container.clientWidth) * 100;
-          const basePct = -gallerySlideIndex * 100;
-          // Gentle resistance at first/last edges
-          const dampedDelta = ((gallerySlideIndex === 0 && dx > 0) || (gallerySlideIndex === totalSlides - 1 && dx < 0))
-            ? pctDelta * 0.35
-            : pctDelta;
-          activeTrack.style.transform = `translate3d(${basePct + dampedDelta}%, 0, 0)`;
-        }
-      }
-    }, { passive: true });
-
-    container.addEventListener('touchend', (e) => {
-      const totalSlides = (weddingData.gallery || []).length;
-      galleryTouchEndX = e.changedTouches[0].clientX;
-      const diff = galleryTouchStartX - galleryTouchEndX;
-      const wasDragging = galleryIsDragging;
-      setTimeout(() => { galleryIsDragging = false; }, 60);
-
-      if (wasDragging && Math.abs(diff) > 38 && totalSlides > 1) {
-        goToGallerySlide(gallerySlideIndex + (diff > 0 ? 1 : -1));
-      } else {
-        // Snap smoothly back to current slide
-        const activeTrack = document.getElementById('gallery-track');
-        if (activeTrack) {
-          activeTrack.classList.remove('is-dragging');
-          activeTrack.style.transform = `translate3d(-${gallerySlideIndex * 100}%, 0, 0)`;
-        }
-        startGalleryAutoplay(totalSlides);
-      }
-    }, { passive: true });
+    if (zoomBtn) {
+      zoomBtn.addEventListener('click', () => {
+        const count = (weddingData.gallery || []).length;
+        if (!count) return;
+        const photoIdx = Math.max(0, Math.min(count - 1, photobookCurrentPage - 1));
+        openLightboxByIndex(photoIdx);
+      });
+    }
   }
-
-  goToGallerySlide(gallerySlideIndex, true);
 }
 
 // Render Digital Gift KHQR
@@ -3154,13 +2772,6 @@ function initOffscreenPerfObserver() {
     entries.forEach(entry => {
       const isVisible = entry.isIntersecting;
       entry.target.classList.toggle('perf-offscreen', !isVisible);
-      if (entry.target.id === 'gallery-section') {
-        if (isVisible) {
-          if (weddingData?.gallery?.length > 1) startGalleryAutoplay(weddingData.gallery.length);
-        } else {
-          stopGalleryAutoplay();
-        }
-      }
     });
   }, { rootMargin: '120px 0px 120px 0px', threshold: 0.01 });
 

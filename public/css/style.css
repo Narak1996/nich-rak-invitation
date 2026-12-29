@@ -3659,3 +3659,253 @@ body.theme-configured textarea:focus {
     transform: none !important;
   }
 }
+
+/* ================= INTERACTIVE 3D WEDDING PHOTOBOOK (StPageFlip) ================= */
+.photobook-wrap {
+  min-height: 360px;
+  padding: 10px 4px 14px;
+  perspective: 1600px;
+}
+
+.wedding-photobook {
+  margin: 0 auto;
+  filter: drop-shadow(0 22px 34px color-mix(in srgb, var(--theme-primary, #1E4833) 22%, rgba(0, 0, 0, 0.28)));
+}
+
+.photobook-page {
+  background-color: #FCF9F2;
+  border-radius: 4px 14px 14px 4px;
+  overflow: hidden;
+  box-shadow: inset 6px 0 14px rgba(0, 0, 0, 0.08);
+  user-select: none;
+}
+
+/* Hard Cover (Front & Back) — Theme-Aware Luxury Linen + Gold Filigree */
+.photobook-cover {
+  background: linear-gradient(145deg, var(--theme-primary, #1E4833) 0%, var(--theme-secondary, #2D5A43) 100%);
+  color: #FFFFFF;
+  box-shadow:
+    inset 10px 0 20px rgba(0, 0, 0, 0.28),
+    inset -2px 0 6px rgba(255, 255, 255, 0.18);
+}
+
+body.concept-luxury .photobook-cover {
+  background: linear-gradient(145deg, #16161C 0%, #24242E 100%);
+  color: #F5EFE6;
+}
+
+.photobook-cover-inner {
+  width: 100%;
+  height: 100%;
+  padding: 16px;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+}
+
+.photobook-cover-frame {
+  width: 100%;
+  height: 100%;
+  border: 1.5px solid color-mix(in srgb, var(--theme-accent, #C5A059) 75%, white);
+  outline: 1px solid color-mix(in srgb, var(--theme-accent, #C5A059) 35%, transparent);
+  outline-offset: -6px;
+  border-radius: 10px;
+  padding: 16px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+  background: radial-gradient(circle at 50% 25%, rgba(255, 255, 255, 0.1), transparent 72%);
+}
+
+.photobook-back-frame {
+  justify-content: center;
+}
+
+.photobook-cover-badge {
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--theme-accent, #E5C384);
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--theme-accent, #C5A059) 55%, transparent);
+  background: rgba(0, 0, 0, 0.18);
+}
+
+.photobook-cover-photo-wrap {
+  width: 72%;
+  aspect-ratio: 4 / 5;
+  max-height: 175px;
+  border-radius: 999px 999px 14px 14px;
+  overflow: hidden;
+  border: 2.5px solid color-mix(in srgb, var(--theme-accent, #C5A059) 85%, white);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.32);
+  margin: 8px auto;
+}
+
+.photobook-cover-photo-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.photobook-cover-names {
+  font-size: 14px;
+  font-weight: 700;
+  color: #FFFFFF !important;
+  line-height: 1.4;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.3);
+}
+
+.photobook-cover-en {
+  font-size: 18px;
+  color: var(--theme-accent, #F3D98B) !important;
+  line-height: 1.15;
+}
+
+.photobook-cover-date {
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.85);
+  margin-top: 2px;
+}
+
+.photobook-flip-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  font-weight: 700;
+  color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  padding: 4px 11px;
+  border-radius: 999px;
+  margin-top: 6px;
+}
+
+.photobook-flip-arrow {
+  display: inline-block;
+  animation: photobookNudge 1.8s ease-in-out infinite;
+}
+
+@keyframes photobookNudge {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(4px); }
+}
+
+.photobook-restart-btn {
+  background: color-mix(in srgb, var(--theme-accent, #C5A059) 90%, white);
+  color: #1A1A1A;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+  transition: transform 0.2s ease;
+}
+.photobook-restart-btn:hover {
+  transform: scale(1.05);
+}
+
+/* Inner Album Photo Pages */
+.photobook-photo-page {
+  background: linear-gradient(90deg, #F3ECE0 0%, #FFFDF9 8%, #FFFFFF 94%, #F4EFE6 100%);
+  border: 1px solid rgba(197, 160, 89, 0.28);
+}
+
+body.concept-luxury .photobook-photo-page {
+  background: linear-gradient(90deg, #141418 0%, #1F1F26 10%, #23232B 95%, #16161B 100%);
+  border-color: rgba(212, 175, 55, 0.35);
+}
+
+.photobook-page-inner {
+  width: 100%;
+  height: 100%;
+  padding: 12px 12px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.photobook-photo-frame {
+  position: relative;
+  flex: 1 1 auto;
+  width: 100%;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1.5px solid color-mix(in srgb, var(--theme-accent, #C5A059) 45%, transparent);
+  background: #EFEAE0;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+}
+
+.photobook-photo-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.photobook-page-zoom {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 5;
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.62);
+  color: #FFFFFF;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+.photobook-page-zoom:hover {
+  background: var(--theme-primary, #1E4833);
+  transform: scale(1.08);
+}
+
+.photobook-page-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 2px;
+  min-height: 22px;
+}
+
+.photobook-page-caption {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--theme-text, #2C2420);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: left;
+}
+
+.photobook-page-num {
+  font-size: 10px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 700;
+  color: var(--theme-accent, #C5A059);
+  shrink: 0;
+}
+
+.photobook-ctrl-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+body.theme-configured #photobook-page-indicator {
+  background: linear-gradient(135deg, var(--theme-primary) 0%, var(--theme-secondary) 100%) !important;
+  color: #FFFFFF !important;
+}
+body.concept-luxury #photobook-page-indicator {
+  color: #141414 !important;
+}
