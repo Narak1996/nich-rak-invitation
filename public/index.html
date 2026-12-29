@@ -70,7 +70,7 @@
   <script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js" defer></script>
 
   <!-- Custom Stylesheet (with cache-busting version query) -->
-  <link rel="stylesheet" href="/css/style.css?v=20261229_art_themes_v1">
+  <link rel="stylesheet" href="/css/style.css?v=20261229_boxes_loading_v1">
 
   <!-- Critical Responsive Styles (Bypasses mobile browser cache) -->
   <style id="critical-responsive-overrides">
@@ -343,6 +343,19 @@
       history.scrollRestoration = 'manual';
     }
     window.scrollTo(0, 0);
+    // Apply theme tokens immediately at 0ms so the loading preloader matches the active theme
+    try {
+      const saved = JSON.parse(localStorage.getItem('wedding_last_theme') || 'null');
+      if (saved && saved.bgColor) {
+        const r = document.documentElement;
+        if (saved.primaryColor) r.style.setProperty('--theme-primary', saved.primaryColor);
+        if (saved.accentColor) r.style.setProperty('--theme-accent', saved.accentColor);
+        if (saved.secondaryColor) r.style.setProperty('--theme-secondary', saved.secondaryColor);
+        if (saved.bgColor) r.style.setProperty('--theme-bg', saved.bgColor);
+        if (saved.cardBgColor) r.style.setProperty('--theme-card-bg', saved.cardBgColor);
+        if (saved.backgroundImage) r.style.setProperty('--theme-bg-image', `url('${saved.backgroundImage.replace(/'/g, "\\'")}')`);
+      }
+    } catch (_) {}
   </script>
 </head>
 <body class="cute-wedding-canvas wedding-bg-pattern has-bg-layer min-h-screen relative text-[#2C2420]">
@@ -978,6 +991,6 @@
   </div>
 
   <!-- Main Invitation Logic (StPageFlip 3D Photobook & Fancybox 5 viewer) -->
-  <script src="/js/invitation.js?v=20261229_art_themes_v1" defer></script>
+  <script src="/js/invitation.js?v=20261229_boxes_loading_v1" defer></script>
 </body>
 </html>

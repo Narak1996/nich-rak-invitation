@@ -642,6 +642,17 @@ function applyThemeConfig() {
   const themeMeta = document.querySelector('meta[name="theme-color"]');
   if (themeMeta) themeMeta.setAttribute('content', cfg.primaryColor);
 
+  try {
+    localStorage.setItem('wedding_last_theme', JSON.stringify({
+      primaryColor: cfg.primaryColor,
+      accentColor: cfg.accentColor,
+      secondaryColor: cfg.secondaryColor,
+      bgColor: cfg.bgColor,
+      cardBgColor: cfg.cardBgColor,
+      backgroundImage: cfg.backgroundImage || ''
+    }));
+  } catch (_) {}
+
   root.style.setProperty('--theme-primary', cfg.primaryColor);
   root.style.setProperty('--primary', cfg.primaryColor);
   root.style.setProperty('--theme-accent', cfg.accentColor);

@@ -2322,8 +2322,43 @@ body.theme-configured #scroll-progress-bar {
   background: linear-gradient(90deg, var(--theme-primary) 0%, var(--theme-accent) 60%, var(--theme-secondary) 100%) !important;
 }
 
-body.theme-configured #app-preloader {
-  background-color: var(--theme-bg) !important;
+body.theme-configured #app-preloader,
+#app-preloader {
+  background-color: var(--theme-bg, #141B34) !important;
+  background-image:
+    radial-gradient(ellipse at center, color-mix(in srgb, var(--theme-card-bg, #1A2342) 76%, transparent) 0%, color-mix(in srgb, var(--theme-bg, #141B34) 42%, transparent) 68%, transparent 100%),
+    var(--theme-bg-image, none) !important;
+  background-size: cover !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+}
+
+#app-preloader .preloader-logo-glow {
+  background: radial-gradient(circle, color-mix(in srgb, var(--theme-accent, #E5C384) 42%, transparent) 0%, color-mix(in srgb, var(--theme-primary, #D4AF37) 18%, transparent) 55%, transparent 74%) !important;
+}
+
+#app-preloader .preloader-logo-ring {
+  border-top-color: var(--theme-accent, #E5C384) !important;
+  border-right-color: color-mix(in srgb, var(--theme-primary, #D4AF37) 45%, transparent) !important;
+  border-bottom-color: color-mix(in srgb, var(--theme-accent, #E5C384) 45%, transparent) !important;
+}
+
+#app-preloader .preloader-logo-medallion {
+  border-color: var(--theme-accent, #E5C384) !important;
+  background-color: var(--theme-card-bg, #1A2342) !important;
+}
+
+#app-preloader #preloader-couple {
+  color: var(--theme-primary, #D4AF37) !important;
+}
+
+#app-preloader #preloader-text {
+  color: var(--theme-accent, #E5C384) !important;
+}
+
+#app-preloader .preloader-progress-bar {
+  background: linear-gradient(90deg, var(--theme-primary, #D4AF37) 0%, var(--theme-accent, #E5C384) 50%, var(--theme-secondary, #9A7B2C) 100%) !important;
+  background-size: 200% 100% !important;
 }
 
 /* Dynamic Card Radius, Border Width, Border Style, Card Background */
@@ -2692,10 +2727,27 @@ body.bg-style-minimal-marble.wedding-bg-pattern #wedding-bg-layer {
     Celestial Star Map, Mediterranean Majolica, Bauhaus Editorial, Woodland)
    ========================================================================== */
 
-/* Showcase bespoke artwork directly on the Opening Cover Poster with clean center legibility */
-body.theme-configured.bg-style-custom-image #welcome-khmer.pinterest-opening-poster {
+/* Remove page-level background artwork & orbs — keep clean solid theme canvas behind boxes */
+body.theme-configured.wedding-bg-pattern,
+body.theme-configured.bg-style-custom-image.wedding-bg-pattern {
+  background-image: none !important;
+  background-color: var(--theme-bg) !important;
+}
+body.theme-configured #wedding-bg-layer,
+body.theme-configured.wedding-bg-pattern::before,
+body.theme-configured .ambient-glow-orb {
+  display: none !important;
+  background-image: none !important;
+}
+
+/* ALL Invitation Boxes share the exact same bespoke fine-art theme background */
+body.theme-configured.bg-style-custom-image #welcome-khmer.pinterest-opening-poster,
+body.theme-configured.bg-style-custom-image .cute-pastel-card,
+body.theme-configured.bg-style-custom-image .polaroid-scrapbook,
+body.theme-configured.bg-style-custom-image .cute-live-countdown {
+  background-color: var(--theme-card-bg) !important;
   background-image:
-    radial-gradient(ellipse at center, color-mix(in srgb, var(--theme-card-bg) 72%, transparent) 0%, color-mix(in srgb, var(--theme-card-bg) 28%, transparent) 66%, transparent 100%),
+    radial-gradient(ellipse at center, color-mix(in srgb, var(--theme-card-bg) 78%, transparent) 0%, color-mix(in srgb, var(--theme-card-bg) 42%, transparent) 68%, color-mix(in srgb, var(--theme-card-bg) 14%, transparent) 100%),
     var(--theme-bg-image) !important;
   background-size: cover !important;
   background-position: center !important;
@@ -3637,18 +3689,20 @@ body.theme-configured textarea:focus {
   user-select: none;
 }
 
-/* Hard Cover (Front & Back) — Harmonious Theme-Matched Linen Cover */
+/* Hard Cover (Front & Back) — Shares the exact same bespoke theme artwork as all boxes */
 .photobook-cover {
-  background: linear-gradient(
-    145deg,
-    color-mix(in srgb, var(--theme-card-bg, #FFFFFF) 86%, var(--theme-accent, #C5A059) 14%) 0%,
-    color-mix(in srgb, var(--theme-bg, #FAF6ED) 84%, var(--theme-primary, #1E4833) 16%) 100%
-  );
+  background-color: var(--theme-card-bg, #FFFFFF);
+  background-image:
+    radial-gradient(ellipse at center, color-mix(in srgb, var(--theme-card-bg, #FFFFFF) 76%, transparent) 0%, color-mix(in srgb, var(--theme-card-bg, #FFFFFF) 36%, transparent) 68%, transparent 100%),
+    var(--theme-bg-image, none) !important;
+  background-size: cover !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
   color: var(--theme-text, #2C2420);
   border: 1.5px solid color-mix(in srgb, var(--theme-accent, #C5A059) 55%, var(--theme-primary, #1E4833) 20%);
   box-shadow:
     inset 10px 0 18px color-mix(in srgb, var(--theme-primary, #1E4833) 14%, transparent),
-    inset -2px 0 6px rgba(255, 255, 255, 0.75);
+    inset -2px 0 6px rgba(255, 255, 255, 0.55);
 }
 
 /* Dark fine-art covers for Khmer Kbach, Art Deco Gatsby & Celestial Star Map */
