@@ -4076,52 +4076,44 @@ body.concept-khmer-foil-embossed #app-preloader {
   color: transparent !important;
 }
 
-/* Exact Printed Blank Card Template Surface (used across all stationery cards) */
+/* Exact Printed Blank Card Template Surface — 9-Slice border-image (ZERO stretching at any height!) */
 .khmer-stationery-card {
   position: relative;
   background-color: #F3ECE0 !important;
-  background-image: url('/images/themes/khmer-foil-card.webp') !important;
-  background-size: 100% 100% !important;
-  background-position: center !important;
-  background-repeat: no-repeat !important;
-  /* Generous safe inset clearing the notched double-line frame & all 4 corner flourishes */
-  padding: clamp(116px, 23%, 142px) clamp(56px, 15.5%, 84px) !important;
-  border-radius: 6px !important;
+  background-image:
+    repeating-linear-gradient(45deg, rgba(200, 165, 126, 0.13) 0px, rgba(200, 165, 126, 0.13) 3px, transparent 3px, transparent 12px),
+    repeating-linear-gradient(-45deg, rgba(200, 165, 126, 0.08) 0px, rgba(200, 165, 126, 0.08) 3px, transparent 3px, transparent 12px) !important;
+  background-size: auto !important;
+  background-repeat: repeat !important;
+  border-style: solid !important;
+  border-color: transparent !important;
+  border-width: 82px !important;
+  border-image-source: url('/images/themes/khmer-foil-card.webp') !important;
+  border-image-slice: 214 210 214 210 !important;
+  border-image-repeat: round !important;
+  padding: 12px 14px !important;
+  border-radius: 4px !important;
   box-shadow: 0 12px 32px rgba(59, 23, 18, 0.14), 0 1px 4px rgba(59, 23, 18, 0.08) !important;
-  border: 1px solid rgba(200, 165, 126, 0.55) !important;
   box-sizing: border-box !important;
 }
 
-/* Extra vertical clearance on tall cards where background-size: 100% 100% stretches corner flourishes */
-#ceremony-section.khmer-stationery-card,
-#presentation-section.khmer-stationery-card {
-  padding-top: 158px !important;
-  padding-bottom: 158px !important;
-}
-
-#digital-gift-section.khmer-stationery-card {
-  padding-top: 138px !important;
-  padding-bottom: 138px !important;
-}
-
 #gift-title {
-  max-width: 88%;
+  max-width: 96%;
   margin-inline: auto;
   line-height: 1.5;
 }
 
-@media (max-width: 430px) {
+@media (max-width: 520px) {
   .khmer-stationery-card {
-    padding: clamp(92px, 22%, 116px) clamp(46px, 15%, 64px) !important;
+    border-width: 56px !important;
+    padding: 8px 6px !important;
   }
-  #ceremony-section.khmer-stationery-card,
-  #presentation-section.khmer-stationery-card {
-    padding-top: 128px !important;
-    padding-bottom: 128px !important;
-  }
-  #digital-gift-section.khmer-stationery-card {
-    padding-top: 112px !important;
-    padding-bottom: 112px !important;
+}
+
+@media (max-width: 390px) {
+  .khmer-stationery-card {
+    border-width: 46px !important;
+    padding: 6px 4px !important;
   }
 }
 
@@ -4415,19 +4407,31 @@ body.concept-khmer-foil-embossed .photobook-cover-frame {
 
 .khmer-loader-card {
   width: 100%;
-  max-width: 540px;
+  max-width: 600px;
   height: 100%;
   max-height: 100dvh;
   display: flex;
   align-items: center;
   justify-content: center;
   background-color: #F3ECE0;
-  background-image: url('/images/themes/khmer-foil-card.webp');
-  background-size: 100% 100%;
-  background-position: center;
-  background-repeat: no-repeat;
-  padding: clamp(72px, 16vh, 130px) clamp(44px, 14%, 76px);
+  background-image:
+    repeating-linear-gradient(45deg, rgba(200, 165, 126, 0.13) 0px, rgba(200, 165, 126, 0.13) 3px, transparent 3px, transparent 12px),
+    repeating-linear-gradient(-45deg, rgba(200, 165, 126, 0.08) 0px, rgba(200, 165, 126, 0.08) 3px, transparent 3px, transparent 12px);
+  border-style: solid;
+  border-color: transparent;
+  border-width: 78px;
+  border-image-source: url('/images/themes/khmer-foil-card.webp');
+  border-image-slice: 214 210 214 210;
+  border-image-repeat: round;
+  padding: 12px;
   box-sizing: border-box;
+}
+
+@media (max-width: 520px) {
+  .khmer-loader-card {
+    border-width: 52px;
+    padding: 8px;
+  }
 }
 
 .khmer-loader-stack {
