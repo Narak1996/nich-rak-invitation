@@ -457,224 +457,149 @@ function formatYouTubeEmbedUrl(url) {
 }
 
 const DEFAULT_THEME_CONFIG = {
-  concept: 'khmer',
-  colorTemplate: 'royal-emerald',
-  primaryColor: '#1E4833',
-  accentColor: '#C5A059',
-  secondaryColor: '#2D5A43',
-  bgColor: '#FAF6ED',
+  concept: 'apple',
+  colorTemplate: 'apple',
+  primaryColor: '#0071E3',
+  accentColor: '#0071E3',
+  secondaryColor: '#1D1D1F',
+  bgColor: '#F5F5F7',
   cardBgColor: '#FFFFFF',
-  textColor: '#2C2420',
+  textColor: '#1D1D1F',
   borderRadius: 24,
-  borderWidth: 2,
+  borderWidth: 1,
   borderStyle: 'solid',
-  cardOpacity: 88,
-  cardBlur: 12,
-  backgroundStyle: 'khmer-kbach-gold',
+  cardOpacity: 84,
+  cardBlur: 20,
+  backgroundStyle: 'solid',
   backgroundImage: '',
   bgSize: 'auto',
   bgPosition: 'center',
   bgRepeat: 'auto',
-  bgAttachment: 'fixed',
+  bgAttachment: 'scroll',
   bgOpacity: 100,
   bgBlur: 0,
   iconStyle: 'animated-svg',
-  iconShape: 'circle',
+  iconShape: 'rounded',
   animationLevel: 'normal',
-  fallingEffect: 'petals'
+  fallingEffect: 'none'
 };
 
 const CONCEPT_STARTERS = {
-  khmer: {
-    concept: 'khmer',
-    icon: '🪷',
-    label: '🪷 Khmer Royal',
-    khName: 'ប្រពៃណីខ្មែរ (Khmer Royal)',
-    desc: 'មរកត & មាសបន្ទាយស្រី • ក្បាច់ខ្មែរ',
-    colorTemplate: 'royal-emerald',
-    primaryColor: '#1E4833',
-    accentColor: '#C5A059',
-    secondaryColor: '#2D5A43',
-    bgColor: '#FAF6ED',
+  apple: {
+    concept: 'apple',
+    icon: '',
+    label: ' Apple Glass',
+    khName: 'Apple iOS Glass',
+    desc: 'Frosted Silver-White • Apple Blue #0071E3',
+    colorTemplate: 'apple',
+    primaryColor: '#0071E3',
+    accentColor: '#0071E3',
+    secondaryColor: '#1D1D1F',
+    bgColor: '#F5F5F7',
     cardBgColor: '#FFFFFF',
-    textColor: '#2C2420',
+    textColor: '#1D1D1F',
     borderRadius: 24,
-    borderWidth: 2,
-    borderStyle: 'solid',
-    cardOpacity: 88,
-    cardBlur: 12,
-    backgroundStyle: 'khmer-kbach-gold',
-    bgAttachment: 'fixed',
-    iconStyle: 'animated-svg',
-    iconShape: 'circle',
-    animationLevel: 'normal',
-    fallingEffect: 'petals'
-  },
-  chinese: {
-    concept: 'chinese',
-    icon: '囍',
-    label: '囍 Chinese Imperial',
-    khName: 'ប្រពៃណីចិន (Chinese Imperial)',
-    desc: 'ក្រហមមង្គល & មាស • សូត្រចិន',
-    colorTemplate: 'chinese-crimson',
-    primaryColor: '#9B1B30',
-    accentColor: '#D4AF37',
-    secondaryColor: '#B91C1C',
-    bgColor: '#FDF3E7',
-    cardBgColor: '#FFFBF5',
-    textColor: '#3B181E',
-    borderRadius: 16,
-    borderWidth: 3,
-    borderStyle: 'double',
-    cardOpacity: 92,
-    cardBlur: 8,
-    backgroundStyle: 'chinese-silk',
-    bgAttachment: 'fixed',
-    iconStyle: 'gold-outline',
-    iconShape: 'diamond',
-    animationLevel: 'normal',
-    fallingEffect: 'lanterns'
-  },
-  modern: {
-    concept: 'modern',
-    icon: '✨',
-    label: '✨ Modern Minimal',
-    khName: 'ទំនើបសាមញ្ញ (Modern Minimal)',
-    desc: 'ខៀវប្រផេះ & ប្រាក់ • ក្រឡាទំនើប',
-    colorTemplate: 'classic-pearl',
-    primaryColor: '#0F172A',
-    accentColor: '#64748B',
-    secondaryColor: '#334155',
-    bgColor: '#F8FAFC',
-    cardBgColor: '#FFFFFF',
-    textColor: '#1E293B',
-    borderRadius: 14,
     borderWidth: 1,
     borderStyle: 'solid',
-    cardOpacity: 94,
-    cardBlur: 10,
-    backgroundStyle: 'pattern-grid',
-    bgAttachment: 'fixed',
-    iconStyle: 'minimal-mono',
+    cardOpacity: 84,
+    cardBlur: 20,
+    backgroundStyle: 'solid',
+    bgAttachment: 'scroll',
+    iconStyle: 'animated-svg',
     iconShape: 'rounded',
-    animationLevel: 'subtle',
-    fallingEffect: 'sparkles'
+    animationLevel: 'normal',
+    fallingEffect: 'none'
   },
-  cute: {
-    concept: 'cute',
-    icon: '🌸',
-    label: '🌸 Cute Pastel',
-    khName: 'ផ្កាសាគូរ៉ាគួរឱ្យស្រឡាញ់ (Cute)',
-    desc: 'ផ្កាឈូកផ្អែម & ស៊ុមជ្រុងមូល',
-    colorTemplate: 'romantic-rose',
-    primaryColor: '#DB2777',
-    accentColor: '#F472B6',
-    secondaryColor: '#EC4899',
-    bgColor: '#FFF0F6',
+  instagram: {
+    concept: 'instagram',
+    icon: '📸',
+    label: '📸 Instagram Gradient',
+    khName: 'Instagram Stories',
+    desc: 'Sunset Magenta & Coral Gradient • Clean Feed',
+    colorTemplate: 'instagram',
+    primaryColor: '#E1306C',
+    accentColor: '#F77737',
+    secondaryColor: '#833AB4',
+    bgColor: '#FAFAFA',
     cardBgColor: '#FFFFFF',
-    textColor: '#4A1D33',
-    borderRadius: 32,
-    borderWidth: 2,
-    borderStyle: 'dashed',
-    cardOpacity: 90,
-    cardBlur: 10,
-    backgroundStyle: 'sakura-blossom',
-    bgAttachment: 'fixed',
+    textColor: '#262626',
+    borderRadius: 22,
+    borderWidth: 1,
+    borderStyle: 'solid',
+    cardOpacity: 98,
+    cardBlur: 8,
+    backgroundStyle: 'floral-glow',
+    bgAttachment: 'scroll',
     iconStyle: 'pastel-pop',
-    iconShape: 'pill',
+    iconShape: 'circle',
     animationLevel: 'lively',
     fallingEffect: 'hearts'
   },
-  cartoon: {
-    concept: 'cartoon',
-    icon: '🎨',
-    label: '🎨 Pop Cartoon',
-    khName: 'តុក្កតាពណ៌ស្រស់ (Pop Cartoon)',
-    desc: 'ខៀវកូបាល់ & លឿង • ស្រមោល Pop-Art',
-    colorTemplate: 'peach-blossom',
-    primaryColor: '#1D4ED8',
-    accentColor: '#F59E0B',
-    secondaryColor: '#EF4444',
-    bgColor: '#FEFCE8',
-    cardBgColor: '#FFFFFF',
-    textColor: '#111827',
-    borderRadius: 20,
-    borderWidth: 4,
-    borderStyle: 'solid',
-    cardOpacity: 100,
-    cardBlur: 0,
-    backgroundStyle: 'pattern-dots',
-    bgAttachment: 'scroll',
-    iconStyle: 'pastel-pop',
-    iconShape: 'rounded',
-    animationLevel: 'lively',
-    fallingEffect: 'confetti'
-  },
-  '3d': {
-    concept: '3d',
-    icon: '🧊',
-    label: '🧊 3D Spatial',
-    khName: '3D លំហ (3D Spatial)',
-    desc: 'ខៀវរាត្រី & មាស • ប្រអប់ផុស 3D',
-    colorTemplate: 'midnight-champagne',
-    primaryColor: '#1E1B4B',
-    accentColor: '#D97706',
-    secondaryColor: '#312E81',
-    bgColor: '#EEF2FF',
-    cardBgColor: '#FFFFFF',
-    textColor: '#0F172A',
-    borderRadius: 26,
-    borderWidth: 2,
+  spotify: {
+    concept: 'spotify',
+    icon: '🎧',
+    label: '🎧 Spotify Dark Neon',
+    khName: 'Spotify Dark Studio',
+    desc: 'Obsidian #121212 • Electric Green #1DB954',
+    colorTemplate: 'spotify',
+    primaryColor: '#1DB954',
+    accentColor: '#1ED760',
+    secondaryColor: '#169C46',
+    bgColor: '#121212',
+    cardBgColor: '#181818',
+    textColor: '#E5E5E5',
+    borderRadius: 16,
+    borderWidth: 1,
     borderStyle: 'solid',
     cardOpacity: 96,
     cardBlur: 10,
-    backgroundStyle: 'art-deco-arch',
-    bgAttachment: 'fixed',
-    iconStyle: 'animated-svg',
-    iconShape: 'rounded',
-    animationLevel: 'lively',
-    fallingEffect: 'sparkles'
-  },
-  parallax: {
-    concept: 'parallax',
-    icon: '🌌',
-    label: '🌌 Parallax Botanical',
-    khName: 'សួនធម្មជាតិ Parallax',
-    desc: 'បៃតងស្លឹកឈើ & កញ្ចក់ថ្លា',
-    colorTemplate: 'sage-botanical',
-    primaryColor: '#2F5233',
-    accentColor: '#84A98C',
-    secondaryColor: '#4D7C0F',
-    bgColor: '#F4F7F2',
-    cardBgColor: '#FFFFFF',
-    textColor: '#263318',
-    borderRadius: 28,
-    borderWidth: 1,
-    borderStyle: 'solid',
-    cardOpacity: 76,
-    cardBlur: 16,
-    backgroundStyle: 'watercolor-wash',
-    bgAttachment: 'fixed',
+    backgroundStyle: 'solid',
+    bgAttachment: 'scroll',
     iconStyle: 'animated-svg',
     iconShape: 'circle',
     animationLevel: 'normal',
-    fallingEffect: 'petals'
+    fallingEffect: 'none'
   },
-  flat: {
-    concept: 'flat',
-    icon: '📐',
-    label: '📐 Flat Terracotta',
-    khName: 'រចនាបថ Flat (Flat Design)',
-    desc: 'ដីឥដ្ឋ & ខ្សាច់មាស • គ្មានស្រមោល',
-    colorTemplate: 'terracotta-boho',
-    primaryColor: '#9A3412',
-    accentColor: '#EA580C',
-    secondaryColor: '#C2410C',
-    bgColor: '#FDF6EE',
+  airbnb: {
+    concept: 'airbnb',
+    icon: '🏡',
+    label: '🏡 Airbnb Warm Coral',
+    khName: 'Airbnb Hospitality',
+    desc: 'Warm White Cards • Signature Coral #FF385C',
+    colorTemplate: 'airbnb',
+    primaryColor: '#FF385C',
+    accentColor: '#E31C5F',
+    secondaryColor: '#D70466',
+    bgColor: '#F7F7F7',
     cardBgColor: '#FFFFFF',
-    textColor: '#431407',
-    borderRadius: 8,
-    borderWidth: 2,
+    textColor: '#222222',
+    borderRadius: 20,
+    borderWidth: 1,
+    borderStyle: 'solid',
+    cardOpacity: 100,
+    cardBlur: 0,
+    backgroundStyle: 'solid',
+    bgAttachment: 'scroll',
+    iconStyle: 'animated-svg',
+    iconShape: 'rounded',
+    animationLevel: 'subtle',
+    fallingEffect: 'none'
+  },
+  notion: {
+    concept: 'notion',
+    icon: '📝',
+    label: '📝 Notion Editorial',
+    khName: 'Notion Paper Minimal',
+    desc: 'Warm Paper #F7F6F3 • Crisp Hairline Borders',
+    colorTemplate: 'notion',
+    primaryColor: '#2F3437',
+    accentColor: '#D9730D',
+    secondaryColor: '#37352F',
+    bgColor: '#F7F6F3',
+    cardBgColor: '#FFFFFF',
+    textColor: '#37352F',
+    borderRadius: 10,
+    borderWidth: 1,
     borderStyle: 'solid',
     cardOpacity: 100,
     cardBlur: 0,
@@ -685,30 +610,80 @@ const CONCEPT_STARTERS = {
     animationLevel: 'subtle',
     fallingEffect: 'none'
   },
-  luxury: {
-    concept: 'luxury',
-    icon: '👑',
-    label: '👑 Royal Noir & Gold',
-    khName: 'ប្រណីតខ្មៅ & មាស (Royal Luxury)',
-    desc: 'ខ្មៅរាត្រី & មាស 24K • ភ្លឺចែងចាំង',
-    colorTemplate: 'midnight-champagne',
-    primaryColor: '#D4AF37',
-    accentColor: '#F3D98B',
-    secondaryColor: '#A67C00',
-    bgColor: '#0E0E11',
-    cardBgColor: '#1A1A20',
-    textColor: '#F5EFE6',
-    borderRadius: 22,
-    borderWidth: 3,
-    borderStyle: 'double',
-    cardOpacity: 92,
+  stripe: {
+    concept: 'stripe',
+    icon: '⚡',
+    label: '⚡ Stripe Aurora',
+    khName: 'Stripe Fintech Aurora',
+    desc: 'Blurple #635BFF • Navy #0A2540 • Aurora Glow',
+    colorTemplate: 'stripe',
+    primaryColor: '#635BFF',
+    accentColor: '#00D4FF',
+    secondaryColor: '#0A2540',
+    bgColor: '#F6F9FC',
+    cardBgColor: '#FFFFFF',
+    textColor: '#0A2540',
+    borderRadius: 16,
+    borderWidth: 1,
+    borderStyle: 'solid',
+    cardOpacity: 94,
     cardBlur: 12,
-    backgroundStyle: 'starry-constellation',
+    backgroundStyle: 'gradient',
     bgAttachment: 'fixed',
-    iconStyle: 'gold-outline',
-    iconShape: 'diamond',
+    iconStyle: 'animated-svg',
+    iconShape: 'rounded',
     animationLevel: 'normal',
     fallingEffect: 'sparkles'
+  },
+  pinterest: {
+    concept: 'pinterest',
+    icon: '📌',
+    label: '📌 Pinterest Pinboard',
+    khName: 'Pinterest Editorial',
+    desc: 'Gallery White • Bold Crimson #E60023 • 28px Pills',
+    colorTemplate: 'pinterest',
+    primaryColor: '#E60023',
+    accentColor: '#BD081C',
+    secondaryColor: '#111111',
+    bgColor: '#FAF7F5',
+    cardBgColor: '#FFFFFF',
+    textColor: '#111111',
+    borderRadius: 28,
+    borderWidth: 1,
+    borderStyle: 'solid',
+    cardOpacity: 100,
+    cardBlur: 0,
+    backgroundStyle: 'solid',
+    bgAttachment: 'scroll',
+    iconStyle: 'animated-svg',
+    iconShape: 'circle',
+    animationLevel: 'normal',
+    fallingEffect: 'none'
+  },
+  netflix: {
+    concept: 'netflix',
+    icon: '🎬',
+    label: '🎬 Netflix Cinema',
+    khName: 'Netflix Premiere Dark',
+    desc: 'Theater Black #0B0B0D • Cinema Red #E50914',
+    colorTemplate: 'netflix',
+    primaryColor: '#E50914',
+    accentColor: '#FF2A36',
+    secondaryColor: '#B20710',
+    bgColor: '#0B0B0D',
+    cardBgColor: '#16161A',
+    textColor: '#F3F4F6',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderStyle: 'solid',
+    cardOpacity: 96,
+    cardBlur: 10,
+    backgroundStyle: 'solid',
+    bgAttachment: 'scroll',
+    iconStyle: 'animated-svg',
+    iconShape: 'rounded',
+    animationLevel: 'normal',
+    fallingEffect: 'none'
   }
 };
 
@@ -750,8 +725,8 @@ function renderThemeSelectionGrid() {
 }
 
 function readThemeConfigFromUI() {
-  const conceptKey = document.getElementById('cfg-concept')?.value || 'khmer';
-  const preset = CONCEPT_STARTERS[conceptKey] || CONCEPT_STARTERS.khmer;
+  const conceptKey = document.getElementById('cfg-concept')?.value || 'apple';
+  const preset = CONCEPT_STARTERS[conceptKey] || CONCEPT_STARTERS.apple;
   return {
     ...DEFAULT_THEME_CONFIG,
     ...preset,
@@ -760,7 +735,7 @@ function readThemeConfigFromUI() {
 }
 
 function populateThemeConfigUI(rawTheme) {
-  const conceptKey = (rawTheme && CONCEPT_STARTERS[rawTheme.concept]) ? rawTheme.concept : 'khmer';
+  const conceptKey = (rawTheme && CONCEPT_STARTERS[rawTheme.concept]) ? rawTheme.concept : 'apple';
   const input = document.getElementById('cfg-concept');
   if (input) input.value = conceptKey;
   updateThemeConfigPreview();
@@ -778,8 +753,9 @@ function hexToRgbaAdmin(hex, alpha) {
 function updateThemeConfigPreview() {
   const cfg = readThemeConfigFromUI();
   const setText = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
+  const isDark = cfg.concept === 'spotify' || cfg.concept === 'netflix';
 
-  const starter = CONCEPT_STARTERS[cfg.concept] || CONCEPT_STARTERS.khmer;
+  const starter = CONCEPT_STARTERS[cfg.concept] || CONCEPT_STARTERS.apple;
   setText('current-theme-badge', starter.label);
 
   // Highlight active theme card
@@ -809,87 +785,60 @@ function updateThemeConfigPreview() {
   }
   const bgLayer = stageBg || stage;
   if (bgLayer) {
-    const svgBgSet = new Set([
-      'khmer-kbach-gold', 'angkor-lotus', 'botanical-leaves', 'sakura-blossom', 'art-deco-arch',
-      'champagne-bokeh', 'starry-constellation', 'damask-brocade', 'watercolor-wash', 'minimal-marble'
-    ]);
     bgLayer.style.opacity = '1';
     bgLayer.style.filter = 'none';
-    bgLayer.style.backgroundPosition = 'center';
-    bgLayer.style.backgroundRepeat = 'repeat';
-
-    if (cfg.backgroundStyle === 'pattern-dots') {
-      bgLayer.style.backgroundImage = `radial-gradient(${cfg.accentColor}55 1.5px, transparent 1.5px)`;
-      bgLayer.style.backgroundSize = '18px 18px';
-    } else if (cfg.backgroundStyle === 'pattern-grid') {
-      bgLayer.style.backgroundImage = `linear-gradient(to right, ${cfg.primaryColor}18 1px, transparent 1px), linear-gradient(to bottom, ${cfg.primaryColor}18 1px, transparent 1px)`;
-      bgLayer.style.backgroundSize = '20px 20px';
-    } else if (svgBgSet.has(cfg.backgroundStyle)) {
-      bgLayer.style.backgroundImage = `url('/images/backgrounds/${cfg.backgroundStyle}.svg')`;
-      bgLayer.style.backgroundSize = cfg.backgroundStyle === 'watercolor-wash' ? 'cover' : '110px 110px';
-      bgLayer.style.backgroundRepeat = cfg.backgroundStyle === 'watercolor-wash' ? 'no-repeat' : 'repeat';
-    } else if (cfg.backgroundStyle === 'khmer-silk') {
-      bgLayer.style.backgroundImage = `url('/images/components/khmer-silk-bg.jpg')`;
-      bgLayer.style.backgroundSize = 'cover';
-    } else if (cfg.backgroundStyle === 'chinese-silk') {
-      bgLayer.style.backgroundImage = `url('/images/components/chinese-silk-bg.svg')`;
-      bgLayer.style.backgroundSize = '120px auto';
+    if (cfg.concept === 'stripe') {
+      bgLayer.style.backgroundImage = 'radial-gradient(circle at 18% 15%, rgba(99,91,255,0.22), transparent 55%), radial-gradient(circle at 82% 85%, rgba(0,212,255,0.22), transparent 55%)';
+    } else if (cfg.concept === 'instagram') {
+      bgLayer.style.backgroundImage = 'radial-gradient(circle at 15% 15%, rgba(225,48,108,0.14), transparent 50%), radial-gradient(circle at 85% 85%, rgba(247,119,55,0.14), transparent 50%)';
+    } else if (cfg.concept === 'netflix') {
+      bgLayer.style.backgroundImage = 'radial-gradient(circle at 50% 0%, rgba(229,9,20,0.26), transparent 60%)';
+    } else if (cfg.concept === 'spotify') {
+      bgLayer.style.backgroundImage = 'radial-gradient(circle at 50% 0%, rgba(29,185,84,0.2), transparent 60%)';
     } else {
       bgLayer.style.backgroundImage = 'none';
     }
   }
   if (card) {
-    card.style.backgroundColor = hexToRgbaAdmin(cfg.cardBgColor, (cfg.cardOpacity ?? 88) / 100);
-    card.style.backdropFilter = cfg.concept === 'flat' || cfg.concept === 'cartoon' ? 'none' : `blur(${cfg.cardBlur ?? 12}px)`;
-    card.style.webkitBackdropFilter = cfg.concept === 'flat' || cfg.concept === 'cartoon' ? 'none' : `blur(${cfg.cardBlur ?? 12}px)`;
+    card.style.backgroundColor = hexToRgbaAdmin(cfg.cardBgColor, (cfg.cardOpacity ?? 95) / 100);
+    card.style.backdropFilter = cfg.cardBlur ? `blur(${cfg.cardBlur}px)` : 'none';
+    card.style.webkitBackdropFilter = cfg.cardBlur ? `blur(${cfg.cardBlur}px)` : 'none';
     card.style.borderRadius = `${cfg.borderRadius}px`;
-    card.style.border = `${cfg.borderWidth}px ${cfg.borderStyle} ${cfg.concept === 'cartoon' ? cfg.primaryColor : cfg.accentColor}`;
-    if (cfg.concept === 'cartoon') {
-      card.style.boxShadow = `5px 5px 0 0 ${cfg.primaryColor}`;
-      card.style.transform = 'none';
-    } else if (cfg.concept === '3d') {
-      card.style.boxShadow = `0 8px 0 ${cfg.accentColor}55, 0 22px 38px rgba(15,23,42,0.22), inset 0 2px 0 rgba(255,255,255,0.9)`;
-      card.style.transform = 'perspective(700px) rotateX(4deg) translateY(-2px)';
-    } else if (cfg.concept === 'parallax') {
-      card.style.boxShadow = `0 24px 48px -12px rgba(15,23,42,0.18), inset 0 1px 0 rgba(255,255,255,0.85)`;
-      card.style.transform = 'translateY(-3px)';
-    } else if (cfg.concept === 'flat') {
-      card.style.boxShadow = 'none';
-      card.style.transform = 'none';
-    } else if (cfg.concept === 'luxury') {
-      card.style.boxShadow = `0 20px 44px -10px rgba(0,0,0,0.65), 0 0 0 2px ${cfg.accentColor}40 inset, 0 0 22px ${cfg.primaryColor}35`;
-      card.style.transform = 'none';
-    } else {
-      card.style.boxShadow = '0 10px 26px rgba(0,0,0,0.08)';
-      card.style.transform = 'none';
-    }
+    card.style.border = isDark
+      ? '1px solid rgba(255,255,255,0.12)'
+      : `1px solid ${cfg.concept === 'notion' ? '#E6E4DF' : 'rgba(0,0,0,0.08)'}`;
+    card.style.boxShadow = cfg.concept === 'notion'
+      ? 'none'
+      : isDark
+        ? '0 18px 36px rgba(0,0,0,0.55)'
+        : '0 12px 30px rgba(15,23,42,0.08)';
+    card.style.transform = 'none';
   }
   if (badge) {
-    const shapeRadius = { circle: '9999px', rounded: '12px', diamond: '10px', pill: '18px 6px 18px 6px', none: '0' }[cfg.iconShape] || '9999px';
-    badge.style.borderRadius = shapeRadius;
-    badge.style.border = cfg.iconShape === 'none' ? 'none' : `${Math.max(1, cfg.borderWidth)}px ${cfg.borderStyle} ${cfg.accentColor}`;
-    badge.style.background = cfg.concept === 'luxury' ? '#141418' : '#FFFFFF';
-    badge.style.transform = cfg.iconShape === 'diamond' ? 'rotate(45deg)' : 'none';
+    badge.style.borderRadius = cfg.iconShape === 'circle' ? '9999px' : '12px';
+    badge.style.border = isDark ? '1px solid rgba(255,255,255,0.16)' : `1.5px solid ${cfg.primaryColor}44`;
+    badge.style.background = isDark ? '#242428' : '#FFFFFF';
+    badge.style.transform = 'none';
   }
   if (img) {
-    img.style.transform = cfg.iconShape === 'diamond' ? 'rotate(-45deg)' : 'none';
-    const filterMap = {
-      'animated-svg': 'none',
-      'gold-outline': 'sepia(0.85) saturate(1.45)',
-      'pastel-pop': 'saturate(1.45) brightness(1.06)',
-      'minimal-mono': 'grayscale(1) contrast(1.15)'
-    };
-    img.style.filter = filterMap[cfg.iconStyle] || 'none';
+    img.style.transform = 'none';
+    img.style.filter = cfg.iconStyle === 'minimal-mono' ? 'grayscale(1) contrast(1.1)' : 'none';
   }
-  if (title) title.style.color = cfg.primaryColor;
+  if (title) title.style.color = isDark ? '#FFFFFF' : cfg.textColor;
   if (sub) {
-    sub.style.color = cfg.accentColor;
+    sub.style.color = cfg.primaryColor;
     sub.textContent = starter.label;
   }
   if (btn) {
-    btn.style.background = cfg.concept === 'flat' ? cfg.primaryColor : `linear-gradient(135deg, ${cfg.primaryColor}, ${cfg.secondaryColor})`;
-    btn.style.color = cfg.concept === 'luxury' ? '#141414' : '#FFFFFF';
-    btn.style.borderRadius = `${Math.max(6, Math.round(cfg.borderRadius * 0.65))}px`;
+    if (cfg.concept === 'instagram') {
+      btn.style.background = 'linear-gradient(135deg, #833AB4 0%, #E1306C 52%, #F77737 100%)';
+    } else if (cfg.concept === 'stripe') {
+      btn.style.background = 'linear-gradient(135deg, #635BFF 0%, #0A2540 100%)';
+    } else {
+      btn.style.background = cfg.primaryColor;
+    }
+    btn.style.color = cfg.concept === 'spotify' ? '#000000' : '#FFFFFF';
+    btn.style.borderRadius = cfg.concept === 'notion' ? '8px' : '999px';
   }
 }
 

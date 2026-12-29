@@ -2686,224 +2686,307 @@ body.bg-style-minimal-marble.wedding-bg-pattern #wedding-bg-layer {
   background-size: var(--theme-bg-size, 420px 420px);
 }
 
-/* ---------- CONCEPTS (khmer, chinese, modern, cute, cartoon) ---------- */
-body.concept-khmer .cute-pastel-card,
-body.concept-khmer #welcome-khmer.pinterest-opening-poster {
-  box-shadow: 0 20px 50px -12px color-mix(in srgb, var(--theme-primary) 16%, transparent), 0 0 0 1px color-mix(in srgb, var(--theme-accent) 26%, transparent) inset !important;
+/* ==========================================================================
+   8 POPULAR WEBSITE THEMES
+   (Apple, Instagram, Spotify, Airbnb, Notion, Stripe, Pinterest, Netflix)
+   ========================================================================== */
+
+/* 1. APPLE iOS GLASS (Silver-White Frosted Glass + Apple Blue #0071E3) */
+body.concept-apple {
+  background-color: #F5F5F7 !important;
+}
+body.concept-apple .cute-pastel-card,
+body.concept-apple #welcome-khmer.pinterest-opening-poster,
+body.concept-apple .polaroid-scrapbook {
+  background-color: rgba(255, 255, 255, 0.84) !important;
+  backdrop-filter: blur(20px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+  border: 1px solid rgba(0, 0, 0, 0.08) !important;
+  box-shadow: 0 18px 44px -14px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+}
+body.concept-apple button[type="submit"],
+body.concept-apple .nav-rsvp-btn,
+body.concept-apple .btn-send-love-heart,
+body.concept-apple #btn-google-maps {
+  background: #0071E3 !important;
+  border-color: #0071E3 !important;
+  color: #FFFFFF !important;
+  border-radius: 999px !important;
+}
+body.concept-apple #bottom-nav-dock {
+  background: rgba(255, 255, 255, 0.82) !important;
+  border: 1px solid rgba(0, 0, 0, 0.08) !important;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.12) !important;
 }
 
-body.concept-chinese .cute-pastel-card,
-body.concept-chinese #welcome-khmer.pinterest-opening-poster {
-  box-shadow: 0 18px 46px -10px color-mix(in srgb, var(--theme-primary) 22%, transparent), 0 0 0 3px color-mix(in srgb, var(--theme-accent) 30%, transparent) inset !important;
+/* 2. INSTAGRAM STORIES & GRADIENT (Sunset Magenta-Coral-Purple) */
+body.concept-instagram {
+  background: linear-gradient(180deg, #FAFAFA 0%, #FFF5F8 55%, #FFF8F3 100%) !important;
+}
+body.concept-instagram .cute-pastel-card,
+body.concept-instagram #welcome-khmer.pinterest-opening-poster,
+body.concept-instagram .polaroid-scrapbook {
+  background-color: #FFFFFF !important;
+  border: 1px solid rgba(225, 48, 108, 0.18) !important;
+  box-shadow: 0 16px 38px -12px rgba(225, 48, 108, 0.14) !important;
+}
+body.concept-instagram button[type="submit"],
+body.concept-instagram .nav-rsvp-btn,
+body.concept-instagram .btn-send-love-heart,
+body.concept-instagram #btn-google-maps,
+body.concept-instagram #agenda-container .bg-gradient-to-r {
+  background: linear-gradient(135deg, #833AB4 0%, #E1306C 52%, #F77737 100%) !important;
+  border-color: transparent !important;
+  color: #FFFFFF !important;
+}
+body.concept-instagram .agenda-icon-medallion {
+  border: 2.5px solid #E1306C !important;
+  box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px #F77737 !important;
+}
+body.concept-instagram #scroll-progress-bar {
+  background: linear-gradient(90deg, #833AB4 0%, #E1306C 50%, #F77737 100%) !important;
 }
 
-body.concept-modern .cute-pastel-card,
-body.concept-modern #welcome-khmer.pinterest-opening-poster {
-  box-shadow: 0 12px 32px -12px rgba(15, 23, 42, 0.12) !important;
+/* 3. SPOTIFY DARK NEON (Obsidian #121212 + Electric Green #1DB954) */
+body.concept-spotify {
+  color-scheme: dark;
+  background: radial-gradient(circle at 50% 0%, rgba(29, 185, 84, 0.18) 0%, #121212 48%) !important;
+  background-color: #121212 !important;
 }
-body.concept-modern .ambient-glow-orb {
-  opacity: 0.35 !important;
+body.concept-spotify .cute-pastel-card,
+body.concept-spotify #welcome-khmer.pinterest-opening-poster,
+body.concept-spotify .polaroid-scrapbook {
+  background-color: #181818 !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.58) !important;
+}
+body.concept-spotify .bg-white,
+body.concept-spotify .bg-white\/95,
+body.concept-spotify .bg-white\/92,
+body.concept-spotify .bg-white\/90,
+body.concept-spotify .bg-white\/88,
+body.concept-spotify .bg-\[\#FAF8F5\],
+body.concept-spotify .cute-floating-music {
+  background-color: #222222 !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+body.concept-spotify input[type="text"],
+body.concept-spotify select,
+body.concept-spotify textarea {
+  background-color: #121212 !important;
+  color: #FFFFFF !important;
+  border-color: rgba(255, 255, 255, 0.18) !important;
+}
+body.concept-spotify .agenda-icon-medallion {
+  background: #242424 !important;
+  border-color: #1DB954 !important;
+}
+body.concept-spotify h1,
+body.concept-spotify h2,
+body.concept-spotify h3,
+body.concept-spotify h4,
+body.concept-spotify .couple-names-khmer {
+  color: #FFFFFF !important;
+}
+body.concept-spotify button[type="submit"],
+body.concept-spotify .nav-rsvp-btn,
+body.concept-spotify .btn-send-love-heart,
+body.concept-spotify #btn-google-maps {
+  background: #1DB954 !important;
+  border-color: #1ED760 !important;
+  color: #000000 !important;
+  border-radius: 999px !important;
+  font-weight: 800 !important;
+}
+body.concept-spotify .nav-rsvp-btn span {
+  color: #000000 !important;
+}
+body.concept-spotify #bottom-nav-dock {
+  background: rgba(18, 18, 18, 0.96) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.72) !important;
+}
+body.concept-spotify .bottom-nav-item {
+  color: #B3B3B3 !important;
+}
+body.concept-spotify .bottom-nav-item:hover,
+body.concept-spotify .bottom-nav-item.active-nav-tab {
+  color: #1DB954 !important;
+  background: rgba(29, 185, 84, 0.14) !important;
 }
 
-body.concept-cute .cute-pastel-card,
-body.concept-cute #welcome-khmer.pinterest-opening-poster {
-  box-shadow: 0 16px 36px -6px color-mix(in srgb, var(--theme-accent) 28%, transparent), 0 0 0 3px rgba(255, 255, 255, 0.9) inset !important;
+/* 4. AIRBNB WARM CORAL (Hospitality Cards + Signature Rausch #FF385C) */
+body.concept-airbnb {
+  background-color: #F7F7F7 !important;
+}
+body.concept-airbnb .cute-pastel-card,
+body.concept-airbnb #welcome-khmer.pinterest-opening-poster,
+body.concept-airbnb .polaroid-scrapbook {
+  background-color: #FFFFFF !important;
+  border: 1px solid #EBEBEB !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.07) !important;
+}
+body.concept-airbnb button[type="submit"],
+body.concept-airbnb .nav-rsvp-btn,
+body.concept-airbnb .btn-send-love-heart,
+body.concept-airbnb #btn-google-maps {
+  background: linear-gradient(90deg, #E61E4D 0%, #FF385C 50%, #D70466 100%) !important;
+  border-color: transparent !important;
+  color: #FFFFFF !important;
+  border-radius: 12px !important;
+}
+body.concept-airbnb h1,
+body.concept-airbnb h2,
+body.concept-airbnb h3 {
+  color: #222222 !important;
 }
 
-body.concept-cartoon .cute-pastel-card,
-body.concept-cartoon #welcome-khmer.pinterest-opening-poster,
-body.concept-cartoon #agenda-container > div > div:last-child,
-body.concept-cartoon #qr-card-groom,
-body.concept-cartoon #qr-card-bride,
-body.concept-cartoon .agenda-icon-medallion {
-  border-color: var(--theme-primary) !important;
-  box-shadow: 5px 5px 0px 0px var(--theme-primary) !important;
+/* 5. NOTION EDITORIAL PAPER (Warm Paper #F7F6F3 + Hairline Borders, Zero Blur) */
+body.concept-notion {
+  background-color: #F7F6F3 !important;
+}
+body.concept-notion .cute-pastel-card,
+body.concept-notion #welcome-khmer.pinterest-opening-poster,
+body.concept-notion .polaroid-scrapbook,
+body.concept-notion #agenda-container > div > div:last-child,
+body.concept-notion #qr-card-groom,
+body.concept-notion #qr-card-bride,
+body.concept-notion #bottom-nav-dock {
+  background-color: #FFFFFF !important;
+  border: 1px solid #E6E4DF !important;
+  box-shadow: 0 1px 3px rgba(15, 15, 15, 0.05) !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
-body.concept-cartoon #bottom-nav-dock {
-  border: 2.5px solid var(--theme-primary) !important;
-  box-shadow: 4px 4px 0px 0px var(--theme-primary) !important;
-}
-
-/* ---------- CONCEPT 6: 3D SPATIAL (Sculpted Depth + Interactive Tilt) ---------- */
-body.concept-3d .cute-pastel-card,
-body.concept-3d #welcome-khmer.pinterest-opening-poster {
-  border-color: color-mix(in srgb, var(--theme-accent) 65%, white) !important;
-  box-shadow:
-    0 9px 0 color-mix(in srgb, var(--theme-accent) 45%, var(--theme-primary)),
-    0 24px 48px -10px color-mix(in srgb, var(--theme-primary) 28%, transparent),
-    inset 0 2px 0 rgba(255, 255, 255, 0.92) !important;
-  transform: perspective(1100px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
-  transform-style: preserve-3d;
-  transition: transform 0.22s ease-out, box-shadow 0.3s ease !important;
-  will-change: transform;
-}
-body.concept-3d .agenda-icon-medallion,
-body.concept-3d #qr-card-groom,
-body.concept-3d #qr-card-bride {
-  box-shadow:
-    0 6px 0 color-mix(in srgb, var(--theme-accent) 42%, var(--theme-primary)),
-    0 14px 24px rgba(15, 23, 42, 0.16),
-    inset 0 2px 0 rgba(255, 255, 255, 0.9) !important;
-}
-body.concept-3d button[type="submit"],
-body.concept-3d .nav-rsvp-btn,
-body.concept-3d #btn-open-invitation {
-  box-shadow:
-    0 5px 0 color-mix(in srgb, var(--theme-primary) 65%, black),
-    0 12px 22px color-mix(in srgb, var(--theme-primary) 30%, transparent),
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.45) !important;
-  transition: transform 0.14s ease, box-shadow 0.14s ease !important;
-}
-body.concept-3d button[type="submit"]:active,
-body.concept-3d .nav-rsvp-btn:active,
-body.concept-3d #btn-open-invitation:active {
-  transform: translateY(4px) !important;
-  box-shadow: 0 1px 0 color-mix(in srgb, var(--theme-primary) 65%, black) !important;
-}
-body.concept-3d #bottom-nav-dock {
-  box-shadow:
-    0 7px 0 color-mix(in srgb, var(--theme-accent) 38%, var(--theme-primary)),
-    0 18px 34px rgba(15, 23, 42, 0.24),
-    inset 0 2px 0 rgba(255, 255, 255, 0.95) !important;
-}
-
-/* ---------- CONCEPT 7: PARALLAX DEPTH (Multi-Layer Scroll Motion + Luminous Glass) ---------- */
-body.concept-parallax.wedding-bg-pattern::before,
-body.concept-parallax.wedding-bg-pattern #wedding-bg-layer {
-  transform: translate3d(0, var(--parallax-bg-y, 0px), 0) scale(1.06);
-  will-change: transform;
-}
-body.concept-parallax .cute-pastel-card,
-body.concept-parallax #welcome-khmer.pinterest-opening-poster {
-  border-color: rgba(255, 255, 255, 0.78) !important;
-  box-shadow:
-    0 26px 56px -14px color-mix(in srgb, var(--theme-primary) 20%, transparent),
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.88),
-    inset 0 -1px 0 color-mix(in srgb, var(--theme-accent) 20%, transparent) !important;
-}
-body.concept-parallax .cover-portrait-card {
-  transform: translate3d(0, var(--parallax-card-y, 0px), 0);
-  transition: transform 0.18s ease-out;
-}
-body.concept-parallax #bottom-nav-dock {
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  background: rgba(255, 255, 255, 0.96) !important;
-  box-shadow: 0 20px 44px -8px rgba(15, 23, 42, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
-}
-
-/* ---------- CONCEPT 8: FLAT DESIGN (Zero Shadows, Crisp Swiss Geometry, Matte Surfaces) ---------- */
-body.concept-flat .cute-pastel-card,
-body.concept-flat #welcome-khmer.pinterest-opening-poster,
-body.concept-flat #agenda-container > div > div:last-child,
-body.concept-flat #qr-card-groom,
-body.concept-flat #qr-card-bride,
-body.concept-flat .agenda-icon-medallion,
-body.concept-flat #bottom-nav-dock {
+body.concept-notion button[type="submit"],
+body.concept-notion .nav-rsvp-btn,
+body.concept-notion .btn-send-love-heart,
+body.concept-notion #btn-google-maps {
+  background: #2F3437 !important;
+  border-color: #2F3437 !important;
+  color: #FFFFFF !important;
+  border-radius: 8px !important;
   box-shadow: none !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  border-color: var(--theme-accent) !important;
 }
-body.concept-flat button[type="submit"],
-body.concept-flat .nav-rsvp-btn,
-body.concept-flat #btn-open-invitation {
-  background-image: none !important;
-  background-color: var(--theme-primary) !important;
-  box-shadow: none !important;
-  border: 2px solid var(--theme-primary) !important;
-}
-body.concept-flat .ambient-glow-orb {
+body.concept-notion .ambient-glow-orb {
   display: none !important;
 }
 
-/* ---------- CONCEPT 9: ROYAL LUXURY (Obsidian Noir & 24K Gold Foil Shimmer) ---------- */
-@keyframes luxuryGoldShimmer {
-  0% { background-position: -220% center; }
-  100% { background-position: 220% center; }
+/* 6. STRIPE AURORA FINTECH (Alabaster + Blurple #635BFF + Cyan Mesh Glow) */
+body.concept-stripe {
+  background:
+    radial-gradient(circle at 12% 10%, rgba(99, 91, 255, 0.16) 0%, transparent 44%),
+    radial-gradient(circle at 88% 35%, rgba(0, 212, 255, 0.16) 0%, transparent 44%),
+    radial-gradient(circle at 50% 90%, rgba(128, 233, 255, 0.14) 0%, transparent 48%),
+    #F6F9FC !important;
 }
-body.concept-luxury {
+body.concept-stripe .cute-pastel-card,
+body.concept-stripe #welcome-khmer.pinterest-opening-poster,
+body.concept-stripe .polaroid-scrapbook {
+  background-color: rgba(255, 255, 255, 0.94) !important;
+  border: 1px solid rgba(10, 37, 64, 0.08) !important;
+  box-shadow: 0 13px 27px -5px rgba(50, 50, 93, 0.14), 0 8px 16px -8px rgba(0, 0, 0, 0.12) !important;
+}
+body.concept-stripe button[type="submit"],
+body.concept-stripe .nav-rsvp-btn,
+body.concept-stripe .btn-send-love-heart,
+body.concept-stripe #btn-google-maps {
+  background: linear-gradient(135deg, #635BFF 0%, #0A2540 100%) !important;
+  border-color: transparent !important;
+  color: #FFFFFF !important;
+}
+body.concept-stripe #scroll-progress-bar {
+  background: linear-gradient(90deg, #635BFF 0%, #00D4FF 55%, #0A2540 100%) !important;
+}
+
+/* 7. PINTEREST PINBOARD (Gallery White + Bold Crimson #E60023 + 28px Rounded) */
+body.concept-pinterest {
+  background-color: #FAF7F5 !important;
+}
+body.concept-pinterest .cute-pastel-card,
+body.concept-pinterest #welcome-khmer.pinterest-opening-poster,
+body.concept-pinterest .polaroid-scrapbook {
+  background-color: #FFFFFF !important;
+  border: 1px solid rgba(17, 17, 17, 0.07) !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.06) !important;
+}
+body.concept-pinterest button[type="submit"],
+body.concept-pinterest .nav-rsvp-btn,
+body.concept-pinterest .btn-send-love-heart,
+body.concept-pinterest #btn-google-maps {
+  background: #E60023 !important;
+  border-color: #E60023 !important;
+  color: #FFFFFF !important;
+  border-radius: 999px !important;
+}
+body.concept-pinterest h1,
+body.concept-pinterest h2,
+body.concept-pinterest h3 {
+  color: #111111 !important;
+}
+
+/* 8. NETFLIX CINEMA PREMIERE (Theater Black #0B0B0D + Cinema Red #E50914) */
+body.concept-netflix {
   color-scheme: dark;
+  background: radial-gradient(circle at 50% 0%, rgba(229, 9, 20, 0.22) 0%, #0B0B0D 46%) !important;
+  background-color: #0B0B0D !important;
 }
-body.concept-luxury .cute-pastel-card,
-body.concept-luxury #welcome-khmer.pinterest-opening-poster,
-body.concept-luxury .polaroid-scrapbook {
-  background-color: rgba(24, 24, 30, 0.92) !important;
-  border: 3px double var(--theme-accent) !important;
-  outline: 1px solid color-mix(in srgb, var(--theme-accent) 45%, transparent);
-  outline-offset: -8px;
-  box-shadow:
-    0 24px 54px -12px rgba(0, 0, 0, 0.72),
-    0 0 0 1px color-mix(in srgb, var(--theme-accent) 35%, transparent) inset,
-    0 0 28px color-mix(in srgb, var(--theme-primary) 22%, transparent) !important;
+body.concept-netflix .cute-pastel-card,
+body.concept-netflix #welcome-khmer.pinterest-opening-poster,
+body.concept-netflix .polaroid-scrapbook {
+  background-color: #16161A !important;
+  border: 1px solid rgba(229, 9, 20, 0.28) !important;
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.72), 0 0 24px rgba(229, 9, 20, 0.08) !important;
 }
-body.concept-luxury .bg-white,
-body.concept-luxury .bg-white\/95,
-body.concept-luxury .bg-white\/92,
-body.concept-luxury .bg-white\/90,
-body.concept-luxury .bg-white\/88,
-body.concept-luxury .bg-\[\#FAF8F5\],
-body.concept-luxury .cute-floating-music {
-  background-color: rgba(30, 30, 38, 0.94) !important;
-  border-color: color-mix(in srgb, var(--theme-primary) 45%, transparent) !important;
+body.concept-netflix .bg-white,
+body.concept-netflix .bg-white\/95,
+body.concept-netflix .bg-white\/92,
+body.concept-netflix .bg-white\/90,
+body.concept-netflix .bg-white\/88,
+body.concept-netflix .bg-\[\#FAF8F5\],
+body.concept-netflix .cute-floating-music {
+  background-color: #1E1E24 !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
 }
-body.concept-luxury input[type="text"],
-body.concept-luxury select,
-body.concept-luxury textarea {
-  background-color: #141419 !important;
-  color: #F5EFE6 !important;
-  border-color: color-mix(in srgb, var(--theme-primary) 50%, transparent) !important;
+body.concept-netflix input[type="text"],
+body.concept-netflix select,
+body.concept-netflix textarea {
+  background-color: #101014 !important;
+  color: #FFFFFF !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
 }
-body.concept-luxury .agenda-icon-medallion {
-  background: #141419 !important;
+body.concept-netflix .agenda-icon-medallion {
+  background: #1E1E24 !important;
+  border-color: #E50914 !important;
 }
-body.concept-luxury h1,
-body.concept-luxury h2,
-body.concept-luxury h3,
-body.concept-luxury .couple-names-khmer {
-  background: linear-gradient(
-    110deg,
-    #C5A059 15%,
-    #F7E3A3 45%,
-    #FFF8DC 50%,
-    #F7E3A3 55%,
-    #C5A059 85%
-  );
-  background-size: 240% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent !important;
-  animation: luxuryGoldShimmer 5.5s linear infinite;
+body.concept-netflix h1,
+body.concept-netflix h2,
+body.concept-netflix h3,
+body.concept-netflix h4,
+body.concept-netflix .couple-names-khmer {
+  color: #FFFFFF !important;
 }
-body.concept-luxury button[type="submit"],
-body.concept-luxury .nav-rsvp-btn,
-body.concept-luxury .btn-send-love-heart,
-body.concept-luxury #btn-google-maps,
-body.concept-luxury #btn-open-invitation {
-  background: linear-gradient(120deg, #B8860B 0%, #F3D98B 50%, #B8860B 100%) !important;
-  background-size: 220% auto !important;
-  color: #141414 !important;
-  border: 1.5px solid #F7E3A3 !important;
-  box-shadow: 0 12px 28px color-mix(in srgb, var(--theme-primary) 35%, transparent) !important;
-  animation: luxuryGoldShimmer 4.5s linear infinite;
+body.concept-netflix button[type="submit"],
+body.concept-netflix .nav-rsvp-btn,
+body.concept-netflix .btn-send-love-heart,
+body.concept-netflix #btn-google-maps {
+  background: linear-gradient(135deg, #E50914 0%, #B20710 100%) !important;
+  border-color: #FF2A36 !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 10px 26px rgba(229, 9, 20, 0.35) !important;
 }
-body.concept-luxury .nav-rsvp-btn span {
-  color: #141414 !important;
+body.concept-netflix #bottom-nav-dock {
+  background: rgba(14, 14, 18, 0.96) !important;
+  border: 1px solid rgba(229, 9, 20, 0.35) !important;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.78) !important;
 }
-body.concept-luxury #bottom-nav-dock {
-  background: rgba(20, 20, 26, 0.96) !important;
-  border: 2px solid var(--theme-primary) !important;
-  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.65), 0 0 0 3px color-mix(in srgb, var(--theme-primary) 20%, transparent) !important;
+body.concept-netflix .bottom-nav-item {
+  color: #CBD5E1 !important;
 }
-body.concept-luxury .bottom-nav-item {
-  color: #D8CFC2 !important;
-}
-body.concept-luxury .bottom-nav-item:hover,
-body.concept-luxury .bottom-nav-item.active-nav-tab {
-  color: #F3D98B !important;
-  background: rgba(212, 175, 55, 0.16) !important;
+body.concept-netflix .bottom-nav-item:hover,
+body.concept-netflix .bottom-nav-item.active-nav-tab {
+  color: #FF3B45 !important;
+  background: rgba(229, 9, 20, 0.16) !important;
 }
 
 /* ---------- ICON STYLES ---------- */
@@ -3698,19 +3781,19 @@ body.theme-configured textarea:focus {
     inset -2px 0 6px rgba(255, 255, 255, 0.75);
 }
 
-/* Rich dark covers reserved specifically for dark/crimson themes */
-body.concept-chinese .photobook-cover {
-  background: linear-gradient(145deg, #9B1B30 0%, #7A1424 100%);
-  color: #FFFBF5;
-  border-color: #D4AF37;
-  box-shadow: inset 10px 0 20px rgba(0, 0, 0, 0.32), inset -2px 0 6px rgba(255, 215, 0, 0.22);
+/* Dark covers for Spotify & Netflix dark themes */
+body.concept-spotify .photobook-cover {
+  background: linear-gradient(145deg, #181818 0%, #242424 100%);
+  color: #FFFFFF;
+  border-color: rgba(29, 185, 84, 0.55);
+  box-shadow: inset 10px 0 22px rgba(0, 0, 0, 0.55), inset -2px 0 6px rgba(29, 185, 84, 0.2);
 }
 
-body.concept-luxury .photobook-cover {
-  background: linear-gradient(145deg, #16161C 0%, #24242E 100%);
-  color: #F5EFE6;
-  border-color: #D4AF37;
-  box-shadow: inset 10px 0 22px rgba(0, 0, 0, 0.55), inset -2px 0 6px rgba(212, 175, 55, 0.25);
+body.concept-netflix .photobook-cover {
+  background: linear-gradient(145deg, #141418 0%, #22080B 100%);
+  color: #F3F4F6;
+  border-color: rgba(229, 9, 20, 0.55);
+  box-shadow: inset 10px 0 22px rgba(0, 0, 0, 0.65), inset -2px 0 6px rgba(229, 9, 20, 0.24);
 }
 
 .photobook-cover-inner {
@@ -3738,10 +3821,10 @@ body.concept-luxury .photobook-cover {
   background: radial-gradient(circle at 50% 25%, rgba(255, 255, 255, 0.45), transparent 72%);
 }
 
-body.concept-chinese .photobook-cover-frame,
-body.concept-luxury .photobook-cover-frame {
-  background: radial-gradient(circle at 50% 25%, rgba(255, 255, 255, 0.08), transparent 72%);
-  border-color: color-mix(in srgb, var(--theme-accent, #D4AF37) 80%, white);
+body.concept-spotify .photobook-cover-frame,
+body.concept-netflix .photobook-cover-frame {
+  background: radial-gradient(circle at 50% 25%, rgba(255, 255, 255, 0.06), transparent 72%);
+  border-color: color-mix(in srgb, var(--theme-primary, #1DB954) 65%, white);
 }
 
 .photobook-back-frame {
@@ -3760,11 +3843,11 @@ body.concept-luxury .photobook-cover-frame {
   background: color-mix(in srgb, var(--theme-card-bg, #FFFFFF) 75%, transparent);
 }
 
-body.concept-chinese .photobook-cover-badge,
-body.concept-luxury .photobook-cover-badge {
-  color: var(--theme-accent, #F3D98B);
-  border-color: color-mix(in srgb, var(--theme-accent, #D4AF37) 55%, transparent);
-  background: rgba(0, 0, 0, 0.25);
+body.concept-spotify .photobook-cover-badge,
+body.concept-netflix .photobook-cover-badge {
+  color: var(--theme-primary, #1DB954);
+  border-color: color-mix(in srgb, var(--theme-primary, #1DB954) 55%, transparent);
+  background: rgba(0, 0, 0, 0.35);
 }
 
 .photobook-cover-photo-wrap {
@@ -3792,10 +3875,10 @@ body.concept-luxury .photobook-cover-badge {
   line-height: 1.4;
 }
 
-body.concept-chinese .photobook-cover-names,
-body.concept-luxury .photobook-cover-names {
+body.concept-spotify .photobook-cover-names,
+body.concept-netflix .photobook-cover-names {
   color: #FFFFFF !important;
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
 }
 
 .photobook-cover-en {
@@ -3804,9 +3887,9 @@ body.concept-luxury .photobook-cover-names {
   line-height: 1.15;
 }
 
-body.concept-chinese .photobook-cover-en,
-body.concept-luxury .photobook-cover-en {
-  color: var(--theme-accent, #F3D98B) !important;
+body.concept-spotify .photobook-cover-en,
+body.concept-netflix .photobook-cover-en {
+  color: var(--theme-primary, #1DB954) !important;
 }
 
 .photobook-cover-date {
@@ -3816,9 +3899,9 @@ body.concept-luxury .photobook-cover-en {
   margin-top: 2px;
 }
 
-body.concept-chinese .photobook-cover-date,
-body.concept-luxury .photobook-cover-date {
-  color: rgba(255, 255, 255, 0.88);
+body.concept-spotify .photobook-cover-date,
+body.concept-netflix .photobook-cover-date {
+  color: rgba(255, 255, 255, 0.82);
 }
 
 .photobook-flip-hint {
@@ -3828,17 +3911,23 @@ body.concept-luxury .photobook-cover-date {
   font-size: 10px;
   font-weight: 700;
   color: #FFFFFF;
-  background: linear-gradient(135deg, var(--theme-primary, #1E4833) 0%, var(--theme-secondary, #2D5A43) 100%);
-  border: 1px solid color-mix(in srgb, var(--theme-accent, #C5A059) 65%, transparent);
+  background: linear-gradient(135deg, var(--theme-primary, #0071E3) 0%, var(--theme-secondary, #1D1D1F) 100%);
+  border: 1px solid color-mix(in srgb, var(--theme-accent, #0071E3) 65%, transparent);
   padding: 4px 12px;
   border-radius: 999px;
   margin-top: 6px;
-  box-shadow: 0 4px 12px color-mix(in srgb, var(--theme-primary, #1E4833) 24%, transparent);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--theme-primary, #0071E3) 24%, transparent);
 }
 
-body.concept-luxury .photobook-flip-hint {
-  color: #141414;
-  background: linear-gradient(120deg, #B8860B 0%, #F3D98B 50%, #B8860B 100%);
+body.concept-instagram .photobook-flip-hint {
+  background: linear-gradient(135deg, #833AB4 0%, #E1306C 52%, #F77737 100%);
+  border-color: transparent;
+}
+
+body.concept-spotify .photobook-flip-hint {
+  color: #000000;
+  background: #1DB954;
+  border-color: #1ED760;
 }
 
 .photobook-flip-arrow {
@@ -3868,9 +3957,10 @@ body.concept-luxury .photobook-flip-hint {
   border: 1px solid rgba(197, 160, 89, 0.28);
 }
 
-body.concept-luxury .photobook-photo-page {
+body.concept-spotify .photobook-photo-page,
+body.concept-netflix .photobook-photo-page {
   background: linear-gradient(90deg, #141418 0%, #1F1F26 10%, #23232B 95%, #16161B 100%);
-  border-color: rgba(212, 175, 55, 0.35);
+  border-color: rgba(255, 255, 255, 0.14);
 }
 
 .photobook-page-inner {
