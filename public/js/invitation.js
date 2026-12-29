@@ -3129,13 +3129,13 @@ window.openInvitationExperience = function openInvitationExperience() {
     }
   }, 120);
 
-  // Smoothly scroll down right WHILE the card arcs out so the guest sees the full landing!
+  // Wait until the card finishes flying UP to the top (0-700ms), then smoothly follow it DOWN below the Cover!
   if (!prefersReduced) {
     setTimeout(() => {
-      const peekTarget = Math.min(340, Math.round(window.innerHeight * 0.42));
+      const peekTarget = Math.min(260, Math.round(window.innerHeight * 0.32));
       if (lenisInstance) {
         try {
-          lenisInstance.scrollTo(peekTarget, { duration: 1.05 });
+          lenisInstance.scrollTo(peekTarget, { duration: 1.0 });
           return;
         } catch (e) {}
       }
@@ -3144,7 +3144,7 @@ window.openInvitationExperience = function openInvitationExperience() {
       } catch (e) {
         window.scrollTo(0, peekTarget);
       }
-    }, 320);
+    }, 760);
   }
 };
 

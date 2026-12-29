@@ -5201,11 +5201,12 @@ body.inv-opened .khmer-scroll-cue-indicator {
   50% { transform: translate3d(0, 6px, 0); }
 }
 
-/* Phase 2: Exact Diagram S-Curve Fly-Out Stack (NEVER clip the arc!) */
+/* Phase 2: Fly-to-Top (behind Cover) -> Fly-to-Bottom (in front of Cover, land below) */
+/* IMPORTANT: z-index: auto so child cards share stacking context with #opening-cover-section (z-index: 20) */
 .invitation-content-stack {
   display: none;
   position: relative;
-  z-index: 30;
+  z-index: auto;
   overflow: visible;
 }
 
@@ -5213,41 +5214,45 @@ body.inv-opened .khmer-scroll-cue-indicator {
   display: block;
 }
 
-/* Inside top-center of Cover -> LEFT edge -> RIGHT fly-out past Cover -> land in slot */
-@keyframes khmerSCurveFlyOut {
+/* 0%: tucked behind Cover -> 38%: flies UP to top of Cover (behind) -> 45%: clears front -> 100%: flies DOWN below Cover */
+@keyframes khmerFlyTopThenBottom {
   0% {
     opacity: 0;
-    transform: translate3d(0px, -520px, 0) scale(0.54) rotate(-6deg);
-    z-index: 15;
+    transform: translate3d(0, -96vh, 0) scale(0.88);
+    z-index: 10;
     box-shadow: 0 8px 18px rgba(59, 23, 18, 0.12);
   }
-  24% {
-    opacity: 0.96;
-    transform: translate3d(-44%, -380px, 0) scale(0.68) rotate(-14deg);
-    z-index: 42;
+  15% {
+    opacity: 1;
+    transform: translate3d(0, -102vh, 0) scale(0.92);
+    z-index: 10;
+  }
+  40% {
+    opacity: 1;
+    transform: translate3d(0, -118vh, 0) scale(0.96);
+    z-index: 10;
     box-shadow: 0 22px 44px rgba(59, 23, 18, 0.24);
   }
-  58% {
+  48% {
     opacity: 1;
-    transform: translate3d(62%, -155px, 0) scale(0.80) rotate(13deg);
+    transform: translate3d(0, -114vh, 0) scale(1.01);
     z-index: 45;
-    box-shadow: 0 28px 54px rgba(59, 23, 18, 0.28);
+    box-shadow: 0 28px 56px rgba(59, 23, 18, 0.30);
   }
-  82% {
+  74% {
     opacity: 1;
-    transform: translate3d(14%, -18px, 0) scale(0.96) rotate(3deg);
-    z-index: 40;
-    box-shadow: 0 18px 36px rgba(59, 23, 18, 0.18);
+    transform: translate3d(0, -48vh, 0) scale(1.02);
+    z-index: 45;
+    box-shadow: 0 24px 48px rgba(59, 23, 18, 0.24);
   }
   100% {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+    transform: translate3d(0, 0, 0) scale(1);
     z-index: 5;
     box-shadow: 0 12px 32px rgba(59, 23, 18, 0.14);
   }
 }
 
-/* Notice: higher specificity overrides .reveal-on-scroll opacity/transform transition */
 .invitation-content-stack.is-open > #ceremony-section,
 .invitation-content-stack.is-open > #presentation-section,
 .invitation-content-stack.is-open > #venue-section {
@@ -5257,15 +5262,15 @@ body.inv-opened .khmer-scroll-cue-indicator {
 }
 
 .invitation-content-stack.is-open > #ceremony-section {
-  animation: khmerSCurveFlyOut 1.45s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both;
+  animation: khmerFlyTopThenBottom 1.55s cubic-bezier(0.22, 1, 0.36, 1) 0.04s both;
 }
 
 .invitation-content-stack.is-open > #presentation-section {
-  animation: khmerSCurveFlyOut 1.45s cubic-bezier(0.22, 1, 0.36, 1) 0.32s both;
+  animation: khmerFlyTopThenBottom 1.55s cubic-bezier(0.22, 1, 0.36, 1) 0.26s both;
 }
 
 .invitation-content-stack.is-open > #venue-section {
-  animation: khmerSCurveFlyOut 1.45s cubic-bezier(0.22, 1, 0.36, 1) 0.58s both;
+  animation: khmerFlyTopThenBottom 1.55s cubic-bezier(0.22, 1, 0.36, 1) 0.48s both;
 }
 
 /* Reduced Motion Accessibility */
