@@ -4094,19 +4094,20 @@ body.concept-khmer-foil-embossed .font-khmer-serif {
   line-height: 1.95 !important;
 }
 
-/* Exact Printed Blank Card Template Surface — 9-Slice border-image (ZERO stretching at any height!) */
+/* Exact Printed Blank Card Template Surface — 9-Slice border-image + Real Embossed Basketweave Center */
 .khmer-stationery-card {
   position: relative;
   background-color: #F3ECE0 !important;
-  background-image:
-    repeating-linear-gradient(45deg, rgba(200, 165, 126, 0.13) 0px, rgba(200, 165, 126, 0.13) 3px, transparent 3px, transparent 12px),
-    repeating-linear-gradient(-45deg, rgba(200, 165, 126, 0.08) 0px, rgba(200, 165, 126, 0.08) 3px, transparent 3px, transparent 12px) !important;
-  background-size: auto !important;
+  background-image: url('/assets/loading/bg-woven-center.webp') !important;
+  background-size: 420px auto !important;
   background-repeat: repeat !important;
+  background-position: center !important;
+  background-origin: padding-box !important;
+  background-clip: padding-box !important;
   border-style: solid !important;
   border-color: transparent !important;
   border-width: 82px !important;
-  border-image-source: url('/images/themes/khmer-foil-card.webp') !important;
+  border-image-source: url('/assets/loading/bg-card-frame.webp') !important;
   border-image-slice: 214 210 214 210 !important;
   border-image-repeat: round !important;
   padding: 12px 14px !important;
@@ -4407,9 +4408,7 @@ body.concept-khmer-foil-embossed #app-preloader.khmer-loader-overlay {
   align-items: center !important;
   justify-content: center !important;
   background-color: #EFE7D8 !important;
-  background-image:
-    repeating-linear-gradient(45deg, rgba(200, 165, 126, 0.12) 0px, rgba(200, 165, 126, 0.12) 2px, transparent 2px, transparent 9px),
-    repeating-linear-gradient(-45deg, rgba(139, 36, 26, 0.04) 0px, rgba(139, 36, 26, 0.04) 2px, transparent 2px, transparent 9px) !important;
+  background-image: none !important;
   background-size: auto !important;
   padding: 8px;
   box-sizing: border-box;
@@ -4437,9 +4436,12 @@ body.concept-khmer-foil-embossed #app-preloader.khmer-loader-overlay.loaded {
   align-items: center;
   justify-content: center;
   background-color: #F3ECE0;
-  background-image:
-    repeating-linear-gradient(45deg, rgba(200, 165, 126, 0.13) 0px, rgba(200, 165, 126, 0.13) 3px, transparent 3px, transparent 12px),
-    repeating-linear-gradient(-45deg, rgba(200, 165, 126, 0.08) 0px, rgba(200, 165, 126, 0.08) 3px, transparent 3px, transparent 12px);
+  background-image: url('/assets/loading/bg-woven-center.webp');
+  background-size: 420px auto;
+  background-repeat: repeat;
+  background-position: center;
+  background-origin: padding-box;
+  background-clip: padding-box;
   border-style: solid;
   border-color: transparent;
   border-width: 82px;
