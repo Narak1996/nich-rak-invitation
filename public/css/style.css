@@ -4415,17 +4415,15 @@ body.concept-khmer-foil-embossed #app-preloader.khmer-loader-overlay {
   box-sizing: border-box;
   opacity: 1;
   transform: translate3d(0, 0, 0);
-  transition:
-    opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.78s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: opacity, transform;
+  transition: transform 0.85s cubic-bezier(0.76, 0, 0.24, 1);
+  will-change: transform;
 }
 
 #app-preloader.khmer-loader-overlay.loaded,
 body.concept-khmer-foil-embossed #app-preloader.khmer-loader-overlay.loaded {
-  opacity: 0 !important;
+  opacity: 1 !important;
   pointer-events: none !important;
-  transform: translate3d(0, -18px, 0) scale(1.015) !important;
+  transform: translate3d(0, -102%, 0) !important;
 }
 
 .khmer-loader-card {

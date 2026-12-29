@@ -297,12 +297,12 @@ function hidePreloader(immediate = false) {
               try { preloader.remove(); } catch (e) {}
             };
             preloader.addEventListener('transitionend', (e) => {
-              if (e.target === preloader && e.propertyName === 'opacity') {
+              if (e.target === preloader && (e.propertyName === 'transform' || e.propertyName === 'opacity')) {
                 cleanup();
               }
             });
             preloader.classList.add('loaded');
-            setTimeout(cleanup, 1100);
+            setTimeout(cleanup, 1200);
           });
         });
       }, immediate ? 0 : PRELOADER_HOLD_AT_100_MS);
