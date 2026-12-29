@@ -5294,8 +5294,8 @@ body.inv-opened .khmer-scroll-cue-indicator {
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-wrap: wrap;
-  gap: 6px;
+  flex-wrap: nowrap;
+  gap: 5px;
   margin-top: 16px;
   padding-top: 12px;
   border-top: 1px solid rgba(200, 165, 126, 0.45);
@@ -5308,20 +5308,21 @@ body.inv-opened .khmer-scroll-cue-indicator {
 .khmer-page-nums {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
 }
 
 .khmer-page-btn {
-  min-width: 32px;
-  height: 32px;
-  padding: 0 9px;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 7px;
   border-radius: 999px;
   border: 1px solid rgba(139, 36, 26, 0.35);
   background: transparent;
   color: #8B241A;
   font-family: 'Battambang', 'Cinzel', serif;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
+  white-space: nowrap;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
