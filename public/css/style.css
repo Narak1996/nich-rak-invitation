@@ -2915,7 +2915,6 @@ body.concept-khmer-foil-embossed .couple-names-khmer {
   padding-block: 0.14em;
   overflow: visible !important;
 }
-body.concept-khmer-foil-embossed #khmer-envelope-guest-box,
 body.concept-khmer-foil-embossed #main-guest-invitation-banner {
   border: 2px double #8B241A !important;
   background: rgba(248, 243, 234, 0.94) !important;
@@ -4824,6 +4823,7 @@ body.concept-khmer-foil-embossed select option {
   letter-spacing: 0.02em;
 }
 
+body.concept-khmer-foil-embossed #khmer-envelope-guest-box.khmer-cover-guest-box,
 #khmer-envelope-guest-box.khmer-cover-guest-box {
   position: relative;
   width: 100%;
@@ -4871,6 +4871,7 @@ body.concept-khmer-foil-embossed select option {
 }
 
 @media (max-width: 440px) {
+  body.concept-khmer-foil-embossed #khmer-envelope-guest-box.khmer-cover-guest-box,
   #khmer-envelope-guest-box.khmer-cover-guest-box {
     width: calc(100% + 12px);
     max-width: calc(100% + 12px);
