@@ -2500,7 +2500,109 @@ async function handleWishSubmit(e) {
   }
 }
 
-// Load and Render Wishes as Cute Pastel Sticky Notes
+// Guest Wishes Pagination State
+let allLoadedWishes = [];
+let wishesCurrentPage = 1;
+const WISHES_PER_PAGE = 5;
+
+function renderWishesPage(pageNum, scrollToList = false) {
+  const container = document.getElementById('wishes-list');
+  const pagEl = document.getElementById('wishes-pagination');
+  if (!container) return;
+
+  const totalItems = allLoadedWishes.length;
+  if (totalItems === 0) {
+    container.innerHTML = `<p class="text-center text-sm text-[#7A6F68] py-4 font-khmer-body">សូមផ្ញើសារជូនពរដំបូងគេដល់គូស្វាមីភរិយាថ្មី!</p>`;
+    if (pagEl) {
+      pagEl.innerHTML = '';
+      pagEl.classList.add('hidden');
+    }
+    return;
+  }
+
+  const totalPages = Math.max(1, Math.ceil(totalItems / WISHES_PER_PAGE));
+  wishesCurrentPage = Math.max(1, Math.min(pageNum, totalPages));
+
+  const startIdx = (wishesCurrentPage - 1) * WISHES_PER_PAGE;
+  const pageItems = allLoadedWishes.slice(startIdx, startIdx + WISHES_PER_PAGE);
+  const noteThemes = ['note-pink', 'note-mint', 'note-yellow', 'note-purple'];
+
+  container.innerHTML = '';
+  pageItems.forEach((w, idx) => {
+    const themeClass = noteThemes[(startIdx + idx) % noteThemes.length];
+    const guestName = escapeHTML(w.guestName || 'ភ្ញៀវកិត្តិយស');
+
+    const el = document.createElement('div');
+    el.className = `cute-wish-note ${themeClass} text-left`;
+    el.innerHTML = `
+      <div class="mb-1">
+        <span class="font-bold text-[#8B241A] text-xs sm:text-sm font-khmer-title leading-relaxed">${guestName}</span>
+      </div>
+      <p class="text-xs sm:text-[13px] text-[#3B1712] leading-relaxed font-khmer-serif">${escapeHTML(w.message)}</p>
+    `;
+    container.appendChild(el);
+  });
+
+  if (pagEl) {
+    if (totalPages <= 1) {
+      pagEl.innerHTML = '';
+      pagEl.classList.add('hidden');
+    } else {
+      pagEl.classList.remove('hidden');
+      const isKh = currentLang === 'kh';
+      const prevDisabled = wishesCurrentPage <= 1;
+      const nextDisabled = wishesCurrentPage >= totalPages;
+
+      // Build compact page button list (always show first, last, current +/- 1)
+      const pages = [];
+      for (let p = 1; p <= totalPages; p++) {
+        if (p === 1 || p === totalPages || Math.abs(p - wishesCurrentPage) <= 1) {
+          pages.push(p);
+        } else if (pages[pages.length - 1] !== '...') {
+          pages.push('...');
+        }
+      }
+
+      const prevBtn = `<button type="button" class="khmer-page-btn khmer-page-nav" data-wish-page="${wishesCurrentPage - 1}" ${prevDisabled ? 'disabled' : ''}>‹ ${isKh ? 'មុន' : 'Prev'}</button>`;
+      const nextBtn = `<button type="button" class="khmer-page-btn khmer-page-nav" data-wish-page="${wishesCurrentPage + 1}" ${nextDisabled ? 'disabled' : ''}>${isKh ? 'បន្ទាប់' : 'Next'} ›</button>`;
+      const numBtns = pages.map((p) => {
+        if (p === '...') return `<span class="khmer-page-dots" aria-hidden="true">…</span>`;
+        const activeCls = p === wishesCurrentPage ? 'is-active' : '';
+        const label = isKh ? toKhmerNumber(p) : String(p);
+        return `<button type="button" class="khmer-page-btn ${activeCls}" data-wish-page="${p}" ${p === wishesCurrentPage ? 'aria-current="page"' : ''}>${label}</button>`;
+      }).join('');
+
+      pagEl.innerHTML = `${prevBtn}<div class="khmer-page-nums">${numBtns}</div>${nextBtn}`;
+      pagEl.querySelectorAll('button[data-wish-page]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = parseInt(btn.getAttribute('data-wish-page'), 10);
+          if (!isNaN(target) && target !== wishesCurrentPage) {
+            renderWishesPage(target, true);
+          }
+        });
+      });
+    }
+  }
+
+  if (scrollToList) {
+    const rect = container.getBoundingClientRect();
+    const targetY = Math.max(0, Math.round(rect.top + (window.scrollY || window.pageYOffset || 0) - 80));
+    if (typeof smoothScrollToY === 'function') {
+      smoothScrollToY(targetY, 420);
+    } else {
+      window.scrollTo({ top: targetY, behavior: 'smooth' });
+    }
+  }
+
+  if (lenisInstance && typeof lenisInstance.resize === 'function') {
+    try { lenisInstance.resize(); } catch (e) {}
+  }
+  if (typeof window.__refreshNavScrollSpy === 'function') {
+    try { window.__refreshNavScrollSpy(); } catch (e) {}
+  }
+}
+
+// Load and Render Wishes with Pagination
 async function loadWishes() {
   const container = document.getElementById('wishes-list');
   try {
@@ -2512,12 +2614,12 @@ async function loadWishes() {
       if (container) {
         const isKh = currentLang === 'kh';
         container.innerHTML = `
-          <div class="py-8 text-center text-[#4E7D63] flex items-center justify-center gap-2">
-            <svg class="animate-spin h-5 w-5 text-[#4E7D63]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+          <div class="py-8 text-center text-[#8B241A] flex items-center justify-center gap-2">
+            <svg class="animate-spin h-5 w-5 text-[#8B241A]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
               <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
               <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
             </svg>
-            <span class="text-xs font-khmer-body font-medium" data-kh="កំពុងផ្ទុកពាក្យជូនពរ..." data-en="Loading wishes...">${isKh ? 'កំពុងផ្ទុកពាក្យជូនពរ...' : 'Loading wishes...'}</span>
+            <span class="text-xs font-khmer-serif font-medium" data-kh="កំពុងផ្ទុកពាក្យជូនពរ..." data-en="Loading wishes...">${isKh ? 'កំពុងផ្ទុកពាក្យជូនពរ...' : 'Loading wishes...'}</span>
           </div>
         `;
       }
@@ -2525,29 +2627,8 @@ async function loadWishes() {
       wishes = await res.json();
     }
     if (!container) return;
-    container.innerHTML = '';
-
-    if (wishes.length === 0) {
-      container.innerHTML = `<p class="text-center text-sm text-[#7A6F68] py-4 font-khmer-body">សូមផ្ញើសារជូនពរដំបូងគេដល់គូស្វាមីភរិយាថ្មី! 💕</p>`;
-      return;
-    }
-
-    const noteThemes = ['note-pink', 'note-mint', 'note-yellow', 'note-purple'];
-
-    wishes.slice(0, 12).forEach((w, idx) => {
-      const themeClass = noteThemes[idx % noteThemes.length];
-      const guestName = escapeHTML(w.guestName || 'ភ្ញៀវកិត្តិយស');
-
-      const el = document.createElement('div');
-      el.className = `cute-wish-note ${themeClass} text-left`;
-      el.innerHTML = `
-        <div class="mb-1">
-          <span class="font-bold text-[#8B241A] text-xs sm:text-sm font-khmer-title leading-relaxed">${guestName}</span>
-        </div>
-        <p class="text-xs sm:text-[13px] text-[#3B1712] leading-relaxed font-khmer-serif">${escapeHTML(w.message)}</p>
-      `;
-      container.appendChild(el);
-    });
+    allLoadedWishes = Array.isArray(wishes) ? wishes : [];
+    renderWishesPage(1, false);
   } catch (e) {
     console.error('Error loading wishes:', e);
   }

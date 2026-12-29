@@ -5287,6 +5287,71 @@ body.inv-opened .khmer-scroll-cue-indicator {
   text-transform: uppercase;
 }
 
+/* ==========================================================================
+   GUEST WISHES PAGINATION (KHMER STATIONERY STYLE)
+   ========================================================================== */
+.khmer-wishes-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(200, 165, 126, 0.45);
+}
+
+.khmer-wishes-pagination.hidden {
+  display: none !important;
+}
+
+.khmer-page-nums {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.khmer-page-btn {
+  min-width: 32px;
+  height: 32px;
+  padding: 0 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(139, 36, 26, 0.35);
+  background: transparent;
+  color: #8B241A;
+  font-family: 'Battambang', 'Cinzel', serif;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.khmer-page-btn:hover:not(:disabled) {
+  background: rgba(139, 36, 26, 0.1);
+  border-color: #8B241A;
+}
+
+.khmer-page-btn.is-active {
+  background: linear-gradient(135deg, #A63A28 0%, #8B241A 100%) !important;
+  color: #FAF6ED !important;
+  border-color: #C8A57E !important;
+  box-shadow: 0 3px 10px rgba(110, 24, 17, 0.22);
+}
+
+.khmer-page-btn:disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+}
+
+.khmer-page-dots {
+  color: #8C5332;
+  font-size: 12px;
+  padding: 0 2px;
+}
+
 /* Reduced Motion Accessibility */
 @media (prefers-reduced-motion: reduce) {
   .khmer-open-btn,
