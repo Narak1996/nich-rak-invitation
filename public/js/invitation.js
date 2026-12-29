@@ -228,7 +228,7 @@ function toKhmerNumber(val) {
 const PRELOADER_MIN_DISPLAY_MS = 260;
 const preloaderStartTime = performance.now();
 
-// Hide luxury preloader smoothly (ensuring logo is visible briefly on first load)
+// Hide luxury preloader smoothly (2-stage compositor fade after first hydrated paint)
 function hidePreloader(immediate = false) {
   const preloader = document.getElementById('app-preloader');
   if (!preloader || preloader.classList.contains('loaded')) return;
@@ -237,12 +237,26 @@ function hidePreloader(immediate = false) {
   const remaining = immediate ? 0 : Math.max(0, PRELOADER_MIN_DISPLAY_MS - elapsed);
 
   setTimeout(() => {
-    if (preloader && !preloader.classList.contains('loaded')) {
-      preloader.classList.add('loaded');
-      setTimeout(() => {
-        try { preloader.remove(); } catch (e) {}
-      }, 750);
-    }
+    if (!preloader || preloader.classList.contains('loaded')) return;
+    // Double-rAF ensures the hydrated page frame is painted before starting the curtain dissolve
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        if (!preloader || preloader.classList.contains('loaded')) return;
+        let removed = false;
+        const cleanup = () => {
+          if (removed) return;
+          removed = true;
+          try { preloader.remove(); } catch (e) {}
+        };
+        preloader.addEventListener('transitionend', (e) => {
+          if (e.target === preloader && e.propertyName === 'opacity') {
+            cleanup();
+          }
+        });
+        preloader.classList.add('loaded');
+        setTimeout(cleanup, 1150);
+      });
+    });
   }, remaining);
 }
 

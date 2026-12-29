@@ -382,16 +382,39 @@ h4.font-khmer-title {
   border: 1px solid var(--border-gold);
 }
 
-/* Luxury Preloader */
+/* Luxury Preloader — Silky 2-Stage Compositor Exit */
 #app-preloader {
-  transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: opacity, visibility, transform;
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    opacity 0.78s cubic-bezier(0.22, 1, 0.36, 1) 0.12s,
+    transform 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.12s;
+  will-change: opacity, transform;
+}
+#app-preloader > * {
+  transition:
+    opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
 }
 #app-preloader.loaded {
   opacity: 0;
-  visibility: hidden;
   pointer-events: none;
-  transform: scale(1.03);
+  transform: translate3d(0, 0, 0) scale(1.02);
+}
+#app-preloader.loaded > * {
+  opacity: 0;
+  transform: translate3d(0, -14px, 0) scale(0.95);
+}
+@media (prefers-reduced-motion: reduce) {
+  #app-preloader {
+    transition: opacity 0.25s ease;
+    transform: none !important;
+  }
+  #app-preloader > * {
+    transition: opacity 0.2s ease;
+    transform: none !important;
+  }
 }
 .preloader-logo-stage {
   width: 146px;
