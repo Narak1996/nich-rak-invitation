@@ -225,8 +225,8 @@ function toKhmerNumber(val) {
   return String(val).replace(/[0-9]/g, digit => khmerDigits[parseInt(digit, 10)]);
 }
 
-const PRELOADER_MIN_DISPLAY_MS = 760;
-const PRELOADER_HIDE_DELAY_MS = 500;
+const PRELOADER_MIN_DISPLAY_MS = 1200;
+const PRELOADER_HIDE_DELAY_MS = 1000;
 const preloaderStartTime = performance.now();
 
 // Hide luxury preloader smoothly (2-stage compositor fade after first hydrated paint)
