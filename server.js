@@ -937,10 +937,29 @@ app.post('/api/rsvp', async (req, res) => {
   res.json({ success: true, message: 'RSVP submitted successfully', guest: found });
 });
 
-// Public: Get approved wishes
+// Public: Get approved wishes (supports server-side pagination via ?page=1&limit=5)
 app.get('/api/wishes', (req, res) => {
   const wishes = readJSON(WISHES_FILE, []);
-  res.json(wishes.filter(w => w.status === 'approved'));
+  const approved = Array.isArray(wishes)
+    ? wishes.filter(w => !w.status || w.status === 'approved')
+    : [];
+
+  if (req.query.page !== undefined || req.query.limit !== undefined) {
+    const limit = Math.max(1, Math.min(50, parseInt(req.query.limit, 10) || 5));
+    const total = approved.length;
+    const totalPages = Math.max(1, Math.ceil(total / limit));
+    const page = Math.max(1, Math.min(parseInt(req.query.page, 10) || 1, totalPages));
+    const start = (page - 1) * limit;
+    return res.json({
+      items: approved.slice(start, start + limit),
+      page,
+      limit,
+      total,
+      totalPages
+    });
+  }
+
+  res.json(approved);
 });
 
 // Public: Add wish
@@ -1659,7 +1678,18 @@ async function renderInvitationPage(req, res) {
 
     const initialScript = `<script>
     window.__INITIAL_WEDDING_DATA__ = ${JSON.stringify(safeData).replace(/<\/script>/gi, '<\\/script>')};
-    window.__INITIAL_WISHES__ = ${JSON.stringify(Array.isArray(readJSON(WISHES_FILE, [])) ? readJSON(WISHES_FILE, []).slice(0, 60) : []).replace(/<\/script>/gi, '<\\/script>')};
+    window.__INITIAL_WISHES_PAGE__ = ${JSON.stringify((() => {
+      const raw = readJSON(WISHES_FILE, []);
+      const all = Array.isArray(raw) ? raw.filter(w => !w.status || w.status === 'approved') : [];
+      const limit = 5;
+      return {
+        items: all.slice(0, limit),
+        page: 1,
+        limit,
+        total: all.length,
+        totalPages: Math.max(1, Math.ceil(all.length / limit))
+      };
+    })()).replace(/<\/script>/gi, '<\\/script>')};
     ${initialGuestObj ? `window.__INITIAL_GUEST__ = ${JSON.stringify(initialGuestObj).replace(/<\/script>/gi, '<\\/script>')};` : ''}
   </script>`;
     html = html.replace(/(<\/head>)/i, `  ${initialScript}\n$1`);

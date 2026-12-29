@@ -2503,18 +2503,22 @@ async function handleWishSubmit(e) {
   }
 }
 
-// Guest Wishes Pagination State
-let allLoadedWishes = [];
+// Server-Side Guest Wishes Pagination State
 let wishesCurrentPage = 1;
+let wishesTotalPages = 1;
 const WISHES_PER_PAGE = 5;
 
-function renderWishesPage(pageNum, scrollToList = false) {
+function renderWishesPageData(pageData, scrollToList = false) {
   const container = document.getElementById('wishes-list');
   const pagEl = document.getElementById('wishes-pagination');
   if (!container) return;
 
-  const totalItems = allLoadedWishes.length;
-  if (totalItems === 0) {
+  const items = Array.isArray(pageData?.items) ? pageData.items : [];
+  const totalItems = Number.isFinite(pageData?.total) ? pageData.total : items.length;
+  wishesTotalPages = Math.max(1, Number(pageData?.totalPages) || Math.ceil(totalItems / WISHES_PER_PAGE));
+  wishesCurrentPage = Math.max(1, Math.min(Number(pageData?.page) || 1, wishesTotalPages));
+
+  if (totalItems === 0 || items.length === 0) {
     container.innerHTML = `<p class="text-center text-sm text-[#7A6F68] py-4 font-khmer-body">សូមផ្ញើសារជូនពរដំបូងគេដល់គូស្វាមីភរិយាថ្មី!</p>`;
     if (pagEl) {
       pagEl.innerHTML = '';
@@ -2523,15 +2527,11 @@ function renderWishesPage(pageNum, scrollToList = false) {
     return;
   }
 
-  const totalPages = Math.max(1, Math.ceil(totalItems / WISHES_PER_PAGE));
-  wishesCurrentPage = Math.max(1, Math.min(pageNum, totalPages));
-
   const startIdx = (wishesCurrentPage - 1) * WISHES_PER_PAGE;
-  const pageItems = allLoadedWishes.slice(startIdx, startIdx + WISHES_PER_PAGE);
   const noteThemes = ['note-pink', 'note-mint', 'note-yellow', 'note-purple'];
 
   container.innerHTML = '';
-  pageItems.forEach((w, idx) => {
+  items.forEach((w, idx) => {
     const themeClass = noteThemes[(startIdx + idx) % noteThemes.length];
     const guestName = escapeHTML(w.guestName || 'ភ្ញៀវកិត្តិយស');
 
@@ -2547,19 +2547,18 @@ function renderWishesPage(pageNum, scrollToList = false) {
   });
 
   if (pagEl) {
-    if (totalPages <= 1) {
+    if (wishesTotalPages <= 1) {
       pagEl.innerHTML = '';
       pagEl.classList.add('hidden');
     } else {
       pagEl.classList.remove('hidden');
       const isKh = currentLang === 'kh';
       const prevDisabled = wishesCurrentPage <= 1;
-      const nextDisabled = wishesCurrentPage >= totalPages;
+      const nextDisabled = wishesCurrentPage >= wishesTotalPages;
 
-      // Build compact page button list (always show first, last, current +/- 1)
       const pages = [];
-      for (let p = 1; p <= totalPages; p++) {
-        if (p === 1 || p === totalPages || Math.abs(p - wishesCurrentPage) <= 1) {
+      for (let p = 1; p <= wishesTotalPages; p++) {
+        if (p === 1 || p === wishesTotalPages || Math.abs(p - wishesCurrentPage) <= 1) {
           pages.push(p);
         } else if (pages[pages.length - 1] !== '...') {
           pages.push('...');
@@ -2580,7 +2579,7 @@ function renderWishesPage(pageNum, scrollToList = false) {
         btn.addEventListener('click', () => {
           const target = parseInt(btn.getAttribute('data-wish-page'), 10);
           if (!isNaN(target) && target !== wishesCurrentPage) {
-            renderWishesPage(target, true);
+            loadWishes(target, true);
           }
         });
       });
@@ -2605,16 +2604,18 @@ function renderWishesPage(pageNum, scrollToList = false) {
   }
 }
 
-// Load and Render Wishes with Pagination
-async function loadWishes() {
+// Load Wishes Page from Server-Side Pagination API (/api/wishes?page=&limit=)
+async function loadWishes(page = 1, scrollToList = false) {
   const container = document.getElementById('wishes-list');
+  const pagEl = document.getElementById('wishes-pagination');
   try {
-    let wishes;
-    if (Array.isArray(window.__INITIAL_WISHES__)) {
-      wishes = window.__INITIAL_WISHES__;
-      window.__INITIAL_WISHES__ = null; // Use once for instant first paint; subsequent calls fetch fresh
+    let pageData;
+    if (page === 1 && window.__INITIAL_WISHES_PAGE__ && Array.isArray(window.__INITIAL_WISHES_PAGE__.items)) {
+      pageData = window.__INITIAL_WISHES_PAGE__;
+      window.__INITIAL_WISHES_PAGE__ = null; // Use SSR page 1 once; subsequent navigation fetches fresh from server
     } else {
-      if (container) {
+      if (pagEl) pagEl.style.opacity = '0.55';
+      if (container && !container.children.length) {
         const isKh = currentLang === 'kh';
         container.innerHTML = `
           <div class="py-8 text-center text-[#8B241A] flex items-center justify-center gap-2">
@@ -2626,13 +2627,23 @@ async function loadWishes() {
           </div>
         `;
       }
-      const res = await fetch('/api/wishes');
-      wishes = await res.json();
+      const res = await fetch(`/api/wishes?page=${encodeURIComponent(page)}&limit=${WISHES_PER_PAGE}`);
+      const json = await res.json();
+      if (Array.isArray(json)) {
+        const total = json.length;
+        const totalPages = Math.max(1, Math.ceil(total / WISHES_PER_PAGE));
+        const safePage = Math.max(1, Math.min(page, totalPages));
+        const start = (safePage - 1) * WISHES_PER_PAGE;
+        pageData = { items: json.slice(start, start + WISHES_PER_PAGE), page: safePage, limit: WISHES_PER_PAGE, total, totalPages };
+      } else {
+        pageData = json;
+      }
     }
+    if (pagEl) pagEl.style.opacity = '';
     if (!container) return;
-    allLoadedWishes = Array.isArray(wishes) ? wishes : [];
-    renderWishesPage(1, false);
+    renderWishesPageData(pageData, scrollToList);
   } catch (e) {
+    if (pagEl) pagEl.style.opacity = '';
     console.error('Error loading wishes:', e);
   }
 }
