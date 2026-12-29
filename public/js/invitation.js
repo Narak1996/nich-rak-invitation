@@ -2619,15 +2619,13 @@ function initBottomNavScrollSpy() {
   if (!dock) return;
 
   const navLinks = dock.querySelectorAll('.bottom-nav-item');
-  const sections = [
-    { id: 'opening-cover-section', nav: dock.querySelector('a[href="#opening-cover-section"]') },
-    { id: 'hero-section', nav: dock.querySelector('a[href="#hero-section"]') },
-    { id: 'ceremony-section', nav: dock.querySelector('a[href="#ceremony-section"]') },
-    { id: 'venue-section', nav: dock.querySelector('a[href="#venue-section"]') },
-    { id: 'gallery-section', nav: dock.querySelector('a[href="#gallery-section"]') },
-    { id: 'digital-gift-section', nav: dock.querySelector('a[href="#digital-gift-section"]') },
-    { id: 'rsvp-section', nav: dock.querySelector('a[href="#rsvp-section"]') }
-  ];
+  const sections = Array.from(navLinks)
+    .map(nav => {
+      const href = nav.getAttribute('href') || '';
+      const id = href.startsWith('#') ? href.slice(1) : '';
+      return id ? { id, nav } : null;
+    })
+    .filter(Boolean);
 
   // Smart smooth scroll click handler (centers compact cards to prevent cutting off next section)
   navLinks.forEach(link => {
@@ -2640,8 +2638,10 @@ function initBottomNavScrollSpy() {
           userHasInteractedWithScroll = true;
 
           // Instant active state feedback on tap/click
-          navLinks.forEach(n => n.classList.remove('active'));
-          link.classList.add('active');
+          navLinks.forEach(n => {
+            n.classList.remove('active', 'active-nav-tab');
+          });
+          link.classList.add('active-nav-tab');
 
           const dockHeight = dock ? dock.offsetHeight + 24 : 85;
           const viewportH = window.innerHeight;
@@ -2694,10 +2694,19 @@ function initBottomNavScrollSpy() {
   const updateSectionCache = () => {
     cachedViewportW = window.innerWidth || 430;
     cachedDocHeight = Math.max(1, document.documentElement.scrollHeight - (window.innerHeight || 800));
+    const scrollY = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
     cachedSectionOffsets = sections.map(s => {
       const el = document.getElementById(s.id);
-      return { id: s.id, nav: s.nav, top: el ? el.offsetTop : Infinity };
+      if (!el || el.offsetParent === null) {
+        return { id: s.id, nav: s.nav, top: Infinity };
+      }
+      const rectTop = Math.round(el.getBoundingClientRect().top + scrollY);
+      return { id: s.id, nav: s.nav, top: rectTop };
     });
+  };
+  window.__refreshNavScrollSpy = () => {
+    updateSectionCache();
+    handleScrollFrame();
   };
   updateSectionCache();
   window.addEventListener('resize', updateSectionCache, { passive: true });
@@ -2761,8 +2770,8 @@ function initBottomNavScrollSpy() {
       }
     }
 
-    const scrollPos = currentScrollY + 260;
-    let currentId = 'hero-section';
+    const scrollPos = currentScrollY + Math.min(280, Math.round((window.innerHeight || 800) * 0.35));
+    let currentId = sections.length ? sections[0].id : 'opening-cover-section';
     for (let i = 0; i < cachedSectionOffsets.length; i++) {
       if (cachedSectionOffsets[i].top <= scrollPos) {
         currentId = cachedSectionOffsets[i].id;
@@ -3183,13 +3192,17 @@ window.openInvitationExperience = function openInvitationExperience() {
         el.style.zIndex = '';
         try { anim.cancel(); } catch (e) {}
         finishedCount += 1;
-        if (finishedCount >= activeCards.length && coverSection) {
-          coverSection.classList.remove('is-opening');
+        if (finishedCount >= activeCards.length) {
+          if (coverSection) coverSection.classList.remove('is-opening');
+          if (typeof window.__refreshNavScrollSpy === 'function') window.__refreshNavScrollSpy();
         }
       };
     });
   } else if (coverSection) {
-    setTimeout(() => coverSection.classList.remove('is-opening'), 450);
+    setTimeout(() => {
+      coverSection.classList.remove('is-opening');
+      if (typeof window.__refreshNavScrollSpy === 'function') window.__refreshNavScrollSpy();
+    }, 450);
   }
 
   if (lenisInstance) {
