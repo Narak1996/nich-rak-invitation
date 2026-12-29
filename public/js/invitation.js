@@ -789,11 +789,14 @@ function applyThemeConfig() {
     loadStylesheetOnce('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&display=swap');
   }
 
+  const isInvClosed = document.documentElement.classList.contains('inv-closed') || !invitationOpened;
   document.body.className = [
     'wedding-bg-pattern',
     'has-bg-layer',
     'min-h-screen',
     'relative',
+    'notranslate',
+    isInvClosed ? 'inv-closed' : 'inv-opened',
     'theme-configured',
     `concept-${cfg.concept}`,
     `bg-style-${cfg.backgroundStyle}`,

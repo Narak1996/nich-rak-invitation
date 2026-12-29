@@ -5029,8 +5029,11 @@ body.inv-closed {
   touch-action: manipulation;
 }
 
+html.inv-closed #bottom-nav-dock,
 body.inv-closed #bottom-nav-dock {
+  display: none !important;
   opacity: 0 !important;
+  visibility: hidden !important;
   pointer-events: none !important;
   transform: translate3d(-50%, 26px, 0) !important;
 }
