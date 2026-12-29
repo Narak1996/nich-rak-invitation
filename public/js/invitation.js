@@ -3092,66 +3092,57 @@ window.openInvitationExperience = function openInvitationExperience() {
     try { playMusic(); } catch (e) {}
   }
 
-  // Phase 2.1: Unfold 3D pointed envelope flap + sparkle burst
+  // Phase 2.1: Trigger sparkle burst + immediately unlock scroll & start S-curve fly-out
   if (coverSection) coverSection.classList.add('is-opening');
   spawnEnvelopeSparkles();
 
-  // Drop flap behind emerging cards once past 90deg
+  document.documentElement.classList.remove('inv-closed');
+  document.body.classList.remove('inv-closed');
+  document.body.classList.add('inv-opened');
+
+  if (contentStack) {
+    contentStack.classList.add('is-open');
+    ['ceremony-section', 'presentation-section', 'venue-section'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('revealed', 'visible', 'is-visible');
+    });
+  }
+
+  if (lenisInstance) {
+    try {
+      lenisInstance.start();
+      if (typeof lenisInstance.resize === 'function') lenisInstance.resize();
+    } catch (e) {}
+  }
+
+  // Re-init scroll reveal & StPageFlip photobook now that container width is live
+  if (typeof initScrollReveal === 'function') initScrollReveal();
   setTimeout(() => {
-    if (coverSection) coverSection.classList.add('flap-behind');
-  }, prefersReduced ? 50 : 250);
-
-  // Phase 2.2 & 2.3: Unlock scroll & trigger staggered curved fly-out stack
-  setTimeout(() => {
-    document.documentElement.classList.remove('inv-closed');
-    document.body.classList.remove('inv-closed');
-    document.body.classList.add('inv-opened');
-
-    if (contentStack) {
-      contentStack.classList.add('is-open');
-      // Immediately reveal Cards 1–3 so their CSS arc animation runs cleanly
-      ['ceremony-section', 'presentation-section', 'venue-section'].forEach((id) => {
-        const el = document.getElementById(id);
-        if (el) el.classList.add('revealed', 'visible', 'is-visible');
-      });
+    if (typeof renderGallery === 'function' && weddingData) {
+      try { renderGallery(weddingData.gallery || []); } catch (e) {}
     }
-
-    if (lenisInstance) {
-      try {
-        lenisInstance.start();
-        if (typeof lenisInstance.resize === 'function') lenisInstance.resize();
-      } catch (e) {}
+    if (lenisInstance && typeof lenisInstance.resize === 'function') {
+      try { lenisInstance.resize(); } catch (e) {}
     }
+  }, 120);
 
-    // Re-init scroll reveal & StPageFlip photobook now that container width is live
-    if (typeof initScrollReveal === 'function') initScrollReveal();
+  // Smoothly scroll down right WHILE the card arcs out so the guest sees the full landing!
+  if (!prefersReduced) {
     setTimeout(() => {
-      if (typeof renderGallery === 'function' && weddingData) {
-        try { renderGallery(weddingData.gallery || []); } catch (e) {}
-      }
-      if (lenisInstance && typeof lenisInstance.resize === 'function') {
-        try { lenisInstance.resize(); } catch (e) {}
-      }
-    }, 120);
-
-    // Phase 3: Gentle auto-scroll peek so guests notice the emerged cards below
-    if (!prefersReduced) {
-      setTimeout(() => {
-        const peekTarget = 165;
-        if (lenisInstance) {
-          try {
-            lenisInstance.scrollTo(peekTarget, { duration: 0.9 });
-            return;
-          } catch (e) {}
-        }
+      const peekTarget = Math.min(340, Math.round(window.innerHeight * 0.42));
+      if (lenisInstance) {
         try {
-          window.scrollTo({ top: peekTarget, behavior: 'smooth' });
-        } catch (e) {
-          window.scrollTo(0, peekTarget);
-        }
-      }, 960);
-    }
-  }, prefersReduced ? 60 : 320);
+          lenisInstance.scrollTo(peekTarget, { duration: 1.05 });
+          return;
+        } catch (e) {}
+      }
+      try {
+        window.scrollTo({ top: peekTarget, behavior: 'smooth' });
+      } catch (e) {
+        window.scrollTo(0, peekTarget);
+      }
+    }, 320);
+  }
 };
 
 // Start lightweight HTML5 MP3 background music on user's first click (YouTube iframe mounts on explicit Open / Music click to save ~130MB RAM)

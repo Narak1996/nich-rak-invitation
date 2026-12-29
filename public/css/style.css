@@ -5013,8 +5013,14 @@ body.concept-khmer-foil-embossed #khmer-envelope-guest-box.khmer-cover-guest-box
 
 
 /* ==========================================================================
-   3-PHASE INTERACTIVE "OPEN INVITATION & CURVED FLY-OUT STACK" ANIMATION
+   3-PHASE INTERACTIVE "OPEN INVITATION & EXACT S-CURVE FLY-OUT" ANIMATION
+   Matches diagram: inside Cover -> LEFT peek -> RIGHT fly-out -> land in slot
    ========================================================================== */
+html,
+body {
+  overflow-x: clip;
+}
+
 html.inv-closed,
 body.inv-closed {
   overflow: hidden !important;
@@ -5033,68 +5039,23 @@ body.inv-closed #bottom-nav-dock {
   transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Closed Cover keeps pointer cursor & clean framing */
+/* Keep Cover pristine (no triangle flap blocking the printed calligraphy header) */
+.khmer-envelope-flap-stage {
+  display: none !important;
+}
+
 body.inv-opened #welcome-khmer.khmer-cover-card {
   cursor: default !important;
 }
 
-/* Phase 1: 3D Pointed Envelope Flap Overlay (Uses real basketweave texture, clears header lockup) */
-.khmer-envelope-flap-stage {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 16%;
-  min-height: 78px;
-  max-height: 116px;
-  perspective: 1200px;
-  z-index: 25;
-  pointer-events: none;
-  overflow: visible;
+#opening-cover-section {
+  position: relative;
+  z-index: 20;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.khmer-envelope-flap-sheet {
-  position: absolute;
-  inset: 0;
-  background-color: #EFE5D4;
-  background-image:
-    linear-gradient(180deg, rgba(139, 36, 26, 0.08) 0%, rgba(200, 165, 126, 0.06) 65%, rgba(139, 36, 26, 0.14) 100%),
-    url('/assets/loading/bg-woven-center.webp');
-  background-size: 100% 100%, 160px auto;
-  background-repeat: no-repeat, repeat;
-  clip-path: polygon(0 0, 100% 0, 50% 94%);
-  transform-origin: top center;
-  transform: rotateX(0deg);
-  transition:
-    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.55s ease;
-  filter: drop-shadow(0 8px 14px rgba(59, 23, 18, 0.16));
-  will-change: transform, opacity;
-  backface-visibility: hidden;
-  border-top: 2px solid rgba(139, 36, 26, 0.45);
-}
-
-.khmer-envelope-flap-sheet::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  bottom: 10%;
-  width: 22px;
-  height: 22px;
-  transform: translateX(-50%) rotate(45deg);
-  background: radial-gradient(circle at 30% 30%, #C24E36 0%, #8B241A 68%, #5E140E 100%);
-  border: 1.5px solid #E3B673;
-  box-shadow: 0 3px 8px rgba(59, 23, 18, 0.32);
-}
-
-#opening-cover-section.is-opening .khmer-envelope-flap-sheet {
-  transform: rotateX(-165deg);
-  opacity: 0;
-}
-
-#opening-cover-section.flap-behind .khmer-envelope-flap-stage {
-  z-index: 0 !important;
-  opacity: 0;
+#opening-cover-section.is-opening {
+  transform: scale(0.985);
 }
 
 /* Lightweight Gold Sparkles & Burgundy Petals Burst Layer */
@@ -5102,13 +5063,13 @@ body.inv-opened #welcome-khmer.khmer-cover-card {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  z-index: 30;
+  z-index: 50;
   overflow: visible;
 }
 
 .inv-burst-particle {
   position: absolute;
-  top: 26%;
+  top: 42%;
   left: 50%;
   border-radius: 999px;
   pointer-events: none;
@@ -5237,60 +5198,75 @@ body.inv-opened .khmer-scroll-cue-indicator {
   50% { transform: translate3d(0, 6px, 0); }
 }
 
-/* Phase 2: Curved Fly-Out Content Stack */
+/* Phase 2: Exact Diagram S-Curve Fly-Out Stack (NEVER clip the arc!) */
 .invitation-content-stack {
   display: none;
   position: relative;
-  z-index: 5;
-  overflow-x: clip;
+  z-index: 30;
+  overflow: visible;
 }
 
 .invitation-content-stack.is-open {
   display: block;
 }
 
-@keyframes khmerFlyOutArc {
+/* Inside top-center of Cover -> LEFT edge -> RIGHT fly-out past Cover -> land in slot */
+@keyframes khmerSCurveFlyOut {
   0% {
     opacity: 0;
-    transform: translate3d(0px, -220px, 0) scale(0.72) rotate(-4deg);
+    transform: translate3d(0px, -520px, 0) scale(0.54) rotate(-6deg);
+    z-index: 15;
+    box-shadow: 0 8px 18px rgba(59, 23, 18, 0.12);
   }
-  40% {
+  24% {
+    opacity: 0.96;
+    transform: translate3d(-44%, -380px, 0) scale(0.68) rotate(-14deg);
+    z-index: 42;
+    box-shadow: 0 22px 44px rgba(59, 23, 18, 0.24);
+  }
+  58% {
     opacity: 1;
-    transform: translate3d(38px, -110px, 0) scale(0.92) rotate(3deg);
+    transform: translate3d(62%, -155px, 0) scale(0.80) rotate(13deg);
+    z-index: 45;
+    box-shadow: 0 28px 54px rgba(59, 23, 18, 0.28);
+  }
+  82% {
+    opacity: 1;
+    transform: translate3d(14%, -18px, 0) scale(0.96) rotate(3deg);
+    z-index: 40;
+    box-shadow: 0 18px 36px rgba(59, 23, 18, 0.18);
   }
   100% {
     opacity: 1;
     transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+    z-index: 5;
+    box-shadow: 0 12px 32px rgba(59, 23, 18, 0.14);
   }
 }
 
-.invitation-content-stack.is-open > #ceremony-section {
-  animation: khmerFlyOutArc 0.92s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both;
-  will-change: transform, opacity;
+/* Notice: higher specificity overrides .reveal-on-scroll opacity/transform transition */
+.invitation-content-stack.is-open > #ceremony-section,
+.invitation-content-stack.is-open > #presentation-section,
+.invitation-content-stack.is-open > #venue-section {
   position: relative;
-  z-index: 12;
+  will-change: transform, opacity;
+  transition: none !important;
+}
+
+.invitation-content-stack.is-open > #ceremony-section {
+  animation: khmerSCurveFlyOut 1.45s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both;
 }
 
 .invitation-content-stack.is-open > #presentation-section {
-  animation: khmerFlyOutArc 0.92s cubic-bezier(0.16, 1, 0.3, 1) 0.26s both;
-  will-change: transform, opacity;
-  position: relative;
-  z-index: 11;
+  animation: khmerSCurveFlyOut 1.45s cubic-bezier(0.22, 1, 0.36, 1) 0.32s both;
 }
 
 .invitation-content-stack.is-open > #venue-section {
-  animation: khmerFlyOutArc 0.92s cubic-bezier(0.16, 1, 0.3, 1) 0.40s both;
-  will-change: transform, opacity;
-  position: relative;
-  z-index: 10;
+  animation: khmerSCurveFlyOut 1.45s cubic-bezier(0.22, 1, 0.36, 1) 0.58s both;
 }
 
 /* Reduced Motion Accessibility */
 @media (prefers-reduced-motion: reduce) {
-  .khmer-envelope-flap-sheet {
-    transition: opacity 0.25s ease !important;
-    transform: none !important;
-  }
   .khmer-open-btn,
   .khmer-chevron-bounce {
     animation: none !important;
