@@ -1317,20 +1317,26 @@ function renderGallery() {
   }
   bookEl.appendChild(backCover);
 
-  // Initialize StPageFlip (full-width to match other invitation cards)
+  // Initialize StPageFlip (exact full width matching sibling .cute-pastel-card boxes)
   const mountPageFlip = () => {
     if (!(window.St && typeof window.St.PageFlip === 'function')) return false;
-    const stageWidth = Math.min(468, Math.max(290, Math.floor(wrap.clientWidth)));
+    const refBox = document.querySelector('#venue-section, #digital-gift-section, .cute-pastel-card');
+    const measuredW = Math.round(
+      (refBox && refBox.getBoundingClientRect().width) ||
+      wrap.getBoundingClientRect().width ||
+      468
+    );
+    const stageWidth = Math.max(260, measuredW);
     const stageHeight = Math.round(stageWidth * 1.24);
 
     photobookInstance = new window.St.PageFlip(bookEl, {
       width: stageWidth,
       height: stageHeight,
-      size: 'fixed',
-      minWidth: 280,
-      maxWidth: 468,
-      minHeight: 350,
-      maxHeight: 590,
+      size: 'stretch',
+      minWidth: 260,
+      maxWidth: 640,
+      minHeight: 330,
+      maxHeight: 800,
       maxShadowOpacity: 0.45,
       showCover: true,
       usePortrait: true,

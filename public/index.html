@@ -70,7 +70,7 @@
   <script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js" defer></script>
 
   <!-- Custom Stylesheet (with cache-busting version query) -->
-  <link rel="stylesheet" href="/css/style.css?v=20261229_photobook_v3">
+  <link rel="stylesheet" href="/css/style.css?v=20261229_photobook_v4">
 
   <!-- Critical Responsive Styles (Bypasses mobile browser cache) -->
   <style id="critical-responsive-overrides">
@@ -762,29 +762,8 @@
     <section id="gallery-section" class="mb-12 py-2 text-center reveal-on-scroll">
       <!-- 3D Page-Flip Photobook Stage -->
       <div id="photobook-stage" class="relative w-full mx-auto select-none">
-        <div id="wedding-photobook-wrap" class="photobook-wrap relative mx-auto flex items-center justify-center">
-          <div id="wedding-photobook" class="wedding-photobook"></div>
-        </div>
-
-        <!-- Photobook Controls Bar -->
-        <div id="photobook-controls" class="mt-5 flex items-center justify-center gap-2.5 flex-wrap">
-          <button type="button" id="photobook-prev-btn" aria-label="Previous page" class="photobook-ctrl-btn inline-flex items-center gap-1 px-3.5 py-2 rounded-full bg-white/95 hover:bg-white text-[#1E4833] border border-[#C5A059]/45 text-xs font-bold shadow-xs transition hover:scale-105 active:scale-95 cursor-pointer">
-            <i data-lucide="chevron-left" class="w-4 h-4"></i>
-            <span data-kh="ទំព័រមុន" data-en="Prev">ទំព័រមុន</span>
-          </button>
-
-          <span id="photobook-page-indicator" class="px-3.5 py-1.5 rounded-full bg-[#1E4833] text-white text-[11px] font-bold font-mono shadow-xs min-w-[92px] text-center">
-            Cover
-          </span>
-
-          <button type="button" id="photobook-zoom-btn" aria-label="View fullscreen" title="ពង្រីកពេញអេក្រង់ (Fullscreen)" class="photobook-ctrl-btn inline-flex items-center justify-center w-9 h-9 rounded-full bg-white/95 hover:bg-white text-[#1E4833] border border-[#C5A059]/45 shadow-xs transition hover:scale-105 active:scale-95 cursor-pointer">
-            <i data-lucide="maximize-2" class="w-4 h-4"></i>
-          </button>
-
-          <button type="button" id="photobook-next-btn" aria-label="Next page" class="photobook-ctrl-btn inline-flex items-center gap-1 px-3.5 py-2 rounded-full bg-white/95 hover:bg-white text-[#1E4833] border border-[#C5A059]/45 text-xs font-bold shadow-xs transition hover:scale-105 active:scale-95 cursor-pointer">
-            <span data-kh="ទំព័របន្ទាប់" data-en="Next">ទំព័របន្ទាប់</span>
-            <i data-lucide="chevron-right" class="w-4 h-4"></i>
-          </button>
+        <div id="wedding-photobook-wrap" class="photobook-wrap relative w-full mx-auto">
+          <div id="wedding-photobook" class="wedding-photobook w-full"></div>
         </div>
       </div>
     </section>
@@ -1040,6 +1019,6 @@
   </div>
 
   <!-- Main Invitation Logic (StPageFlip 3D Photobook & Fancybox 5 viewer) -->
-  <script src="/js/invitation.js?v=20261229_photobook_v3" defer></script>
+  <script src="/js/invitation.js?v=20261229_photobook_v4" defer></script>
 </body>
 </html>

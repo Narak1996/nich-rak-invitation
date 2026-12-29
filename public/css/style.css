@@ -3662,20 +3662,23 @@ body.theme-configured textarea:focus {
 
 /* ================= INTERACTIVE 3D WEDDING PHOTOBOOK (StPageFlip) ================= */
 .photobook-wrap {
+  display: block;
   width: 100%;
-  min-height: 400px;
-  padding: 8px 0 14px;
+  padding: 0;
   perspective: 1600px;
 }
 
-.wedding-photobook {
+.wedding-photobook,
+.wedding-photobook.stf__parent {
+  width: 100% !important;
+  max-width: 100% !important;
   margin: 0 auto;
-  filter: drop-shadow(0 22px 34px color-mix(in srgb, var(--theme-primary, #1E4833) 22%, rgba(0, 0, 0, 0.28)));
+  filter: drop-shadow(0 20px 32px color-mix(in srgb, var(--theme-primary, #1E4833) 20%, rgba(0, 0, 0, 0.24)));
 }
 
 .photobook-page {
   background-color: #FCF9F2;
-  border-radius: 4px 14px 14px 4px;
+  border-radius: 6px var(--theme-radius, 20px) var(--theme-radius, 20px) 6px;
   overflow: hidden;
   box-shadow: inset 6px 0 14px rgba(0, 0, 0, 0.08);
   user-select: none;
