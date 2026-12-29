@@ -943,12 +943,45 @@ async function loadWeddingData() {
     }
 
     
+    // Convert Google Drive share links into direct high-speed image URLs for admin previews
+    const resolveAdminDriveImg = (url, maxWidth = 400) => {
+      if (!url || typeof url !== 'string') return '';
+      const trimmed = url.trim();
+      const driveRegex = /(?:drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=view&)?id=|uc\?(?:export=download&)?id=|thumbnail\?id=)|lh3\.googleusercontent\.com\/d\/)([a-zA-Z0-9_-]+)/;
+      const match = trimmed.match(driveRegex);
+      if (match && match[1]) {
+        return `https://lh3.googleusercontent.com/d/${match[1]}=w${maxWidth}`;
+      }
+      return trimmed;
+    };
+
+    window.previewQrUrlInput = function (inputId, previewId) {
+      const inp = document.getElementById(inputId);
+      const prev = document.getElementById(previewId);
+      if (!inp || !prev) return;
+      const resolved = resolveAdminDriveImg(inp.value, 400);
+      if (resolved) {
+        prev.referrerPolicy = 'no-referrer';
+        prev.src = resolved;
+        prev.classList.remove('hidden');
+      } else {
+        prev.src = '';
+        prev.classList.add('hidden');
+      }
+    };
+
     // Populate Image Previews
     const setPrev = (id, url) => {
       const el = document.getElementById(id);
       if (el) {
-        if (url) { el.src = url; el.classList.remove('hidden'); }
-        else { el.classList.add('hidden'); }
+        const resolved = resolveAdminDriveImg(url, 400);
+        if (resolved) {
+          el.referrerPolicy = 'no-referrer';
+          el.src = resolved;
+          el.classList.remove('hidden');
+        } else {
+          el.classList.add('hidden');
+        }
       }
     };
     setPrev('groom-photo-preview', w.groom.photo);

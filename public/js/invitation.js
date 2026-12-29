@@ -3093,7 +3093,8 @@ window.openQrModal = function(type) {
   const accData = isGroom ? dg.groom_account : dg.bride_account;
   if (title) title.textContent = `${accData.bank_name} (${isGroom ? 'ខាងកូនប្រុស' : 'ខាងកូនស្រី'})`;
   if (acc) acc.textContent = `${accData.account_name} — ${accData.account_number}`;
-  img.src = accData.qr_image;
+  img.referrerPolicy = 'no-referrer';
+  img.src = resolveGoogleDriveUrl(accData.qr_image, 800);
   modal.classList.remove('hidden');
 };
 
