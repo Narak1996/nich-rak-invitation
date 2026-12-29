@@ -225,7 +225,8 @@ function toKhmerNumber(val) {
   return String(val).replace(/[0-9]/g, digit => khmerDigits[parseInt(digit, 10)]);
 }
 
-const PRELOADER_MIN_DISPLAY_MS = 260;
+const PRELOADER_MIN_DISPLAY_MS = 760;
+const PRELOADER_HIDE_DELAY_MS = 500;
 const preloaderStartTime = performance.now();
 
 // Hide luxury preloader smoothly (2-stage compositor fade after first hydrated paint)
@@ -234,7 +235,7 @@ function hidePreloader(immediate = false) {
   if (!preloader || preloader.classList.contains('loaded')) return;
 
   const elapsed = performance.now() - preloaderStartTime;
-  const remaining = immediate ? 0 : Math.max(0, PRELOADER_MIN_DISPLAY_MS - elapsed);
+  const remaining = immediate ? 0 : Math.max(PRELOADER_HIDE_DELAY_MS, PRELOADER_MIN_DISPLAY_MS - elapsed);
 
   setTimeout(() => {
     if (!preloader || preloader.classList.contains('loaded')) return;
