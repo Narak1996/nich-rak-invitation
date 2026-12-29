@@ -3074,23 +3074,23 @@ function spawnEnvelopeSparkles() {
   if (prefersReduced) return;
 
   layer.innerHTML = '';
-  const count = 22;
+  const count = 30;
   for (let i = 0; i < count; i++) {
     const p = document.createElement('span');
     const isGold = i % 2 === 0;
     p.className = `inv-burst-particle ${isGold ? 'inv-burst-gold' : 'inv-burst-burgundy'}`;
-    const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
-    const radius = 90 + Math.random() * 145;
+    const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.3;
+    const radius = 120 + Math.random() * 195;
     const spreadX = Math.cos(angle) * radius;
-    const riseY = Math.sin(angle) * radius - 55;
-    const rot = (Math.random() - 0.5) * 420;
+    const riseY = Math.sin(angle) * radius - 90;
+    const rot = (Math.random() - 0.5) * 520;
     p.style.setProperty('--bx', `${Math.round(spreadX)}px`);
     p.style.setProperty('--by', `${Math.round(riseY)}px`);
     p.style.setProperty('--br', `${Math.round(rot)}deg`);
-    p.style.animationDelay = `${Math.round(Math.random() * 120)}ms`;
+    p.style.animationDelay = `${Math.round(Math.random() * 140)}ms`;
     layer.appendChild(p);
   }
-  setTimeout(() => { layer.innerHTML = ''; }, 1500);
+  setTimeout(() => { layer.innerHTML = ''; }, 1600);
 }
 
 window.openInvitationExperience = function openInvitationExperience() {
@@ -3106,7 +3106,7 @@ window.openInvitationExperience = function openInvitationExperience() {
     try { playMusic(); } catch (e) {}
   }
 
-  // Phase 2.1: Cover steps back gently + radial sparkle/petal splash + reveal content stack
+  // Phase 2.1: Cover steps back + big radial sparkle/petal burst + reveal content stack
   if (coverSection) coverSection.classList.add('is-opening');
   spawnEnvelopeSparkles();
 
@@ -3114,7 +3114,7 @@ window.openInvitationExperience = function openInvitationExperience() {
   document.body.classList.remove('inv-closed');
   document.body.classList.add('inv-opened');
 
-  const splashIds = ['ceremony-section', 'presentation-section', 'venue-section'];
+  const splashIds = ['ceremony-section', 'presentation-section', 'venue-section', 'gallery-section'];
   if (contentStack) {
     contentStack.classList.add('is-open');
     splashIds.forEach((id) => {
@@ -3123,13 +3123,21 @@ window.openInvitationExperience = function openInvitationExperience() {
     });
   }
 
-  // Phase 2.2: Multi-Card Fan Splash-Out from Cover center -> Fanned Apex -> Cascade into stack
+  // Phase 2.2: Big High Multi-Card Splash-Out (4 cards fan wide & high simultaneously, then cascade into stack)
   if (!prefersReduced && coverSection) {
     const coverRect = coverSection.getBoundingClientRect();
+    const vw = window.innerWidth || 390;
+    const wideX = Math.round(Math.min(240, Math.max(125, vw * 0.36)));
+
     const splashConfigs = [
-      { id: 'ceremony-section',     dx: -36, topOffset: 10,  apexScale: 0.78, rot: -9,  delay: 0,   z: 63 },
-      { id: 'presentation-section', dx:  44, topOffset: 54,  apexScale: 0.68, rot:  10, delay: 75,  z: 62 },
-      { id: 'venue-section',        dx: -20, topOffset: 102, apexScale: 0.60, rot: -6,  delay: 150, z: 61 }
+      // Card 1: splashes FAR LEFT & HIGH
+      { id: 'ceremony-section',     dx: -wideX,                  topOffset: -70,  apexScale: 0.68, rot: -18, delay: 0,   z: 64 },
+      // Card 2: splashes FAR RIGHT & HIGH
+      { id: 'presentation-section', dx:  wideX,                  topOffset: -55,  apexScale: 0.66, rot:  18, delay: 55,  z: 63 },
+      // Card 3: shoots STRAIGHT UP HIGHEST in center
+      { id: 'venue-section',        dx:  Math.round(wideX * 0.08), topOffset: -115, apexScale: 0.72, rot:   4, delay: 110, z: 65 },
+      // Card 4: splashes wide LOWER-LEFT/RIGHT behind fan
+      { id: 'gallery-section',      dx: -Math.round(wideX * 0.65), topOffset: 40,  apexScale: 0.60, rot: -12, delay: 150, z: 62 }
     ];
 
     let finishedCount = 0;
@@ -3139,9 +3147,9 @@ window.openInvitationExperience = function openInvitationExperience() {
 
     activeCards.forEach(({ cfg, el }) => {
       const cardRect = el.getBoundingClientRect();
-      const dyStart = Math.round((coverRect.top + coverRect.height * 0.44) - cardRect.top);
+      const dyStart = Math.round((coverRect.top + coverRect.height * 0.48) - cardRect.top);
       const dyApex = Math.round((coverRect.top + cfg.topOffset) - cardRect.top);
-      const dyDrop = Math.round(dyApex * 0.36);
+      const dyDrop = Math.round(dyApex * 0.34);
 
       el.classList.add('khmer-card-flying');
       el.style.zIndex = String(cfg.z);
@@ -3151,25 +3159,25 @@ window.openInvitationExperience = function openInvitationExperience() {
           {
             offset: 0,
             opacity: 0,
-            transform: `translate3d(0px, ${dyStart}px, 0) scale(0.26) rotate(0deg)`,
+            transform: `translate3d(0px, ${dyStart}px, 0) scale(0.22) rotate(0deg)`,
             boxShadow: '0 8px 20px rgba(59, 23, 18, 0.14)'
           },
           {
-            offset: 0.34,
+            offset: 0.32,
             opacity: 1,
             transform: `translate3d(${cfg.dx}px, ${dyApex}px, 0) scale(${cfg.apexScale}) rotate(${cfg.rot}deg)`,
-            boxShadow: '0 28px 58px rgba(59, 23, 18, 0.34)'
+            boxShadow: '0 30px 64px rgba(59, 23, 18, 0.36)'
           },
           {
-            offset: 0.48,
+            offset: 0.52,
             opacity: 1,
-            transform: `translate3d(${Math.round(cfg.dx * 1.15)}px, ${dyApex - 12}px, 0) scale(${(cfg.apexScale + 0.05).toFixed(2)}) rotate(${Math.round(cfg.rot * 1.15)}deg)`,
-            boxShadow: '0 32px 64px rgba(59, 23, 18, 0.36)'
+            transform: `translate3d(${Math.round(cfg.dx * 1.12)}px, ${dyApex - 24}px, 0) scale(${(cfg.apexScale + 0.06).toFixed(2)}) rotate(${Math.round(cfg.rot * 1.12)}deg)`,
+            boxShadow: '0 34px 70px rgba(59, 23, 18, 0.38)'
           },
           {
-            offset: 0.78,
+            offset: 0.80,
             opacity: 1,
-            transform: `translate3d(${Math.round(cfg.dx * 0.25)}px, ${dyDrop}px, 0) scale(0.96) rotate(${Math.round(cfg.rot * 0.2)}deg)`,
+            transform: `translate3d(${Math.round(cfg.dx * 0.22)}px, ${dyDrop}px, 0) scale(0.95) rotate(${Math.round(cfg.rot * 0.2)}deg)`,
             boxShadow: '0 20px 40px rgba(59, 23, 18, 0.22)'
           },
           {
@@ -3180,7 +3188,7 @@ window.openInvitationExperience = function openInvitationExperience() {
           }
         ],
         {
-          duration: 1380,
+          duration: 1550,
           delay: cfg.delay,
           easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
           fill: 'both'
@@ -3229,7 +3237,7 @@ window.openInvitationExperience = function openInvitationExperience() {
       const peekTarget = Math.min(340, Math.round(window.innerHeight * 0.42));
       if (lenisInstance) {
         try {
-          lenisInstance.scrollTo(peekTarget, { duration: 0.9 });
+          lenisInstance.scrollTo(peekTarget, { duration: 0.95 });
           return;
         } catch (e) {}
       }
@@ -3238,7 +3246,7 @@ window.openInvitationExperience = function openInvitationExperience() {
       } catch (e) {
         window.scrollTo(0, peekTarget);
       }
-    }, 680);
+    }, 860);
   }
 };
 
