@@ -4094,23 +4094,24 @@ body.concept-khmer-foil-embossed .font-khmer-serif {
   line-height: 1.95 !important;
 }
 
-/* Exact Printed Blank Card Template Surface — 9-Slice border-image + Real Embossed Basketweave Center */
+/* Exact Printed Blank Card Template Surface — 9-Slice border-image + 1:1 Seamless Embossed Basketweave Center */
 .khmer-stationery-card {
+  --card-frame-w: clamp(68px, 18.5vw, 112px);
   position: relative;
   background-color: #F3ECE0 !important;
   background-image: url('/assets/loading/bg-woven-center.webp') !important;
-  background-size: 420px auto !important;
+  background-size: calc(var(--card-frame-w) * 1.2) calc(var(--card-frame-w) * 1.0095) !important;
   background-repeat: repeat !important;
-  background-position: center !important;
+  background-position: top left !important;
   background-origin: padding-box !important;
   background-clip: padding-box !important;
   border-style: solid !important;
   border-color: transparent !important;
-  border-width: 82px !important;
+  border-width: var(--card-frame-w) !important;
   border-image-source: url('/assets/loading/bg-card-frame.webp') !important;
   border-image-slice: 214 210 214 210 !important;
-  border-image-repeat: round !important;
-  padding: 12px 14px !important;
+  border-image-repeat: stretch round !important;
+  padding: 10px 8px !important;
   border-radius: 4px !important;
   box-shadow: 0 12px 32px rgba(59, 23, 18, 0.14), 0 1px 4px rgba(59, 23, 18, 0.08) !important;
   box-sizing: border-box !important;
@@ -4124,15 +4125,15 @@ body.concept-khmer-foil-embossed .font-khmer-serif {
 
 @media (max-width: 520px) {
   .khmer-stationery-card {
-    border-width: 56px !important;
-    padding: 8px 6px !important;
+    --card-frame-w: clamp(64px, 18.5vw, 82px);
+    padding: 6px 4px !important;
   }
 }
 
 @media (max-width: 390px) {
   .khmer-stationery-card {
-    border-width: 46px !important;
-    padding: 6px 4px !important;
+    --card-frame-w: clamp(58px, 17.5vw, 68px);
+    padding: 4px 2px !important;
   }
 }
 
@@ -4428,6 +4429,7 @@ body.concept-khmer-foil-embossed #app-preloader.khmer-loader-overlay.loaded {
 }
 
 .khmer-loader-card {
+  --card-frame-w: clamp(68px, 18.5vw, 112px);
   width: 100%;
   max-width: min(680px, max(580px, 74dvh), 100vw);
   height: 100%;
@@ -4437,18 +4439,18 @@ body.concept-khmer-foil-embossed #app-preloader.khmer-loader-overlay.loaded {
   justify-content: center;
   background-color: #F3ECE0;
   background-image: url('/assets/loading/bg-woven-center.webp');
-  background-size: 420px auto;
+  background-size: calc(var(--card-frame-w) * 1.2) calc(var(--card-frame-w) * 1.0095);
   background-repeat: repeat;
-  background-position: center;
+  background-position: top left;
   background-origin: padding-box;
   background-clip: padding-box;
   border-style: solid;
   border-color: transparent;
-  border-width: 82px;
+  border-width: var(--card-frame-w);
   border-image-source: url('/assets/loading/bg-card-frame.webp');
   border-image-slice: 214 210 214 210;
-  border-image-repeat: round;
-  padding: 12px;
+  border-image-repeat: stretch round;
+  padding: 10px 8px;
   box-sizing: border-box;
   box-shadow: 0 22px 54px rgba(59, 23, 18, 0.16);
 }
@@ -4458,17 +4460,17 @@ body.concept-khmer-foil-embossed #app-preloader.khmer-loader-overlay.loaded {
     padding: 6px;
   }
   .khmer-loader-card {
+    --card-frame-w: clamp(64px, 18.5vw, 82px);
     max-width: 100%;
     max-height: calc(100dvh - 12px);
-    border-width: 54px;
-    padding: 8px;
+    padding: 6px 4px;
   }
 }
 
 @media (max-width: 390px) {
   .khmer-loader-card {
-    border-width: 46px;
-    padding: 6px;
+    --card-frame-w: clamp(58px, 17.5vw, 68px);
+    padding: 4px 2px;
   }
 }
 
