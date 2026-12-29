@@ -2900,10 +2900,14 @@ body.concept-khmer-foil-embossed h1,
 body.concept-khmer-foil-embossed h2,
 body.concept-khmer-foil-embossed h3,
 body.concept-khmer-foil-embossed .couple-names-khmer {
-  background: linear-gradient(135deg, #A63A28 0%, #8B241A 52%, #6E1811 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent !important;
+  background: none !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  color: #8B241A !important;
+  text-shadow: 0 1px 0 rgba(255, 248, 232, 0.72);
+  line-height: 1.85 !important;
+  padding-block: 0.14em;
+  overflow: visible !important;
 }
 body.concept-khmer-foil-embossed #khmer-envelope-guest-box,
 body.concept-khmer-foil-embossed #main-guest-invitation-banner {
@@ -4068,12 +4072,26 @@ body.concept-khmer-foil-embossed #app-preloader {
   background-position: center !important;
 }
 
-/* Metallic Burgundy-Copper Foil Text Sheen */
+/* Deep Burgundy-Copper Foil Ink (No background-clip:text so Khmer vowels & subscripts never clip!) */
 .khmer-foil-ink {
-  background: linear-gradient(135deg, #A63A28 0%, #8B241A 52%, #6E1811 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent !important;
+  background: none !important;
+  -webkit-background-clip: border-box !important;
+  background-clip: border-box !important;
+  color: #8B241A !important;
+  text-shadow: 0 1px 0 rgba(255, 248, 232, 0.72);
+  line-height: 1.85 !important;
+  padding-block: 0.12em;
+  overflow: visible !important;
+}
+
+body.concept-khmer-foil-embossed .font-khmer-title {
+  line-height: 1.85 !important;
+  padding-block: 0.08em;
+  overflow: visible !important;
+}
+
+body.concept-khmer-foil-embossed .font-khmer-serif {
+  line-height: 1.95 !important;
 }
 
 /* Exact Printed Blank Card Template Surface — 9-Slice border-image (ZERO stretching at any height!) */
