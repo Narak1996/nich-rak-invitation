@@ -58,17 +58,95 @@
   <link rel="preload" as="image" href="/assets/cover/couple-names-lockup.png">
   <link rel="preload" as="image" href="/assets/cover/guest-name-box.png">
 
+  <!-- Critical inline CSS: tiny instant placeholder shown until loader background & components are ready -->
+  <style id="critical-loader-css">
+    #app-preloader-lite{position:fixed;inset:0;z-index:2600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#EFE7D8;transition:opacity .35s ease,visibility .35s ease}
+    #app-preloader-lite.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
+    #app-preloader-lite .lite-ring{width:34px;height:34px;border-radius:50%;border:3px solid rgba(139,36,26,.16);border-top-color:#8B241A;animation:liteSpin .8s linear infinite}
+    #app-preloader-lite .lite-text{font:600 11px/1.6 Georgia,'Times New Roman',serif;letter-spacing:.22em;color:#8C5332}
+    @keyframes liteSpin{to{transform:rotate(360deg)}}
+    #app-preloader .khmer-loader-card{opacity:0;transition:opacity .45s ease}
+    #app-preloader.assets-ready .khmer-loader-card{opacity:1}
+    @media (prefers-reduced-motion:reduce){#app-preloader-lite .lite-ring{animation-duration:1.6s}}
+  </style>
+
   <!-- Custom Stylesheet -->
-  <link rel="stylesheet" href="/css/style.css?v=20261229_khmer_cover_v6">
+  <link id="main-stylesheet" rel="stylesheet" href="/css/style.css?v=20261229_khmer_lite_v9">
 
   <script>
     if ('scrollRestoration' in history) {
       history.scrollRestoration = 'manual';
     }
     window.scrollTo(0, 0);
+
+    // Track loader background + components (and main stylesheet) so the full loader only appears once ready
+    (function () {
+      function waitImages(urls, timeoutMs) {
+        return new Promise(function (resolve) {
+          var pending = urls.length, done = false;
+          function finish() { if (!done) { done = true; resolve(); } }
+          function tick() { if (--pending <= 0) finish(); }
+          urls.forEach(function (u) {
+            var img = new Image();
+            img.onload = tick;
+            img.onerror = tick;
+            img.src = u;
+          });
+          setTimeout(finish, timeoutMs);
+        });
+      }
+      var cssReady = new Promise(function (resolve) {
+        var link = document.getElementById('main-stylesheet');
+        if (!link || link.sheet) return resolve();
+        link.addEventListener('load', resolve);
+        link.addEventListener('error', resolve);
+        setTimeout(resolve, 5000);
+      });
+      window.__loaderAssetsReady = Promise.all([
+        cssReady,
+        waitImages([
+          '/assets/loading/bg-card-frame.webp',
+          '/assets/loading/bg-woven-center.webp',
+          '/assets/loading/crest-lotus.png',
+          '/assets/loading/progress-bar-frame.png',
+          '/assets/loading/progress-lotus-finial.png',
+          '/assets/loading/progress-fill-pattern.webp'
+        ], 5000)
+      ]);
+      window.__coverAssetsReady = waitImages([
+        '/assets/cover/header-title-lockup.png',
+        '/assets/cover/couple-names-lockup.png',
+        '/assets/cover/guest-name-box.png'
+      ], 6000);
+
+      function revealFullLoader() {
+        requestAnimationFrame(function () {
+          var full = document.getElementById('app-preloader');
+          var lite = document.getElementById('app-preloader-lite');
+          if (full) full.classList.add('assets-ready');
+          if (lite) {
+            lite.classList.add('is-hidden');
+            setTimeout(function () { if (lite.parentNode) lite.parentNode.removeChild(lite); }, 450);
+          }
+        });
+      }
+      window.__loaderAssetsReady.then(function () {
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', revealFullLoader, { once: true });
+        } else {
+          revealFullLoader();
+        }
+      });
+    })();
   </script>
 </head>
 <body class="khmer-printed-body min-h-screen relative">
+
+  <!-- Tiny instant placeholder (inline CSS only, no images) shown until loader assets finish loading -->
+  <div id="app-preloader-lite" role="status" aria-label="Loading">
+    <div class="lite-ring" aria-hidden="true"></div>
+    <div class="lite-text">LOADING</div>
+  </div>
 
   <div id="wedding-bg-layer" aria-hidden="true"></div>
   <div id="scroll-progress-bar" aria-hidden="true"></div>
@@ -669,6 +747,6 @@
   </div>
 
   <!-- Main Invitation Logic -->
-  <script src="/js/invitation.js?v=20261229_khmer_nocd_v8" defer></script>
+  <script src="/js/invitation.js?v=20261229_khmer_lite_v9" defer></script>
 </body>
 </html>

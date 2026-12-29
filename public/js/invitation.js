@@ -227,7 +227,9 @@ function toKhmerNumber(val) {
 
 const PRELOADER_MIN_DISPLAY_MS = 2200;
 const PRELOADER_HOLD_AT_100_MS = 300;
-const preloaderStartTime = performance.now();
+let preloaderStartTime = performance.now();
+const loaderAssetsReady = window.__loaderAssetsReady || Promise.resolve();
+const coverAssetsReady = window.__coverAssetsReady || Promise.resolve();
 let preloaderProgressRaf = null;
 let preloaderCurrentPct = 0;
 let preloaderExiting = false;
@@ -245,8 +247,9 @@ function setPreloaderProgressUI(pct) {
   if (finialEl) finialEl.style.left = `${clamped}%`;
 }
 
-// Smoothly animate 0% -> 94% while fonts & invitation assets hydrate
-(function startPreloaderProgressTick() {
+// Smoothly animate 0% -> 94% once the full loader (background & components) is visible
+loaderAssetsReady.then(function startPreloaderProgressTick() {
+  preloaderStartTime = performance.now();
   const step = () => {
     if (preloaderExiting) return;
     const elapsed = performance.now() - preloaderStartTime;
@@ -261,7 +264,7 @@ function setPreloaderProgressUI(pct) {
     }
   };
   preloaderProgressRaf = requestAnimationFrame(step);
-})();
+});
 
 // Wait for fonts + minimum duration, complete to 100%, hold 300ms, then smoothly reveal hero
 function hidePreloader(immediate = false) {
@@ -272,7 +275,8 @@ function hidePreloader(immediate = false) {
     ? Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 1500))])
     : Promise.resolve();
 
-  fontsReady.then(() => {
+  // Wait for loader assets, fonts and cover images so Card 1 never appears half-loaded
+  Promise.all([loaderAssetsReady, fontsReady, coverAssetsReady]).then(() => {
     if (!preloader || preloaderExiting) return;
     const elapsed = performance.now() - preloaderStartTime;
     const remaining = immediate ? 0 : Math.max(0, PRELOADER_MIN_DISPLAY_MS - elapsed);
