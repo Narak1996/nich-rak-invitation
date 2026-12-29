@@ -1011,8 +1011,10 @@ function renderAll() {
   }
 
   // Date and Venue with Khmer Numerals
-  document.getElementById('event-date-solar').textContent = isKh ? toKhmerNumber(w.date_solar_kh) : w.date_solar_en;
-  document.getElementById('event-date-lunar').textContent = isKh ? toKhmerNumber(w.date_lunar_kh) : w.date_lunar_en;
+  const solarEl = document.getElementById('event-date-solar');
+  if (solarEl) solarEl.textContent = isKh ? toKhmerNumber(w.date_solar_kh) : w.date_solar_en;
+  const lunarEl = document.getElementById('event-date-lunar');
+  if (lunarEl) lunarEl.textContent = isKh ? toKhmerNumber(w.date_lunar_kh) : w.date_lunar_en;
   document.getElementById('venue-name').textContent = isKh ? toKhmerNumber(w.venue_name_kh) : w.venue_name_en;
   document.getElementById('venue-address').textContent = isKh ? toKhmerNumber(w.venue_address_kh) : w.venue_address_en;
   const mapsBtn = document.getElementById('btn-google-maps');

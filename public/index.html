@@ -523,8 +523,18 @@
         <path d="M130 4 L135 11 L130 18 L125 11 Z" fill="#8B241A"/>
       </svg>
 
-      <!-- Minimalist Terracotta Line-Art Route Map (Modeled directly on Printed Map Card) -->
-      <div class="khmer-route-map-wrap my-4 p-3 rounded-xl border border-[#C8A57E]/55 bg-[#F3ECE0]/60">
+      <!-- Dynamic Venue Details -->
+      <div class="my-3 space-y-1">
+        <h4 id="venue-name" class="font-khmer-title text-sm font-bold text-[#8B241A]">
+          គេហដ្ឋានខាងស្រី (ភូមិថ្នល់)
+        </h4>
+        <p id="venue-address" class="text-xs text-[#3B1712] font-khmer-serif">
+          ភូមិថ្នល់ ឃុំល្វែងឫស្សី ស្រុកជីក្រែង ខេត្តសៀមរាប
+        </p>
+      </div>
+
+      <!-- Minimalist Terracotta Line-Art Route Map (Directly above Google Map) -->
+      <div class="khmer-route-map-wrap mt-4 mb-3 p-3 rounded-xl border border-[#C8A57E]/55 bg-[#F3ECE0]/60">
         <svg viewBox="0 0 420 235" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ផែនទីផ្លូវទៅផ្ទះការ ភូមិថ្នល់ ឃុំល្វែងឫស្សី">
           <!-- House icon (ផ្ទះការ) -->
           <text x="242" y="24" text-anchor="middle" fill="#8B241A" font-family="'Moul', serif" font-size="13">ផ្ទះការ</text>
@@ -565,22 +575,6 @@
           <path d="M304 195 V203 M300 199 H308" stroke="#8B241A" stroke-width="1.8"/>
           <text x="304" y="224" text-anchor="middle" fill="#8B241A" font-family="'Battambang', serif" font-size="11.5" font-weight="700">មន្ទីរពេទ្យ</text>
         </svg>
-      </div>
-
-      <!-- Dynamic Date & Venue Details -->
-      <div class="my-4 space-y-1">
-        <p id="event-date-solar" class="text-sm font-bold text-[#8B241A] font-khmer-title">
-          ថ្ងៃអាទិត្យ ទី២៤ ខែមករា ឆ្នាំ២០២៧
-        </p>
-        <p id="event-date-lunar" class="text-xs text-[#3B1712] font-khmer-serif">
-          ត្រូវនឹងថ្ងៃ ២រោច ខែបុស្ស ឆ្នាំមមី អដ្ឋស័ក ព.ស. ២៥៧០
-        </p>
-        <h4 id="venue-name" class="font-khmer-title text-sm font-bold text-[#8B241A] pt-2">
-          គេហដ្ឋានខាងស្រី (ភូមិថ្នល់)
-        </h4>
-        <p id="venue-address" class="text-xs text-[#3B1712] font-khmer-serif">
-          ភូមិថ្នល់ ឃុំល្វែងឫស្សី ស្រុកជីក្រែង ខេត្តសៀមរាប
-        </p>
       </div>
 
       <!-- Embedded Google Map (Direct Display) -->
@@ -780,6 +774,6 @@
   </div>
 
   <!-- Main Invitation Logic -->
-  <script src="/js/invitation.js?v=20261229_khmer_wishpage_v26" defer></script>
+  <script src="/js/invitation.js?v=20261229_khmer_venue_v27" defer></script>
 </body>
 </html>
