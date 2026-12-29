@@ -226,11 +226,40 @@
     startLoop();
   };
 
-  // Global listener for Click / Tap blossom trigger
+  // Track active scroll so canvas FX never competes with 60fps scrolling
+  let isScrolling = false;
+  let scrollEndTimer = null;
+  window.addEventListener('scroll', () => {
+    isScrolling = true;
+    clearTimeout(scrollEndTimer);
+    scrollEndTimer = setTimeout(() => { isScrolling = false; }, 160);
+  }, { passive: true });
+
+  // Global listener for Click / Tap blossom trigger (distinguish touch tap from touch scroll)
+  let touchStartX = 0;
+  let touchStartY = 0;
+  let touchStartTime = 0;
+
   window.addEventListener('pointerdown', (e) => {
-    // Only trigger on primary button (left click or touch tap)
     if (e.button !== undefined && e.button !== 0) return;
+    if (e.pointerType === 'touch') {
+      touchStartX = e.clientX;
+      touchStartY = e.clientY;
+      touchStartTime = performance.now();
+      return;
+    }
     window.triggerBlossomEffect(e.clientX, e.clientY);
+  }, { passive: true });
+
+  window.addEventListener('pointerup', (e) => {
+    if (e.pointerType !== 'touch' || isScrolling) return;
+    const dx = e.clientX - touchStartX;
+    const dy = e.clientY - touchStartY;
+    const dt = performance.now() - touchStartTime;
+    // Only bloom on genuine tap (<10px movement, <350ms), never during scroll swipes
+    if (dx * dx + dy * dy < 100 && dt < 350) {
+      window.triggerBlossomEffect(e.clientX, e.clientY);
+    }
   }, { passive: true });
 
 
@@ -240,16 +269,16 @@
   let lastMouseMoveTime = 0;
 
   window.addEventListener('pointermove', (e) => {
-    // Only process mouse or pen movements (touch has touchmove handler)
-    if (e.pointerType === 'touch') return;
+    // Only process mouse or pen movements, and skip while scrolling for silky 60fps scroll
+    if (e.pointerType === 'touch' || isScrolling) return;
 
     const now = performance.now();
     const dx = e.clientX - lastMouseX;
     const dy = e.clientY - lastMouseY;
     const dist = Math.sqrt(dx * dx + dy * dy);
 
-    // Spawn trail if cursor moved at least 14px and at least 30ms passed
-    if (dist >= 14 && now - lastMouseMoveTime > 30) {
+    // Spawn trail if cursor moved at least 18px and at least 45ms passed
+    if (dist >= 18 && now - lastMouseMoveTime > 45) {
       lastMouseX = e.clientX;
       lastMouseY = e.clientY;
       lastMouseMoveTime = now;
@@ -301,47 +330,7 @@
     }
   }, { passive: true });
 
-
-  // ================= 3. PHONE TOUCH & SCROLL TRAIL (MOBILE & TOUCH) =================
-  // A. Finger drag trail on touch screens
-  let lastTouchX = -100;
-  let lastTouchY = -100;
-
-  window.addEventListener('touchmove', (e) => {
-    if (!e.touches || e.touches.length === 0) return;
-    const touch = e.touches[0];
-    const dx = touch.clientX - lastTouchX;
-    const dy = touch.clientY - lastTouchY;
-    const dist = Math.sqrt(dx * dx + dy * dy);
-
-    if (dist > 18) {
-      lastTouchX = touch.clientX;
-      lastTouchY = touch.clientY;
-
-      const color = BLOSSOM_PALETTES[Math.floor(Math.random() * BLOSSOM_PALETTES.length)];
-      particles.push({
-        type: 'trail_petal',
-        x: touch.clientX + (Math.random() - 0.5) * 16,
-        y: touch.clientY + (Math.random() - 0.5) * 16,
-        vx: (Math.random() - 0.5) * 1.2,
-        vy: (Math.random() - 0.5) * 1.2,
-        size: Math.random() * 6 + 8,
-        scale: 0.2,
-        maxScale: 1.0,
-        rotation: Math.random() * Math.PI * 2,
-        rotSpeed: (Math.random() - 0.5) * 0.06,
-        wobble: Math.random() * Math.PI * 2,
-        wobbleSpeed: 0.06,
-        alpha: 0.85,
-        decay: 0.024,
-        color: color
-      });
-
-      startLoop();
-    }
-  }, { passive: true });
-
-  // B. Scroll trail removed per user request to eliminate falling/scrolling objects
+  // Touch-drag and scroll trails intentionally disabled so vertical scrolling stays 60fps smooth
 
 
   // ================= MAIN CANVAS RENDER LOOP (60FPS) =================

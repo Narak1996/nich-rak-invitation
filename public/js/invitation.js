@@ -562,6 +562,7 @@ function applyThemeConfig() {
 
   document.body.className = [
     'wedding-bg-pattern',
+    'has-bg-layer',
     'min-h-screen',
     'relative',
     'theme-configured',
@@ -622,25 +623,31 @@ function initConceptSignatureEffects(concept) {
     return;
   }
 
-  // 2. Parallax Depth Concept: Multi-Layer Scroll Parallax (scoped to avoid full-document :root style thrashing)
+  // 2. Parallax Depth Concept: Compositor-only transform on isolated #wedding-bg-layer (0 RecalcStyle on scroll)
   if (concept === 'parallax') {
     let rafId = null;
     let lastBgPx = null;
+    const bgLayer = document.getElementById('wedding-bg-layer');
     const portraitCards = Array.from(document.querySelectorAll('.cover-portrait-card'));
+    let cachedVh = window.innerHeight || 800;
+    const onResize = () => { cachedVh = window.innerHeight || 800; };
+    window.addEventListener('resize', onResize, { passive: true });
+
     const onScroll = () => {
       if (rafId) return;
       rafId = requestAnimationFrame(() => {
         rafId = null;
         const y = window.scrollY || window.pageYOffset || 0;
-        const bgOffset = Math.round(Math.max(-140, Math.min(140, -(y * 0.12))));
-        if (bgOffset !== lastBgPx) {
+        const bgOffset = Math.round(Math.max(-120, Math.min(120, -(y * 0.1))));
+        if (bgLayer && bgOffset !== lastBgPx) {
           lastBgPx = bgOffset;
-          document.body.style.setProperty('--parallax-bg-y', `${bgOffset}px`);
+          bgLayer.style.transform = `translate3d(0, ${bgOffset}px, 0) scale(1.06)`;
         }
-        if (y < window.innerHeight * 1.25 && portraitCards.length) {
-          const cardOffset = Math.max(-10, Math.min(10, (y * 0.025) % 10 - 5));
-          const cardVal = `${cardOffset.toFixed(1)}px`;
-          portraitCards.forEach(c => c.style.setProperty('--parallax-card-y', cardVal));
+        if (y < cachedVh * 1.15 && portraitCards.length) {
+          const cardOffset = (Math.max(-8, Math.min(8, (y * 0.02) % 8 - 4))).toFixed(1);
+          for (let i = 0; i < portraitCards.length; i++) {
+            portraitCards[i].style.transform = `translate3d(0, ${cardOffset}px, 0)`;
+          }
         }
       });
     };
@@ -648,9 +655,10 @@ function initConceptSignatureEffects(concept) {
     onScroll();
     conceptFxCleanup = () => {
       window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onResize);
       if (rafId) cancelAnimationFrame(rafId);
-      document.body.style.removeProperty('--parallax-bg-y');
-      portraitCards.forEach(c => c.style.removeProperty('--parallax-card-y'));
+      if (bgLayer) bgLayer.style.transform = '';
+      portraitCards.forEach(c => { c.style.transform = ''; });
     };
   }
 }
@@ -2725,9 +2733,17 @@ function initBottomNavScrollSpy() {
   let scrollTicking = false;
   const progressBar = document.getElementById('scroll-progress-bar');
 
-  // Cache section top offsets to avoid forced layout reflow on every scroll tick
+  // Cache section top offsets & document height to avoid forced layout reflow on scroll
   let cachedSectionOffsets = [];
+  let cachedDocHeight = 1;
+  let cachedViewportW = window.innerWidth || 430;
+  let lastActiveId = null;
+  let lastProgressActive = false;
+  let lastDockHidden = null;
+
   const updateSectionCache = () => {
+    cachedViewportW = window.innerWidth || 430;
+    cachedDocHeight = Math.max(1, document.documentElement.scrollHeight - (window.innerHeight || 800));
     cachedSectionOffsets = sections.map(s => {
       const el = document.getElementById(s.id);
       return { id: s.id, nav: s.nav, top: el ? el.offsetTop : Infinity };
@@ -2736,44 +2752,62 @@ function initBottomNavScrollSpy() {
   updateSectionCache();
   window.addEventListener('resize', updateSectionCache, { passive: true });
   window.addEventListener('load', updateSectionCache, { passive: true });
+  if ('ResizeObserver' in window) {
+    let roTimer = null;
+    const ro = new ResizeObserver(() => {
+      clearTimeout(roTimer);
+      roTimer = setTimeout(updateSectionCache, 180);
+    });
+    ro.observe(document.body);
+  }
 
   // Initially hide dock if page starts at top full-screen cover view
   if (dock && (window.pageYOffset || document.documentElement.scrollTop) < 80) {
     dock.classList.add('dock-hidden');
+    lastDockHidden = true;
   }
+
+  const setDockHidden = (hidden) => {
+    if (!dock || hidden === lastDockHidden) return;
+    lastDockHidden = hidden;
+    dock.classList.toggle('dock-hidden', hidden);
+  };
 
   const handleScrollFrame = () => {
     scrollTicking = false;
-    const currentScrollY = window.pageYOffset || document.documentElement.scrollTop;
+    const currentScrollY = window.scrollY || window.pageYOffset || 0;
 
-    // Update top scroll progress shimmer bar
+    // Update top scroll progress shimmer bar (compositor-only transform, zero layout reads)
     if (progressBar) {
-      const docHeight = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      const pct = Math.min(1, Math.max(0, currentScrollY / docHeight));
-      progressBar.style.transform = `scaleX(${pct})`;
-      progressBar.classList.toggle('is-active', currentScrollY > 40);
+      const pct = Math.min(1, Math.max(0, currentScrollY / cachedDocHeight));
+      progressBar.style.transform = `scaleX(${pct.toFixed(4)})`;
+      const wantActive = currentScrollY > 40;
+      if (wantActive !== lastProgressActive) {
+        lastProgressActive = wantActive;
+        progressBar.classList.toggle('is-active', wantActive);
+      }
     }
 
     // Full-screen cover clean view vs mobile scroll auto-hide
     if (dock) {
       if (currentScrollY < 80) {
-        dock.classList.add('dock-hidden');
-      } else if (window.innerWidth <= 640) {
+        setDockHidden(true);
+      } else if (cachedViewportW <= 640) {
         const scrollDiff = currentScrollY - lastScrollY;
         if (scrollDiff > 12 && currentScrollY > 250) {
-          dock.classList.add('dock-hidden');
+          setDockHidden(true);
         } else if (scrollDiff < -6) {
-          dock.classList.remove('dock-hidden');
+          setDockHidden(false);
         }
 
         clearTimeout(dockHideTimeout);
         dockHideTimeout = setTimeout(() => {
-          if ((window.pageYOffset || document.documentElement.scrollTop) >= 80) {
-            dock.classList.remove('dock-hidden');
+          if ((window.scrollY || window.pageYOffset || 0) >= 80) {
+            setDockHidden(false);
           }
         }, 1400);
       } else {
-        dock.classList.remove('dock-hidden');
+        setDockHidden(false);
       }
     }
 
@@ -2785,13 +2819,13 @@ function initBottomNavScrollSpy() {
       }
     }
 
-    for (let i = 0; i < cachedSectionOffsets.length; i++) {
-      const s = cachedSectionOffsets[i];
-      if (!s.nav) continue;
-      if (s.id === currentId) {
-        s.nav.classList.add('active-nav-tab');
-      } else {
-        s.nav.classList.remove('active-nav-tab');
+    // Only touch nav DOM when active section actually changes
+    if (currentId !== lastActiveId) {
+      lastActiveId = currentId;
+      for (let i = 0; i < cachedSectionOffsets.length; i++) {
+        const s = cachedSectionOffsets[i];
+        if (!s.nav) continue;
+        s.nav.classList.toggle('active-nav-tab', s.id === currentId);
       }
     }
 
@@ -2843,11 +2877,7 @@ function initScrollReveal() {
     scrollRevealObserver = new IntersectionObserver((entries, observer) => {
       entries.forEach(entry => {
         if (entry.isIntersecting) {
-          // Re-apply staggers for dynamically rendered children (agenda, wishes, gallery)
-          prepareRevealStaggers();
-          requestAnimationFrame(() => {
-            entry.target.classList.add('is-visible');
-          });
+          entry.target.classList.add('is-visible');
           observer.unobserve(entry.target);
         }
       });

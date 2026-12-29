@@ -375,8 +375,7 @@ h4.font-khmer-title {
   display: flex;
   align-items: center;
   gap: 8px;
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(10px);
+  background: rgba(255, 255, 255, 0.96);
   padding: 6px 14px;
   border-radius: 999px;
   box-shadow: 0 4px 15px rgba(78, 50, 39, 0.12);
@@ -652,9 +651,9 @@ body.theme-royal-midnight .agenda-icon-medallion {
   justify-content: center !important;
   gap: 6px !important;
   padding: 8px 16px !important;
-  background: rgba(255, 255, 255, 0.94) !important;
-  backdrop-filter: blur(8px) !important;
-  -webkit-backdrop-filter: blur(8px) !important;
+  background: rgba(255, 255, 255, 0.96) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
   border: 1.5px solid rgba(255, 255, 255, 0.95) !important;
   border-radius: 999px !important;
   box-shadow: 0 16px 40px rgba(27, 67, 50, 0.18), 0 0 0 1px rgba(78, 125, 99, 0.15) inset !important;
@@ -800,9 +799,7 @@ body.theme-khmer-traditional .bottom-nav-item.active-nav-tab {
 .ornate-border-box {
   position: relative;
   border: 1px solid var(--border-gold);
-  background: rgba(255, 253, 248, 0.30);
-  backdrop-filter: blur(2px);
-  -webkit-backdrop-filter: blur(2px);
+  background: rgba(255, 253, 248, 0.85);
   border-radius: 16px;
   box-shadow: 0 10px 30px rgba(78, 50, 39, 0.05);
 }
@@ -1250,34 +1247,30 @@ body {
 .reveal-on-scroll,
 .cute-pastel-card.reveal-on-scroll {
   opacity: 0;
-  transform: translate3d(0, 32px, 0) scale(0.975);
+  transform: translate3d(0, 16px, 0);
   transition:
-    opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.95s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.4s ease,
-    background-color 0.4s ease !important;
-  will-change: opacity, transform;
+    opacity 0.45s ease-out,
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 
 .reveal-on-scroll.is-visible,
 .cute-pastel-card.reveal-on-scroll.is-visible {
   opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1);
-  will-change: auto;
+  transform: translate3d(0, 0, 0);
 }
 
 /* Staggered child reveal inside revealed sections */
 .reveal-on-scroll .reveal-stagger {
   opacity: 0;
-  transform: translate3d(0, 20px, 0) scale(0.985);
+  transform: translate3d(0, 12px, 0);
   transition:
-    opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.78s cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 0.38s ease-out,
+    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
   transition-delay: var(--reveal-delay, 0ms);
 }
 .reveal-on-scroll.is-visible .reveal-stagger {
   opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1);
+  transform: translate3d(0, 0, 0);
 }
 
 /* Stagger delays for child items */
@@ -2070,8 +2063,6 @@ body.theme-khmer-traditional #envelope-screen {
   padding: 30px 24px;
   position: relative;
   transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease;
-  content-visibility: auto;
-  contain-intrinsic-size: auto 520px;
 }
 
 .cute-pastel-card:hover {
@@ -2082,11 +2073,14 @@ body.theme-khmer-traditional #envelope-screen {
     0 1px 0 0 rgba(255, 255, 255, 1) inset !important;
 }
 
-/* Pause CSS animations inside off-screen sections to save GPU/CPU memory */
-.perf-offscreen,
-.perf-offscreen *,
-.perf-offscreen *::before,
-.perf-offscreen *::after {
+/* Pause only specific animated elements inside off-screen sections (avoids universal * RecalcStyle) */
+.perf-offscreen .agenda-icon-medallion,
+.perf-offscreen .agenda-icon-medallion::before,
+.perf-offscreen .khmer-agenda-icon,
+.perf-offscreen .gallery-slide-img,
+.perf-offscreen .gallery-progress-fill,
+.perf-offscreen .opening-rings-float,
+.perf-offscreen .opening-ring-glint {
   animation-play-state: paused !important;
 }
 
@@ -2533,13 +2527,14 @@ body.bg-style-minimal-marble.wedding-bg-pattern {
   background-repeat: repeat !important;
 }
 
-/* --- Dedicated Background Layer (Supports Opacity, Blur, Size, Position, Repeat, Attachment) --- */
+/* --- Dedicated Background Layer (Isolated sibling for zero-RecalcStyle 60fps parallax) --- */
 body.theme-configured.wedding-bg-pattern {
   background-color: var(--theme-bg) !important;
   position: relative;
   isolation: isolate;
 }
-body.theme-configured.wedding-bg-pattern::before {
+body.theme-configured.wedding-bg-pattern::before,
+body.theme-configured.wedding-bg-pattern #wedding-bg-layer {
   content: '';
   position: fixed;
   inset: 0;
@@ -2551,14 +2546,19 @@ body.theme-configured.wedding-bg-pattern::before {
   background-repeat: var(--theme-bg-repeat, repeat);
   background-size: var(--theme-bg-size, auto);
   background-image: var(--theme-bg-image, none);
-  transition: opacity 0.35s ease, filter 0.35s ease;
+  contain: strict;
 }
-body.bg-attach-scroll.wedding-bg-pattern::before {
+body.has-bg-layer.wedding-bg-pattern::before {
+  display: none !important;
+  content: none !important;
+}
+body.bg-attach-scroll.wedding-bg-pattern::before,
+body.bg-attach-scroll.wedding-bg-pattern #wedding-bg-layer {
   position: absolute !important;
   inset: 0 !important;
 }
 
-/* Override image-based styles so ::before renders them with full opacity & blur controls */
+/* Override image-based styles so ::before / #wedding-bg-layer renders them cleanly */
 body.bg-style-khmer-silk.wedding-bg-pattern,
 body.bg-style-chinese-silk.wedding-bg-pattern,
 body.bg-style-custom-image.wedding-bg-pattern,
@@ -2576,34 +2576,47 @@ body.bg-style-minimal-marble.wedding-bg-pattern {
 }
 body.bg-style-khmer-silk.wedding-bg-pattern::before,
 body.bg-style-custom-image.wedding-bg-pattern::before,
-body.bg-style-watercolor-wash.wedding-bg-pattern::before {
+body.bg-style-watercolor-wash.wedding-bg-pattern::before,
+body.bg-style-khmer-silk.wedding-bg-pattern #wedding-bg-layer,
+body.bg-style-custom-image.wedding-bg-pattern #wedding-bg-layer,
+body.bg-style-watercolor-wash.wedding-bg-pattern #wedding-bg-layer {
   background-size: var(--theme-bg-size, cover);
   background-repeat: var(--theme-bg-repeat, no-repeat);
 }
-body.bg-style-chinese-silk.wedding-bg-pattern::before {
+body.bg-style-chinese-silk.wedding-bg-pattern::before,
+body.bg-style-chinese-silk.wedding-bg-pattern #wedding-bg-layer {
   background-size: var(--theme-bg-size, 260px auto);
 }
 body.bg-style-khmer-kbach-gold.wedding-bg-pattern::before,
-body.bg-style-damask-brocade.wedding-bg-pattern::before {
+body.bg-style-damask-brocade.wedding-bg-pattern::before,
+body.bg-style-khmer-kbach-gold.wedding-bg-pattern #wedding-bg-layer,
+body.bg-style-damask-brocade.wedding-bg-pattern #wedding-bg-layer {
   background-size: var(--theme-bg-size, 160px 160px);
 }
-body.bg-style-angkor-lotus.wedding-bg-pattern::before {
+body.bg-style-angkor-lotus.wedding-bg-pattern::before,
+body.bg-style-angkor-lotus.wedding-bg-pattern #wedding-bg-layer {
   background-size: var(--theme-bg-size, 180px 180px);
 }
 body.bg-style-botanical-leaves.wedding-bg-pattern::before,
-body.bg-style-starry-constellation.wedding-bg-pattern::before {
+body.bg-style-starry-constellation.wedding-bg-pattern::before,
+body.bg-style-botanical-leaves.wedding-bg-pattern #wedding-bg-layer,
+body.bg-style-starry-constellation.wedding-bg-pattern #wedding-bg-layer {
   background-size: var(--theme-bg-size, 220px 220px);
 }
-body.bg-style-sakura-blossom.wedding-bg-pattern::before {
+body.bg-style-sakura-blossom.wedding-bg-pattern::before,
+body.bg-style-sakura-blossom.wedding-bg-pattern #wedding-bg-layer {
   background-size: var(--theme-bg-size, 200px 200px);
 }
-body.bg-style-art-deco-arch.wedding-bg-pattern::before {
+body.bg-style-art-deco-arch.wedding-bg-pattern::before,
+body.bg-style-art-deco-arch.wedding-bg-pattern #wedding-bg-layer {
   background-size: var(--theme-bg-size, 120px 120px);
 }
-body.bg-style-champagne-bokeh.wedding-bg-pattern::before {
+body.bg-style-champagne-bokeh.wedding-bg-pattern::before,
+body.bg-style-champagne-bokeh.wedding-bg-pattern #wedding-bg-layer {
   background-size: var(--theme-bg-size, 320px 320px);
 }
-body.bg-style-minimal-marble.wedding-bg-pattern::before {
+body.bg-style-minimal-marble.wedding-bg-pattern::before,
+body.bg-style-minimal-marble.wedding-bg-pattern #wedding-bg-layer {
   background-size: var(--theme-bg-size, 420px 420px);
 }
 
@@ -2691,8 +2704,10 @@ body.concept-3d #bottom-nav-dock {
 }
 
 /* ---------- CONCEPT 7: PARALLAX DEPTH (Multi-Layer Scroll Motion + Luminous Glass) ---------- */
-body.concept-parallax.wedding-bg-pattern::before {
-  transform: translate3d(0, var(--parallax-bg-y, 0px), 0) scale(1.08);
+body.concept-parallax.wedding-bg-pattern::before,
+body.concept-parallax.wedding-bg-pattern #wedding-bg-layer {
+  transform: translate3d(0, var(--parallax-bg-y, 0px), 0) scale(1.06);
+  will-change: transform;
 }
 body.concept-parallax .cute-pastel-card,
 body.concept-parallax #welcome-khmer.pinterest-opening-poster {
@@ -2707,8 +2722,9 @@ body.concept-parallax .cover-portrait-card {
   transition: transform 0.18s ease-out;
 }
 body.concept-parallax #bottom-nav-dock {
-  backdrop-filter: blur(8px) !important;
-  -webkit-backdrop-filter: blur(8px) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  background: rgba(255, 255, 255, 0.96) !important;
   box-shadow: 0 20px 44px -8px rgba(15, 23, 42, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.9) !important;
 }
 

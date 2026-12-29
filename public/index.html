@@ -63,7 +63,7 @@
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" defer></script>
 
   <!-- Custom Stylesheet (with cache-busting version query) -->
-  <link rel="stylesheet" href="/css/style.css?v=20261229_mem_opt">
+  <link rel="stylesheet" href="/css/style.css?v=20261229_scroll_opt">
 
   <!-- Critical Responsive Styles (Bypasses mobile browser cache) -->
   <style id="critical-responsive-overrides">
@@ -338,7 +338,10 @@
     window.scrollTo(0, 0);
   </script>
 </head>
-<body class="cute-wedding-canvas wedding-bg-pattern min-h-screen relative text-[#2C2420]">
+<body class="cute-wedding-canvas wedding-bg-pattern has-bg-layer min-h-screen relative text-[#2C2420]">
+
+  <!-- ================= ISOLATED COMPOSITOR BACKGROUND LAYER ================= -->
+  <div id="wedding-bg-layer" aria-hidden="true"></div>
 
   <!-- ================= TOP SCROLL PROGRESS SHIMMER BAR ================= -->
   <div id="scroll-progress-bar" aria-hidden="true"></div>
@@ -963,7 +966,7 @@
   </main>
 
   <!-- ================= MODERN NATURE FLOATING BOTTOM NAVIGATION DOCK ================= -->
-  <nav id="bottom-nav-dock" class="fixed bottom-3.5 left-1/2 -translate-x-1/2 z-[100] bg-white/94 backdrop-blur-md border border-[#4E7D63]/35 shadow-2xl rounded-full py-2 px-3 sm:px-4 flex items-center gap-1.5 sm:gap-2.5 transition-all duration-300 pointer-events-auto">
+  <nav id="bottom-nav-dock" class="fixed bottom-3.5 left-1/2 -translate-x-1/2 z-[100] bg-white/96 border border-[#4E7D63]/35 shadow-2xl rounded-full py-2 px-3 sm:px-4 flex items-center gap-1.5 sm:gap-2.5 transition-all duration-300 pointer-events-auto">
     <a href="#opening-cover-section" class="bottom-nav-item flex flex-col items-center justify-center rounded-full text-[10px] sm:text-xs font-bold text-[#5D544E] hover:text-[#1E4833] transition px-2 py-1" title="គម្រប (Cover)">
       <span class="bottom-nav-icon-wrap"><img src="/images/ui-icons/cover-envelope.svg" alt="" class="bottom-nav-icon"></span>
       <span class="text-[10px] sm:text-[11px] leading-tight font-bold">គម្រប</span>
@@ -1042,8 +1045,8 @@
   </div>
 
   <!-- Interactive Blossom Bloom & Fairy Trail Engine (Lazy GPU canvas) -->
-  <script src="/js/blossom-fx.js?v=20261229_mem_opt" defer></script>
+  <script src="/js/blossom-fx.js?v=20261229_scroll_opt" defer></script>
   <!-- Main Invitation Logic (Swiper & Fancybox loaded on demand) -->
-  <script src="/js/invitation.js?v=20261229_mem_opt" defer></script>
+  <script src="/js/invitation.js?v=20261229_scroll_opt" defer></script>
 </body>
 </html>
