@@ -1939,12 +1939,15 @@ function initLenisSmoothScroll() {
       wheelMultiplier: 0.95
     });
     const raf = (time) => {
-      if (lenisInstance && !document.hidden) {
-        lenisInstance.raf(time);
-      }
+    if (lenisInstance && !document.hidden) {
+      lenisInstance.raf(time);
+    }
       lenisRafId = requestAnimationFrame(raf);
     };
     lenisRafId = requestAnimationFrame(raf);
+    if (document.body.classList.contains('inv-closed')) {
+      try { lenisInstance.stop(); } catch (e) {}
+    }
   } catch (_) {
     lenisInstance = null;
   }
@@ -3046,6 +3049,110 @@ function renderThemeWelcome(themeId, w, isKh) {
   }
 }
 
+
+// =========================================================================
+// 3-PHASE INTERACTIVE "OPEN INVITATION & CURVED FLY-OUT STACK" CONTROLLER
+// =========================================================================
+let invitationOpened = false;
+
+function spawnEnvelopeSparkles() {
+  const layer = document.getElementById('envelope-sparkle-layer');
+  if (!layer) return;
+  const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (prefersReduced) return;
+
+  layer.innerHTML = '';
+  const count = 12;
+  for (let i = 0; i < count; i++) {
+    const p = document.createElement('span');
+    const isGold = i % 2 === 0;
+    p.className = `inv-burst-particle ${isGold ? 'inv-burst-gold' : 'inv-burst-burgundy'}`;
+    const spreadX = (Math.random() - 0.5) * 260;
+    const riseY = -(70 + Math.random() * 145);
+    const rot = (Math.random() - 0.5) * 320;
+    p.style.setProperty('--bx', `${Math.round(spreadX)}px`);
+    p.style.setProperty('--by', `${Math.round(riseY)}px`);
+    p.style.setProperty('--br', `${Math.round(rot)}deg`);
+    p.style.animationDelay = `${Math.round(Math.random() * 180)}ms`;
+    layer.appendChild(p);
+  }
+  setTimeout(() => { layer.innerHTML = ''; }, 1500);
+}
+
+window.openInvitationExperience = function openInvitationExperience() {
+  if (invitationOpened) return;
+  invitationOpened = true;
+
+  const coverSection = document.getElementById('opening-cover-section');
+  const contentStack = document.getElementById('invitation-content-stack');
+  const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Start background music gently on this explicit user gesture
+  if (!isAudioPlaying && !isYtMusicActive) {
+    try { playMusic(); } catch (e) {}
+  }
+
+  // Phase 2.1: Unfold 3D pointed envelope flap + sparkle burst
+  if (coverSection) coverSection.classList.add('is-opening');
+  spawnEnvelopeSparkles();
+
+  // Drop flap behind emerging cards once past 90deg
+  setTimeout(() => {
+    if (coverSection) coverSection.classList.add('flap-behind');
+  }, prefersReduced ? 50 : 250);
+
+  // Phase 2.2 & 2.3: Unlock scroll & trigger staggered curved fly-out stack
+  setTimeout(() => {
+    document.documentElement.classList.remove('inv-closed');
+    document.body.classList.remove('inv-closed');
+    document.body.classList.add('inv-opened');
+
+    if (contentStack) {
+      contentStack.classList.add('is-open');
+      // Immediately reveal Cards 1–3 so their CSS arc animation runs cleanly
+      ['ceremony-section', 'presentation-section', 'venue-section'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('revealed', 'visible', 'is-visible');
+      });
+    }
+
+    if (lenisInstance) {
+      try {
+        lenisInstance.start();
+        if (typeof lenisInstance.resize === 'function') lenisInstance.resize();
+      } catch (e) {}
+    }
+
+    // Re-init scroll reveal & StPageFlip photobook now that container width is live
+    if (typeof initScrollReveal === 'function') initScrollReveal();
+    setTimeout(() => {
+      if (typeof renderGallery === 'function' && weddingData) {
+        try { renderGallery(weddingData.gallery || []); } catch (e) {}
+      }
+      if (lenisInstance && typeof lenisInstance.resize === 'function') {
+        try { lenisInstance.resize(); } catch (e) {}
+      }
+    }, 120);
+
+    // Phase 3: Gentle auto-scroll peek so guests notice the emerged cards below
+    if (!prefersReduced) {
+      setTimeout(() => {
+        const peekTarget = 165;
+        if (lenisInstance) {
+          try {
+            lenisInstance.scrollTo(peekTarget, { duration: 0.9 });
+            return;
+          } catch (e) {}
+        }
+        try {
+          window.scrollTo({ top: peekTarget, behavior: 'smooth' });
+        } catch (e) {
+          window.scrollTo(0, peekTarget);
+        }
+      }, 960);
+    }
+  }, prefersReduced ? 60 : 320);
+};
 
 // Start lightweight HTML5 MP3 background music on user's first click (YouTube iframe mounts on explicit Open / Music click to save ~130MB RAM)
 document.addEventListener('click', function initMusicOnFirstInteraction() {

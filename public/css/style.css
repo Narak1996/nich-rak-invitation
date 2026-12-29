@@ -5010,3 +5010,296 @@ body.concept-khmer-foil-embossed #khmer-envelope-guest-box.khmer-cover-guest-box
     font-size: 11px !important;
   }
 }
+
+
+/* ==========================================================================
+   3-PHASE INTERACTIVE "OPEN INVITATION & CURVED FLY-OUT STACK" ANIMATION
+   ========================================================================== */
+html.inv-closed,
+body.inv-closed {
+  overflow: hidden !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  touch-action: manipulation;
+}
+
+body.inv-closed #bottom-nav-dock {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transform: translate3d(-50%, 26px, 0) !important;
+}
+
+#bottom-nav-dock {
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Closed Cover keeps pointer cursor & clean framing */
+body.inv-opened #welcome-khmer.khmer-cover-card {
+  cursor: default !important;
+}
+
+/* Phase 1: 3D Pointed Envelope Flap Overlay (Uses real basketweave texture, clears header lockup) */
+.khmer-envelope-flap-stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 16%;
+  min-height: 78px;
+  max-height: 116px;
+  perspective: 1200px;
+  z-index: 25;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.khmer-envelope-flap-sheet {
+  position: absolute;
+  inset: 0;
+  background-color: #EFE5D4;
+  background-image:
+    linear-gradient(180deg, rgba(139, 36, 26, 0.08) 0%, rgba(200, 165, 126, 0.06) 65%, rgba(139, 36, 26, 0.14) 100%),
+    url('/assets/loading/bg-woven-center.webp');
+  background-size: 100% 100%, 160px auto;
+  background-repeat: no-repeat, repeat;
+  clip-path: polygon(0 0, 100% 0, 50% 94%);
+  transform-origin: top center;
+  transform: rotateX(0deg);
+  transition:
+    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.55s ease;
+  filter: drop-shadow(0 8px 14px rgba(59, 23, 18, 0.16));
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  border-top: 2px solid rgba(139, 36, 26, 0.45);
+}
+
+.khmer-envelope-flap-sheet::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 10%;
+  width: 22px;
+  height: 22px;
+  transform: translateX(-50%) rotate(45deg);
+  background: radial-gradient(circle at 30% 30%, #C24E36 0%, #8B241A 68%, #5E140E 100%);
+  border: 1.5px solid #E3B673;
+  box-shadow: 0 3px 8px rgba(59, 23, 18, 0.32);
+}
+
+#opening-cover-section.is-opening .khmer-envelope-flap-sheet {
+  transform: rotateX(-165deg);
+  opacity: 0;
+}
+
+#opening-cover-section.flap-behind .khmer-envelope-flap-stage {
+  z-index: 0 !important;
+  opacity: 0;
+}
+
+/* Lightweight Gold Sparkles & Burgundy Petals Burst Layer */
+.khmer-sparkle-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 30;
+  overflow: visible;
+}
+
+.inv-burst-particle {
+  position: absolute;
+  top: 26%;
+  left: 50%;
+  border-radius: 999px;
+  pointer-events: none;
+  opacity: 0;
+  animation: khmerBurstParticle 1.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.inv-burst-gold {
+  width: 7px;
+  height: 7px;
+  background: radial-gradient(circle, #F5D99B 0%, #C98A52 100%);
+  box-shadow: 0 0 8px rgba(227, 182, 115, 0.85);
+}
+
+.inv-burst-burgundy {
+  width: 8px;
+  height: 11px;
+  border-radius: 80% 10% 80% 10%;
+  background: linear-gradient(135deg, #B84A32 0%, #8B241A 100%);
+}
+
+@keyframes khmerBurstParticle {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) scale(0.4) rotate(0deg);
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--bx, 0px), var(--by, -120px), 0) scale(1.1) rotate(var(--br, 180deg));
+  }
+}
+
+/* Pulsing Open Invitation Button */
+.khmer-open-cta-wrap {
+  margin-top: 8px;
+  transition: opacity 0.38s ease, transform 0.38s ease, max-height 0.45s ease;
+  max-height: 72px;
+  overflow: visible;
+}
+
+body.inv-opened .khmer-open-cta-wrap {
+  opacity: 0;
+  transform: translate3d(0, 8px, 0) scale(0.95);
+  pointer-events: none;
+  max-height: 0;
+  margin-top: 0;
+  overflow: hidden;
+}
+
+.khmer-open-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 24px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #A63A28 0%, #8B241A 55%, #6E1811 100%);
+  color: #FAF6ED;
+  border: 1.5px solid #E3B673;
+  box-shadow: 0 8px 20px rgba(110, 24, 17, 0.28), 0 0 0 0 rgba(139, 36, 26, 0.32);
+  font-size: clamp(12px, 3.2vw, 14px);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  animation: khmerOpenPulse 2.4s ease-in-out infinite;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.khmer-open-btn:hover {
+  transform: translateY(-2px);
+}
+
+.khmer-open-btn-sep {
+  opacity: 0.72;
+  font-size: 11px;
+}
+
+body.concept-khmer-foil-embossed #btn-open-invitation .font-en-title,
+.khmer-open-btn .font-en-title {
+  color: #FAF6ED !important;
+  font-size: clamp(10.5px, 2.7vw, 12px);
+  letter-spacing: 0.12em !important;
+  text-transform: uppercase;
+}
+
+@keyframes khmerOpenPulse {
+  0%, 100% {
+    box-shadow: 0 8px 20px rgba(110, 24, 17, 0.28), 0 0 0 0 rgba(181, 121, 71, 0.42);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 10px 24px rgba(110, 24, 17, 0.34), 0 0 0 8px rgba(181, 121, 71, 0);
+    transform: scale(1.025);
+  }
+}
+
+/* Subtle Bouncing Downward Chevron after Opening */
+.khmer-scroll-cue-indicator {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  margin-top: 6px;
+  opacity: 0;
+  transition: opacity 0.6s ease 0.55s;
+}
+
+body.inv-opened .khmer-scroll-cue-indicator {
+  display: flex;
+  opacity: 0.85;
+}
+
+.khmer-chevron-bounce {
+  font-size: 20px;
+  line-height: 0.9;
+  color: #8B241A;
+  animation: khmerChevronFloat 1.6s ease-in-out infinite;
+}
+
+@keyframes khmerChevronFloat {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, 6px, 0); }
+}
+
+/* Phase 2: Curved Fly-Out Content Stack */
+.invitation-content-stack {
+  display: none;
+  position: relative;
+  z-index: 5;
+  overflow-x: clip;
+}
+
+.invitation-content-stack.is-open {
+  display: block;
+}
+
+@keyframes khmerFlyOutArc {
+  0% {
+    opacity: 0;
+    transform: translate3d(0px, -220px, 0) scale(0.72) rotate(-4deg);
+  }
+  40% {
+    opacity: 1;
+    transform: translate3d(38px, -110px, 0) scale(0.92) rotate(3deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+  }
+}
+
+.invitation-content-stack.is-open > #ceremony-section {
+  animation: khmerFlyOutArc 0.92s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both;
+  will-change: transform, opacity;
+  position: relative;
+  z-index: 12;
+}
+
+.invitation-content-stack.is-open > #presentation-section {
+  animation: khmerFlyOutArc 0.92s cubic-bezier(0.16, 1, 0.3, 1) 0.26s both;
+  will-change: transform, opacity;
+  position: relative;
+  z-index: 11;
+}
+
+.invitation-content-stack.is-open > #venue-section {
+  animation: khmerFlyOutArc 0.92s cubic-bezier(0.16, 1, 0.3, 1) 0.40s both;
+  will-change: transform, opacity;
+  position: relative;
+  z-index: 10;
+}
+
+/* Reduced Motion Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .khmer-envelope-flap-sheet {
+    transition: opacity 0.25s ease !important;
+    transform: none !important;
+  }
+  .khmer-open-btn,
+  .khmer-chevron-bounce {
+    animation: none !important;
+  }
+  .invitation-content-stack.is-open > #ceremony-section,
+  .invitation-content-stack.is-open > #presentation-section,
+  .invitation-content-stack.is-open > #venue-section {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

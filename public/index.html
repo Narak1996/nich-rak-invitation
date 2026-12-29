@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="km" translate="no" class="notranslate">
+<html lang="km" translate="no" class="notranslate inv-closed">
 <head>
   <meta charset="UTF-8">
   <meta name="google" content="notranslate">
@@ -72,7 +72,7 @@
   </style>
 
   <!-- Custom Stylesheet -->
-  <link id="main-stylesheet" rel="stylesheet" href="/css/style.css?v=20261229_khmer_wishes_v14">
+  <link id="main-stylesheet" rel="stylesheet" href="/css/style.css?v=20261229_khmer_flyout_v16">
 
   <script>
     if ('scrollRestoration' in history) {
@@ -141,7 +141,7 @@
     })();
   </script>
 </head>
-<body translate="no" class="khmer-printed-body min-h-screen relative notranslate">
+<body translate="no" class="khmer-printed-body min-h-screen relative notranslate inv-closed">
 
   <!-- Tiny instant placeholder (inline CSS only, no images) shown until loader assets finish loading -->
   <div id="app-preloader-lite" role="status" aria-label="Loading">
@@ -249,10 +249,18 @@
   <!-- ================= MAIN 4-PIECE PRINTED KHMER STATIONERY FLOW ================= -->
   <main class="khmer-main-shell relative z-10 w-full mx-auto px-1.5 sm:px-3 pt-2 pb-32 space-y-6">
 
-    <!-- ================= CARD 1: HYBRID FRONT COVER ================= -->
-    <section id="opening-cover-section" class="w-full">
-      <div id="welcome-khmer" class="khmer-stationery-card khmer-cover-card relative overflow-hidden select-none w-full text-center">
-        <div class="khmer-cover-stack">
+    <!-- ================= CARD 1: HYBRID FRONT COVER (ENVELOPE STAGE) ================= -->
+    <section id="opening-cover-section" class="w-full relative z-20">
+      <div id="welcome-khmer" class="khmer-stationery-card khmer-cover-card relative overflow-hidden select-none w-full text-center cursor-pointer" onclick="openInvitationExperience()">
+        <!-- 3D Pointed Envelope Flap (Unfolds upward on open) -->
+        <div id="envelope-flap-stage" class="khmer-envelope-flap-stage" aria-hidden="true">
+          <div id="envelope-flap-sheet" class="khmer-envelope-flap-sheet"></div>
+        </div>
+
+        <!-- Lightweight Sparkle & Petal Burst Layer -->
+        <div id="envelope-sparkle-layer" class="khmer-sparkle-layer" aria-hidden="true"></div>
+
+        <div class="khmer-cover-stack relative z-10">
 
           <!-- 1. Ceremonial Top Title Lockup (Flanking Doves + សិរីមង្គល / អាពាហ៍ពិពាហ៍) -->
           <div class="khmer-cover-header-wrap">
@@ -317,9 +325,27 @@
             </p>
           </div>
 
+          <!-- 6. Interactive Open Invitation CTA (Hidden after open) -->
+          <div id="open-invitation-cta-wrap" class="khmer-open-cta-wrap">
+            <button id="btn-open-invitation" type="button" class="khmer-open-btn" onclick="event.stopPropagation(); openInvitationExperience()">
+              <span class="font-khmer-title">បើកធៀបការ</span>
+              <span class="khmer-open-btn-sep" aria-hidden="true">•</span>
+              <span class="font-en-title">Open Invitation</span>
+            </button>
+          </div>
+
+          <!-- 7. Subtle Scroll Cue (Revealed after open) -->
+          <div id="cover-scroll-cue" class="khmer-scroll-cue-indicator" aria-hidden="true">
+            <span class="font-khmer-serif text-[11px] text-[#8B241A]">សូមអូសចុះក្រោម</span>
+            <span class="khmer-chevron-bounce">⌄</span>
+          </div>
+
         </div>
       </div>
     </section>
+
+    <!-- ================= 7-CARD CONTENT STACK (COLLAPSED UNTIL OPENED) ================= -->
+    <div id="invitation-content-stack" class="invitation-content-stack space-y-6">
 
     <!-- ================= CARD 2: CEREMONY SCHEDULE (2-DAY PROGRAM) ================= -->
     <section id="ceremony-section" class="khmer-stationery-card px-8 sm:px-11 py-11 sm:py-13 text-center reveal-on-scroll">
@@ -568,9 +594,27 @@
       <div id="photobook-stage" class="relative w-full mx-auto select-none">
         <div id="wedding-photobook-wrap" class="photobook-wrap relative w-full mx-auto">
           <div id="wedding-photobook" class="wedding-photobook w-full"></div>
+          <!-- 6. Interactive Open Invitation CTA (Hidden after open) -->
+          <div id="open-invitation-cta-wrap" class="khmer-open-cta-wrap">
+            <button id="btn-open-invitation" type="button" class="khmer-open-btn" onclick="event.stopPropagation(); openInvitationExperience()">
+              <span class="font-khmer-title">បើកធៀបការ</span>
+              <span class="khmer-open-btn-sep" aria-hidden="true">•</span>
+              <span class="font-en-title">Open Invitation</span>
+            </button>
+          </div>
+
+          <!-- 7. Subtle Scroll Cue (Revealed after open) -->
+          <div id="cover-scroll-cue" class="khmer-scroll-cue-indicator" aria-hidden="true">
+            <span class="font-khmer-serif text-[11px] text-[#8B241A]">សូមអូសចុះក្រោម</span>
+            <span class="khmer-chevron-bounce">⌄</span>
+          </div>
+
         </div>
       </div>
     </section>
+
+    <!-- ================= 7-CARD CONTENT STACK (COLLAPSED UNTIL OPENED) ================= -->
+    <div id="invitation-content-stack" class="invitation-content-stack space-y-6">
 
     <!-- ================= 6. DIGITAL GIFTING (KHQR) ================= -->
     <section id="digital-gift-section" class="khmer-stationery-card px-8 sm:px-10 py-11 text-center reveal-on-scroll">
@@ -623,9 +667,27 @@
           <button id="btn-copy-bride-acc" class="khmer-outline-btn mt-1.5 text-xs px-3.5 py-1.5 rounded-full font-semibold cursor-pointer">
             <span data-kh="ចម្លងលេខគណនី" data-en="Copy Number">ចម្លងលេខគណនី</span>
           </button>
+          <!-- 6. Interactive Open Invitation CTA (Hidden after open) -->
+          <div id="open-invitation-cta-wrap" class="khmer-open-cta-wrap">
+            <button id="btn-open-invitation" type="button" class="khmer-open-btn" onclick="event.stopPropagation(); openInvitationExperience()">
+              <span class="font-khmer-title">បើកធៀបការ</span>
+              <span class="khmer-open-btn-sep" aria-hidden="true">•</span>
+              <span class="font-en-title">Open Invitation</span>
+            </button>
+          </div>
+
+          <!-- 7. Subtle Scroll Cue (Revealed after open) -->
+          <div id="cover-scroll-cue" class="khmer-scroll-cue-indicator" aria-hidden="true">
+            <span class="font-khmer-serif text-[11px] text-[#8B241A]">សូមអូសចុះក្រោម</span>
+            <span class="khmer-chevron-bounce">⌄</span>
+          </div>
+
         </div>
       </div>
     </section>
+
+    <!-- ================= 7-CARD CONTENT STACK (COLLAPSED UNTIL OPENED) ================= -->
+    <div id="invitation-content-stack" class="invitation-content-stack space-y-6">
 
     <!-- ================= 7. RSVP FORM ================= -->
     <section id="rsvp-section" class="khmer-stationery-card px-8 sm:px-11 py-11 reveal-on-scroll">
@@ -707,6 +769,7 @@
       <p class="font-khmer-title text-sm text-[#8B241A] mb-1">សូមអរព្រះគុណ និងអរគុណយ៉ាងជ្រាលជ្រៅ</p>
       <p class="text-xs text-[#3B1712] font-khmer-serif">ចំពោះវត្តមានដ៏មានតម្លៃរបស់ភ្ញៀវកិត្តិយសទាំងអស់គ្នា</p>
     </footer>
+    </div><!-- /#invitation-content-stack -->
   </main>
 
   <!-- ================= BOTTOM NAVIGATION DOCK ================= -->
@@ -752,6 +815,6 @@
   </div>
 
   <!-- Main Invitation Logic -->
-  <script src="/js/invitation.js?v=20261229_khmer_wishes_v14" defer></script>
+  <script src="/js/invitation.js?v=20261229_khmer_flyout_v15" defer></script>
 </body>
 </html>
