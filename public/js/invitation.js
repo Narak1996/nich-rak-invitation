@@ -2527,29 +2527,18 @@ async function loadWishes() {
     }
 
     const noteThemes = ['note-pink', 'note-mint', 'note-yellow', 'note-purple'];
-    const emojiAvatars = ['🌸', '✨', '💖', '🍀', '🌼', '🎀'];
 
     wishes.slice(0, 12).forEach((w, idx) => {
       const themeClass = noteThemes[idx % noteThemes.length];
-      const avatarEmoji = emojiAvatars[idx % emojiAvatars.length];
       const guestName = escapeHTML(w.guestName || 'ភ្ញៀវកិត្តិយស');
-      const firstLetter = guestName.charAt(0) || '🌸';
-      
+
       const el = document.createElement('div');
-      el.className = `cute-wish-note ${themeClass}`;
+      el.className = `cute-wish-note ${themeClass} text-left`;
       el.innerHTML = `
-        <div class="flex items-center justify-between mb-2">
-          <div class="flex items-center gap-2">
-            <div class="w-7 h-7 rounded-full bg-white/90 border border-black/10 flex items-center justify-center text-xs font-bold shadow-xs">
-              ${avatarEmoji}
-            </div>
-            <span class="font-bold text-[#1E4833] text-xs sm:text-sm font-khmer-title">${guestName}</span>
-          </div>
-          <span class="text-[10px] text-[#685D56] px-2.5 py-0.5 bg-white/80 rounded-full border border-black/5 font-medium shadow-2xs">
-            ${escapeHTML(w.relationship || 'ភ្ញៀវកិត្តិយស')}
-          </span>
+        <div class="mb-1">
+          <span class="font-bold text-[#8B241A] text-xs sm:text-sm font-khmer-title leading-relaxed">${guestName}</span>
         </div>
-        <p class="text-xs sm:text-sm text-[#2C2420] mt-1 pl-9 leading-relaxed font-khmer-body">${escapeHTML(w.message)}</p>
+        <p class="text-xs sm:text-[13px] text-[#3B1712] leading-relaxed font-khmer-serif">${escapeHTML(w.message)}</p>
       `;
       container.appendChild(el);
     });
