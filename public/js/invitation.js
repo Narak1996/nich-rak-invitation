@@ -404,31 +404,197 @@ async function checkGuestParameter() {
   }
 }
 
+const THEME_PRESETS = {
+  khmer: {
+    concept: 'khmer',
+    primaryColor: '#1E4833',
+    accentColor: '#C5A059',
+    secondaryColor: '#2D5A43',
+    bgColor: '#FAF6ED',
+    cardBgColor: '#FFFFFF',
+    textColor: '#2C2420',
+    borderRadius: 24,
+    borderWidth: 2,
+    borderStyle: 'solid',
+    cardOpacity: 88,
+    cardBlur: 12,
+    backgroundStyle: 'khmer-kbach-gold',
+    bgAttachment: 'fixed',
+    iconStyle: 'animated-svg',
+    iconShape: 'circle',
+    animationLevel: 'normal',
+    fallingEffect: 'petals'
+  },
+  chinese: {
+    concept: 'chinese',
+    primaryColor: '#9B1B30',
+    accentColor: '#D4AF37',
+    secondaryColor: '#B91C1C',
+    bgColor: '#FDF3E7',
+    cardBgColor: '#FFFBF5',
+    textColor: '#3B181E',
+    borderRadius: 16,
+    borderWidth: 3,
+    borderStyle: 'double',
+    cardOpacity: 92,
+    cardBlur: 8,
+    backgroundStyle: 'chinese-silk',
+    bgAttachment: 'fixed',
+    iconStyle: 'gold-outline',
+    iconShape: 'diamond',
+    animationLevel: 'normal',
+    fallingEffect: 'lanterns'
+  },
+  modern: {
+    concept: 'modern',
+    primaryColor: '#0F172A',
+    accentColor: '#64748B',
+    secondaryColor: '#334155',
+    bgColor: '#F8FAFC',
+    cardBgColor: '#FFFFFF',
+    textColor: '#1E293B',
+    borderRadius: 14,
+    borderWidth: 1,
+    borderStyle: 'solid',
+    cardOpacity: 94,
+    cardBlur: 10,
+    backgroundStyle: 'pattern-grid',
+    bgAttachment: 'fixed',
+    iconStyle: 'minimal-mono',
+    iconShape: 'rounded',
+    animationLevel: 'subtle',
+    fallingEffect: 'sparkles'
+  },
+  cute: {
+    concept: 'cute',
+    primaryColor: '#DB2777',
+    accentColor: '#F472B6',
+    secondaryColor: '#EC4899',
+    bgColor: '#FFF0F6',
+    cardBgColor: '#FFFFFF',
+    textColor: '#4A1D33',
+    borderRadius: 32,
+    borderWidth: 2,
+    borderStyle: 'dashed',
+    cardOpacity: 90,
+    cardBlur: 10,
+    backgroundStyle: 'sakura-blossom',
+    bgAttachment: 'fixed',
+    iconStyle: 'pastel-pop',
+    iconShape: 'pill',
+    animationLevel: 'lively',
+    fallingEffect: 'hearts'
+  },
+  cartoon: {
+    concept: 'cartoon',
+    primaryColor: '#1D4ED8',
+    accentColor: '#F59E0B',
+    secondaryColor: '#EF4444',
+    bgColor: '#FEFCE8',
+    cardBgColor: '#FFFFFF',
+    textColor: '#111827',
+    borderRadius: 20,
+    borderWidth: 4,
+    borderStyle: 'solid',
+    cardOpacity: 100,
+    cardBlur: 0,
+    backgroundStyle: 'pattern-dots',
+    bgAttachment: 'scroll',
+    iconStyle: 'pastel-pop',
+    iconShape: 'rounded',
+    animationLevel: 'lively',
+    fallingEffect: 'confetti'
+  },
+  '3d': {
+    concept: '3d',
+    primaryColor: '#1E1B4B',
+    accentColor: '#D97706',
+    secondaryColor: '#312E81',
+    bgColor: '#EEF2FF',
+    cardBgColor: '#FFFFFF',
+    textColor: '#0F172A',
+    borderRadius: 26,
+    borderWidth: 2,
+    borderStyle: 'solid',
+    cardOpacity: 96,
+    cardBlur: 10,
+    backgroundStyle: 'art-deco-arch',
+    bgAttachment: 'fixed',
+    iconStyle: 'animated-svg',
+    iconShape: 'rounded',
+    animationLevel: 'lively',
+    fallingEffect: 'sparkles'
+  },
+  parallax: {
+    concept: 'parallax',
+    primaryColor: '#2F5233',
+    accentColor: '#84A98C',
+    secondaryColor: '#4D7C0F',
+    bgColor: '#F4F7F2',
+    cardBgColor: '#FFFFFF',
+    textColor: '#263318',
+    borderRadius: 28,
+    borderWidth: 1,
+    borderStyle: 'solid',
+    cardOpacity: 76,
+    cardBlur: 16,
+    backgroundStyle: 'watercolor-wash',
+    bgAttachment: 'fixed',
+    iconStyle: 'animated-svg',
+    iconShape: 'circle',
+    animationLevel: 'normal',
+    fallingEffect: 'petals'
+  },
+  flat: {
+    concept: 'flat',
+    primaryColor: '#9A3412',
+    accentColor: '#EA580C',
+    secondaryColor: '#C2410C',
+    bgColor: '#FDF6EE',
+    cardBgColor: '#FFFFFF',
+    textColor: '#431407',
+    borderRadius: 8,
+    borderWidth: 2,
+    borderStyle: 'solid',
+    cardOpacity: 100,
+    cardBlur: 0,
+    backgroundStyle: 'solid',
+    bgAttachment: 'scroll',
+    iconStyle: 'minimal-mono',
+    iconShape: 'rounded',
+    animationLevel: 'subtle',
+    fallingEffect: 'none'
+  },
+  luxury: {
+    concept: 'luxury',
+    primaryColor: '#D4AF37',
+    accentColor: '#F3D98B',
+    secondaryColor: '#A67C00',
+    bgColor: '#0E0E11',
+    cardBgColor: '#1A1A20',
+    textColor: '#F5EFE6',
+    borderRadius: 22,
+    borderWidth: 3,
+    borderStyle: 'double',
+    cardOpacity: 92,
+    cardBlur: 12,
+    backgroundStyle: 'starry-constellation',
+    bgAttachment: 'fixed',
+    iconStyle: 'gold-outline',
+    iconShape: 'diamond',
+    animationLevel: 'normal',
+    fallingEffect: 'sparkles'
+  }
+};
+
 const DEFAULT_THEME_CONFIG = {
-  concept: 'khmer',
-  primaryColor: '#1E4833',
-  accentColor: '#C5A059',
-  secondaryColor: '#2D5A43',
-  bgColor: '#FAF6ED',
-  cardBgColor: '#FFFFFF',
-  textColor: '#2C2420',
-  borderRadius: 24,
-  borderWidth: 2,
-  borderStyle: 'solid',
-  cardOpacity: 86,
-  cardBlur: 12,
-  backgroundStyle: 'floral-glow',
+  ...THEME_PRESETS.khmer,
   backgroundImage: '',
   bgSize: 'auto',
   bgPosition: 'center',
   bgRepeat: 'auto',
-  bgAttachment: 'fixed',
   bgOpacity: 100,
-  bgBlur: 0,
-  iconStyle: 'animated-svg',
-  iconShape: 'circle',
-  animationLevel: 'normal',
-  fallingEffect: 'petals'
+  bgBlur: 0
 };
 
 function hexToRgba(hex, alpha) {
@@ -443,59 +609,22 @@ function hexToRgba(hex, alpha) {
 
 function getNormalizedThemeConfig() {
   const raw = (weddingData && weddingData.theme) || {};
-  const concept = ['khmer', 'chinese', 'modern', 'cute', 'cartoon', '3d', 'parallax', 'flat', 'luxury'].includes(raw.concept) ? raw.concept : DEFAULT_THEME_CONFIG.concept;
-  const borderRadius = Number.isFinite(Number(raw.borderRadius)) ? Math.max(0, Math.min(40, Number(raw.borderRadius))) : DEFAULT_THEME_CONFIG.borderRadius;
-  const borderWidth = Number.isFinite(Number(raw.borderWidth)) ? Math.max(0, Math.min(6, Number(raw.borderWidth))) : DEFAULT_THEME_CONFIG.borderWidth;
-  const borderStyle = ['solid', 'double', 'dashed', 'dotted'].includes(raw.borderStyle) ? raw.borderStyle : DEFAULT_THEME_CONFIG.borderStyle;
-  const cardOpacity = Number.isFinite(Number(raw.cardOpacity)) ? Math.max(0, Math.min(100, Number(raw.cardOpacity))) : DEFAULT_THEME_CONFIG.cardOpacity;
-  const cardBlur = Number.isFinite(Number(raw.cardBlur)) ? Math.max(0, Math.min(24, Number(raw.cardBlur))) : DEFAULT_THEME_CONFIG.cardBlur;
-  const backgroundStyle = [
-    'floral-glow', 'solid', 'gradient', 'pattern-dots', 'pattern-grid', 'khmer-silk', 'chinese-silk', 'custom-image',
-    'khmer-kbach-gold', 'angkor-lotus', 'botanical-leaves', 'sakura-blossom', 'art-deco-arch',
-    'champagne-bokeh', 'starry-constellation', 'damask-brocade', 'watercolor-wash', 'minimal-marble'
-  ].includes(raw.backgroundStyle) ? raw.backgroundStyle : DEFAULT_THEME_CONFIG.backgroundStyle;
-  const bgSize = ['auto', 'cover', 'contain', '120px', '180px', '260px', '380px'].includes(raw.bgSize) ? raw.bgSize : 'auto';
-  const bgPosition = ['center', 'top', 'bottom', 'left', 'right', 'top left', 'top right', 'bottom left', 'bottom right'].includes(raw.bgPosition) ? raw.bgPosition : 'center';
-  const bgRepeat = ['auto', 'repeat', 'no-repeat', 'repeat-x', 'repeat-y'].includes(raw.bgRepeat) ? raw.bgRepeat : 'auto';
-  const bgAttachment = ['fixed', 'scroll'].includes(raw.bgAttachment) ? raw.bgAttachment : 'fixed';
-  const bgOpacity = Number.isFinite(Number(raw.bgOpacity)) ? Math.max(5, Math.min(100, Number(raw.bgOpacity))) : 100;
-  const bgBlur = Number.isFinite(Number(raw.bgBlur)) ? Math.max(0, Math.min(16, Number(raw.bgBlur))) : 0;
-  const iconStyle = ['animated-svg', 'gold-outline', 'pastel-pop', 'minimal-mono'].includes(raw.iconStyle) ? raw.iconStyle : DEFAULT_THEME_CONFIG.iconStyle;
-  const iconShape = ['circle', 'rounded', 'diamond', 'pill', 'none'].includes(raw.iconShape) ? raw.iconShape : DEFAULT_THEME_CONFIG.iconShape;
-  const animationLevel = ['lively', 'normal', 'subtle', 'none'].includes(raw.animationLevel) ? raw.animationLevel : DEFAULT_THEME_CONFIG.animationLevel;
-  const fallingEffect = ['petals', 'hearts', 'sparkles', 'lanterns', 'confetti', 'none'].includes(raw.fallingEffect) ? raw.fallingEffect : DEFAULT_THEME_CONFIG.fallingEffect;
+  const conceptKey = THEME_PRESETS[raw.concept] ? raw.concept : 'khmer';
+  const preset = THEME_PRESETS[conceptKey];
 
   return {
-    concept,
-    primaryColor: raw.primaryColor || DEFAULT_THEME_CONFIG.primaryColor,
-    accentColor: raw.accentColor || DEFAULT_THEME_CONFIG.accentColor,
-    secondaryColor: raw.secondaryColor || DEFAULT_THEME_CONFIG.secondaryColor,
-    bgColor: raw.bgColor || DEFAULT_THEME_CONFIG.bgColor,
-    cardBgColor: raw.cardBgColor || DEFAULT_THEME_CONFIG.cardBgColor,
-    textColor: raw.textColor || DEFAULT_THEME_CONFIG.textColor,
-    borderRadius,
-    borderWidth,
-    borderStyle,
-    cardOpacity,
-    cardBlur,
-    backgroundStyle,
-    backgroundImage: raw.backgroundImage || '',
-    bgSize,
-    bgPosition,
-    bgRepeat,
-    bgAttachment,
-    bgOpacity,
-    bgBlur,
-    iconStyle,
-    iconShape,
-    animationLevel,
-    fallingEffect
+    ...DEFAULT_THEME_CONFIG,
+    ...preset,
+    concept: conceptKey
   };
 }
 
 function applyThemeConfig() {
   const cfg = getNormalizedThemeConfig();
   const root = document.documentElement;
+
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
+  if (themeMeta) themeMeta.setAttribute('content', cfg.primaryColor);
 
   root.style.setProperty('--theme-primary', cfg.primaryColor);
   root.style.setProperty('--primary', cfg.primaryColor);
@@ -2149,9 +2278,6 @@ window.sendLoveReaction = function(e) {
   const y = rect ? (rect.top + rect.height / 2) : (window.innerHeight / 2);
   
   window.burstHearts(x, y);
-  if (typeof window.triggerBlossomEffect === 'function') {
-    window.triggerBlossomEffect(x, y);
-  }
 
   // Increment local love counter
   let loveCount = parseInt(localStorage.getItem('wedding_love_count') || '1280', 10);

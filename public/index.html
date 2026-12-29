@@ -63,7 +63,7 @@
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" defer></script>
 
   <!-- Custom Stylesheet (with cache-busting version query) -->
-  <link rel="stylesheet" href="/css/style.css?v=20261229_scroll_opt">
+  <link rel="stylesheet" href="/css/style.css?v=20261229_themes_v2">
 
   <!-- Critical Responsive Styles (Bypasses mobile browser cache) -->
   <style id="critical-responsive-overrides">
@@ -128,10 +128,10 @@
       height: 27vh !important;
       min-height: 180px !important;
       max-height: 235px !important;
-      border-radius: 16px !important;
+      border-radius: var(--theme-radius-sm, 16px) !important;
       overflow: hidden !important;
       position: relative !important;
-      background: #FAF6ED !important;
+      background: var(--theme-bg, #FAF6ED) !important;
     }
 
     /* Zoom in image inside portrait cards - elegant balance */
@@ -215,16 +215,16 @@
     }
     .bottom-nav-item:hover,
     .bottom-nav-item.active-nav-tab {
-      color: #1E4833 !important;
-      background: #E8F5EE !important;
+      color: var(--theme-primary, #1E4833) !important;
+      background: color-mix(in srgb, var(--theme-primary, #1E4833) 12%, transparent) !important;
       transform: translateY(-2px) scale(1.05) !important;
-      box-shadow: 0 4px 12px rgba(30, 72, 51, 0.18) !important;
+      box-shadow: 0 4px 12px color-mix(in srgb, var(--theme-primary, #1E4833) 18%, transparent) !important;
     }
     .bottom-nav-item.nav-rsvp-btn {
-      background: linear-gradient(135deg, #1E4833 0%, #2D5A43 55%, #163626 100%) !important;
+      background: linear-gradient(135deg, var(--theme-primary, #1E4833) 0%, var(--theme-secondary, #2D5A43) 100%) !important;
       color: #FFFFFF !important;
-      border: 1px solid rgba(197, 160, 89, 0.75) !important;
-      box-shadow: 0 4px 14px rgba(30, 72, 51, 0.4) !important;
+      border: 1px solid color-mix(in srgb, var(--theme-accent, #C5A059) 75%, transparent) !important;
+      box-shadow: 0 4px 14px color-mix(in srgb, var(--theme-primary, #1E4833) 35%, transparent) !important;
       padding: 5px 12px !important;
     }
     .bottom-nav-item.nav-rsvp-btn span {
@@ -259,11 +259,11 @@
         padding: 3px !important;
         gap: 0 !important;
         border-radius: 9999px !important;
-        background: rgba(255, 255, 255, 0.94) !important;
+        background: var(--theme-card-alpha, rgba(255, 255, 255, 0.94)) !important;
         backdrop-filter: blur(20px) !important;
         -webkit-backdrop-filter: blur(20px) !important;
-        border: 1.5px solid rgba(197, 160, 89, 0.65) !important;
-        box-shadow: 0 4px 18px rgba(30, 72, 51, 0.16) !important;
+        border: 1.5px solid color-mix(in srgb, var(--theme-accent, #C5A059) 65%, transparent) !important;
+        box-shadow: 0 4px 18px color-mix(in srgb, var(--theme-primary, #1E4833) 18%, transparent) !important;
         z-index: 1000 !important;
       }
       .cute-music-pill-text {
@@ -272,9 +272,9 @@
       .cute-vinyl-disc {
         width: 36px !important;
         height: 36px !important;
-        background: radial-gradient(circle, #2D5A43 25%, #1E4833 70%, #163626 100%) !important;
-        border: 1.5px solid rgba(197, 160, 89, 0.75) !important;
-        box-shadow: 0 2px 8px rgba(30, 72, 51, 0.25) !important;
+        background: radial-gradient(circle, var(--theme-secondary, #2D5A43) 25%, var(--theme-primary, #1E4833) 80%) !important;
+        border: 1.5px solid color-mix(in srgb, var(--theme-accent, #C5A059) 75%, transparent) !important;
+        box-shadow: 0 2px 8px color-mix(in srgb, var(--theme-primary, #1E4833) 25%, transparent) !important;
       }
       .cute-vinyl-disc span {
         color: #FDFBF7 !important;
@@ -293,14 +293,14 @@
       /* Streamlined card paddings for seamless mobile reading */
       .cute-pastel-card {
         padding: 22px 14px !important;
-        border-radius: 26px !important;
+        border-radius: var(--theme-radius, 24px) !important;
         margin-bottom: 2.2rem !important;
       }
 
       #qr-card-groom,
       #qr-card-bride {
         padding: 16px 12px !important;
-        border-radius: 22px !important;
+        border-radius: var(--theme-radius, 22px) !important;
       }
 
       .cover-couple-diptych {
@@ -1044,9 +1044,7 @@
     </div>
   </div>
 
-  <!-- Interactive Blossom Bloom & Fairy Trail Engine (Lazy GPU canvas) -->
-  <script src="/js/blossom-fx.js?v=20261229_scroll_opt" defer></script>
   <!-- Main Invitation Logic (Swiper & Fancybox loaded on demand) -->
-  <script src="/js/invitation.js?v=20261229_scroll_opt" defer></script>
+  <script src="/js/invitation.js?v=20261229_themes_v2" defer></script>
 </body>
 </html>

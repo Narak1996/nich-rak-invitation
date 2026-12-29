@@ -458,6 +458,7 @@ function formatYouTubeEmbedUrl(url) {
 
 const DEFAULT_THEME_CONFIG = {
   concept: 'khmer',
+  colorTemplate: 'royal-emerald',
   primaryColor: '#1E4833',
   accentColor: '#C5A059',
   secondaryColor: '#2D5A43',
@@ -467,10 +468,9 @@ const DEFAULT_THEME_CONFIG = {
   borderRadius: 24,
   borderWidth: 2,
   borderStyle: 'solid',
-  colorTemplate: 'royal-emerald',
-  cardOpacity: 86,
+  cardOpacity: 88,
   cardBlur: 12,
-  backgroundStyle: 'floral-glow',
+  backgroundStyle: 'khmer-kbach-gold',
   backgroundImage: '',
   bgSize: 'auto',
   bgPosition: 'center',
@@ -486,7 +486,12 @@ const DEFAULT_THEME_CONFIG = {
 
 const CONCEPT_STARTERS = {
   khmer: {
-    label: '🪷 Khmer Concept',
+    concept: 'khmer',
+    icon: '🪷',
+    label: '🪷 Khmer Royal',
+    khName: 'ប្រពៃណីខ្មែរ (Khmer Royal)',
+    desc: 'មរកត & មាសបន្ទាយស្រី • ក្បាច់ខ្មែរ',
+    colorTemplate: 'royal-emerald',
     primaryColor: '#1E4833',
     accentColor: '#C5A059',
     secondaryColor: '#2D5A43',
@@ -496,33 +501,49 @@ const CONCEPT_STARTERS = {
     borderRadius: 24,
     borderWidth: 2,
     borderStyle: 'solid',
-    backgroundStyle: 'floral-glow',
+    cardOpacity: 88,
+    cardBlur: 12,
+    backgroundStyle: 'khmer-kbach-gold',
+    bgAttachment: 'fixed',
     iconStyle: 'animated-svg',
     iconShape: 'circle',
     animationLevel: 'normal',
     fallingEffect: 'petals'
   },
   chinese: {
-    label: '囍 Chinese Concept',
-    primaryColor: '#8C1D2F',
+    concept: 'chinese',
+    icon: '囍',
+    label: '囍 Chinese Imperial',
+    khName: 'ប្រពៃណីចិន (Chinese Imperial)',
+    desc: 'ក្រហមមង្គល & មាស • សូត្រចិន',
+    colorTemplate: 'chinese-crimson',
+    primaryColor: '#9B1B30',
     accentColor: '#D4AF37',
     secondaryColor: '#B91C1C',
-    bgColor: '#FDF6EC',
+    bgColor: '#FDF3E7',
     cardBgColor: '#FFFBF5',
     textColor: '#3B181E',
     borderRadius: 16,
     borderWidth: 3,
     borderStyle: 'double',
+    cardOpacity: 92,
+    cardBlur: 8,
     backgroundStyle: 'chinese-silk',
+    bgAttachment: 'fixed',
     iconStyle: 'gold-outline',
     iconShape: 'diamond',
     animationLevel: 'normal',
     fallingEffect: 'lanterns'
   },
   modern: {
-    label: '✨ Modern Concept',
+    concept: 'modern',
+    icon: '✨',
+    label: '✨ Modern Minimal',
+    khName: 'ទំនើបសាមញ្ញ (Modern Minimal)',
+    desc: 'ខៀវប្រផេះ & ប្រាក់ • ក្រឡាទំនើប',
+    colorTemplate: 'classic-pearl',
     primaryColor: '#0F172A',
-    accentColor: '#94A3B8',
+    accentColor: '#64748B',
     secondaryColor: '#334155',
     bgColor: '#F8FAFC',
     cardBgColor: '#FFFFFF',
@@ -530,31 +551,46 @@ const CONCEPT_STARTERS = {
     borderRadius: 14,
     borderWidth: 1,
     borderStyle: 'solid',
+    cardOpacity: 94,
+    cardBlur: 10,
     backgroundStyle: 'pattern-grid',
+    bgAttachment: 'fixed',
     iconStyle: 'minimal-mono',
     iconShape: 'rounded',
     animationLevel: 'subtle',
     fallingEffect: 'sparkles'
   },
   cute: {
-    label: '🌸 Cute Concept',
+    concept: 'cute',
+    icon: '🌸',
+    label: '🌸 Cute Pastel',
+    khName: 'ផ្កាសាគូរ៉ាគួរឱ្យស្រឡាញ់ (Cute)',
+    desc: 'ផ្កាឈូកផ្អែម & ស៊ុមជ្រុងមូល',
+    colorTemplate: 'romantic-rose',
     primaryColor: '#DB2777',
     accentColor: '#F472B6',
     secondaryColor: '#EC4899',
-    bgColor: '#FFF5F8',
+    bgColor: '#FFF0F6',
     cardBgColor: '#FFFFFF',
     textColor: '#4A1D33',
-    borderRadius: 34,
+    borderRadius: 32,
     borderWidth: 2,
     borderStyle: 'dashed',
-    backgroundStyle: 'pattern-dots',
+    cardOpacity: 90,
+    cardBlur: 10,
+    backgroundStyle: 'sakura-blossom',
+    bgAttachment: 'fixed',
     iconStyle: 'pastel-pop',
     iconShape: 'pill',
     animationLevel: 'lively',
     fallingEffect: 'hearts'
   },
   cartoon: {
-    label: '🎨 Cartoon Concept',
+    concept: 'cartoon',
+    icon: '🎨',
+    label: '🎨 Pop Cartoon',
+    khName: 'តុក្កតាពណ៌ស្រស់ (Pop Cartoon)',
+    desc: 'ខៀវកូបាល់ & លឿង • ស្រមោល Pop-Art',
     colorTemplate: 'peach-blossom',
     primaryColor: '#1D4ED8',
     accentColor: '#F59E0B',
@@ -565,48 +601,58 @@ const CONCEPT_STARTERS = {
     borderRadius: 20,
     borderWidth: 4,
     borderStyle: 'solid',
-    cardOpacity: 98,
+    cardOpacity: 100,
     cardBlur: 0,
     backgroundStyle: 'pattern-dots',
+    bgAttachment: 'scroll',
     iconStyle: 'pastel-pop',
     iconShape: 'rounded',
     animationLevel: 'lively',
     fallingEffect: 'confetti'
   },
   '3d': {
-    label: '🧊 3D Spatial Concept',
+    concept: '3d',
+    icon: '🧊',
+    label: '🧊 3D Spatial',
+    khName: '3D លំហ (3D Spatial)',
+    desc: 'ខៀវរាត្រី & មាស • ប្រអប់ផុស 3D',
     colorTemplate: 'midnight-champagne',
-    primaryColor: '#0F172A',
-    accentColor: '#D4AF37',
-    secondaryColor: '#1E293B',
-    bgColor: '#F1F5F9',
+    primaryColor: '#1E1B4B',
+    accentColor: '#D97706',
+    secondaryColor: '#312E81',
+    bgColor: '#EEF2FF',
     cardBgColor: '#FFFFFF',
     textColor: '#0F172A',
     borderRadius: 26,
     borderWidth: 2,
     borderStyle: 'solid',
-    cardOpacity: 94,
+    cardOpacity: 96,
     cardBlur: 10,
     backgroundStyle: 'art-deco-arch',
+    bgAttachment: 'fixed',
     iconStyle: 'animated-svg',
     iconShape: 'rounded',
     animationLevel: 'lively',
     fallingEffect: 'sparkles'
   },
   parallax: {
-    label: '🌌 Parallax Depth Concept',
+    concept: 'parallax',
+    icon: '🌌',
+    label: '🌌 Parallax Botanical',
+    khName: 'សួនធម្មជាតិ Parallax',
+    desc: 'បៃតងស្លឹកឈើ & កញ្ចក់ថ្លា',
     colorTemplate: 'sage-botanical',
-    primaryColor: '#3F6212',
-    accentColor: '#A3B18A',
+    primaryColor: '#2F5233',
+    accentColor: '#84A98C',
     secondaryColor: '#4D7C0F',
-    bgColor: '#F7F9F4',
+    bgColor: '#F4F7F2',
     cardBgColor: '#FFFFFF',
     textColor: '#263318',
     borderRadius: 28,
     borderWidth: 1,
     borderStyle: 'solid',
-    cardOpacity: 74,
-    cardBlur: 18,
+    cardOpacity: 76,
+    cardBlur: 16,
     backgroundStyle: 'watercolor-wash',
     bgAttachment: 'fixed',
     iconStyle: 'animated-svg',
@@ -615,12 +661,16 @@ const CONCEPT_STARTERS = {
     fallingEffect: 'petals'
   },
   flat: {
-    label: '📐 Flat Design Concept',
+    concept: 'flat',
+    icon: '📐',
+    label: '📐 Flat Terracotta',
+    khName: 'រចនាបថ Flat (Flat Design)',
+    desc: 'ដីឥដ្ឋ & ខ្សាច់មាស • គ្មានស្រមោល',
     colorTemplate: 'terracotta-boho',
     primaryColor: '#9A3412',
-    accentColor: '#D97757',
+    accentColor: '#EA580C',
     secondaryColor: '#C2410C',
-    bgColor: '#FDF8F4',
+    bgColor: '#FDF6EE',
     cardBgColor: '#FFFFFF',
     textColor: '#431407',
     borderRadius: 8,
@@ -629,26 +679,32 @@ const CONCEPT_STARTERS = {
     cardOpacity: 100,
     cardBlur: 0,
     backgroundStyle: 'solid',
+    bgAttachment: 'scroll',
     iconStyle: 'minimal-mono',
     iconShape: 'rounded',
     animationLevel: 'subtle',
     fallingEffect: 'none'
   },
   luxury: {
-    label: '👑 Royal Luxury Concept',
-    colorTemplate: 'royal-emerald',
-    primaryColor: '#1E4833',
-    accentColor: '#C5A059',
-    secondaryColor: '#12281D',
-    bgColor: '#FAF6ED',
-    cardBgColor: '#FFFDF8',
-    textColor: '#2C2420',
+    concept: 'luxury',
+    icon: '👑',
+    label: '👑 Royal Noir & Gold',
+    khName: 'ប្រណីតខ្មៅ & មាស (Royal Luxury)',
+    desc: 'ខ្មៅរាត្រី & មាស 24K • ភ្លឺចែងចាំង',
+    colorTemplate: 'midnight-champagne',
+    primaryColor: '#D4AF37',
+    accentColor: '#F3D98B',
+    secondaryColor: '#A67C00',
+    bgColor: '#0E0E11',
+    cardBgColor: '#1A1A20',
+    textColor: '#F5EFE6',
     borderRadius: 22,
     borderWidth: 3,
     borderStyle: 'double',
     cardOpacity: 92,
     cardBlur: 12,
-    backgroundStyle: 'khmer-kbach-gold',
+    backgroundStyle: 'starry-constellation',
+    bgAttachment: 'fixed',
     iconStyle: 'gold-outline',
     iconShape: 'diamond',
     animationLevel: 'normal',
@@ -656,116 +712,62 @@ const CONCEPT_STARTERS = {
   }
 };
 
-const COLOR_TEMPLATES = [
-  { id: 'royal-emerald', name: 'Royal Emerald & Gold', kh: 'មរកត & មាស', primaryColor: '#1E4833', accentColor: '#C5A059', secondaryColor: '#2D5A43', bgColor: '#FAF6ED', cardBgColor: '#FFFFFF', textColor: '#2C2420' },
-  { id: 'khmer-sunset', name: 'Khmer Royal Amber', kh: 'មាសទុំអង្គរ', primaryColor: '#7C2D12', accentColor: '#D97706', secondaryColor: '#9A3412', bgColor: '#FFFBEB', cardBgColor: '#FFFFFF', textColor: '#3B1E0A' },
-  { id: 'chinese-crimson', name: 'Chinese Crimson & Gold', kh: 'ក្រហមមង្គល & មាស', primaryColor: '#8C1D2F', accentColor: '#D4AF37', secondaryColor: '#B91C1C', bgColor: '#FDF6EC', cardBgColor: '#FFFBF5', textColor: '#3B181E' },
-  { id: 'romantic-rose', name: 'Romantic Rose Blush', kh: 'ផ្កាឈូករ៉ូមែនទិក', primaryColor: '#BE185D', accentColor: '#F472B6', secondaryColor: '#DB2777', bgColor: '#FFF1F5', cardBgColor: '#FFFFFF', textColor: '#4A1D33' },
-  { id: 'midnight-champagne', name: 'Midnight Navy & Gold', kh: 'ខៀវរាត្រី & សំប៉ាញ', primaryColor: '#0F172A', accentColor: '#D4AF37', secondaryColor: '#1E293B', bgColor: '#F1F5F9', cardBgColor: '#FFFFFF', textColor: '#0F172A' },
-  { id: 'sage-botanical', name: 'Sage & Ivory Garden', kh: 'ស្លឹកឈើបៃតងខ្ចី', primaryColor: '#3F6212', accentColor: '#A3B18A', secondaryColor: '#4D7C0F', bgColor: '#F7F9F4', cardBgColor: '#FFFFFF', textColor: '#263318' },
-  { id: 'lavender-dream', name: 'Lavender & Pearl', kh: 'ស្វាយផ្កាឡាវេនឌឺ', primaryColor: '#5B21B6', accentColor: '#A78BFA', secondaryColor: '#7C3AED', bgColor: '#F5F3FF', cardBgColor: '#FFFFFF', textColor: '#2E1065' },
-  { id: 'terracotta-boho', name: 'Terracotta & Sand', kh: 'ដីឥដ្ឋ & ខ្សាច់មាស', primaryColor: '#9A3412', accentColor: '#D97757', secondaryColor: '#C2410C', bgColor: '#FDF8F4', cardBgColor: '#FFFFFF', textColor: '#431407' },
-  { id: 'classic-pearl', name: 'Minimal Charcoal & Pearl', kh: 'ប្រផេះទំនើប & គុជ', primaryColor: '#1F2937', accentColor: '#9CA3AF', secondaryColor: '#374151', bgColor: '#F9FAFB', cardBgColor: '#FFFFFF', textColor: '#111827' },
-  { id: 'peach-blossom', name: 'Peach & Champagne', kh: 'ពណ៌ផ្លែប៉ែសផ្អែម', primaryColor: '#C2410C', accentColor: '#FB923C', secondaryColor: '#EA580C', bgColor: '#FFF7ED', cardBgColor: '#FFFFFF', textColor: '#431407' }
-];
-
-function renderColorTemplatesGrid() {
-  const grid = document.getElementById('color-template-grid');
+function renderThemeSelectionGrid() {
+  const grid = document.getElementById('theme-selection-grid');
   if (!grid) return;
-  grid.innerHTML = COLOR_TEMPLATES.map(tpl => `
-    <button type="button" class="color-template-card cursor-pointer p-2.5 rounded-xl bg-white border-2 border-gray-200 text-left transition hover:shadow-sm" data-template="${tpl.id}">
-      <div class="flex items-center gap-1 mb-1.5">
-        <span class="w-4 h-4 rounded-full border border-black/10" style="background:${tpl.primaryColor}"></span>
-        <span class="w-4 h-4 rounded-full border border-black/10" style="background:${tpl.accentColor}"></span>
-        <span class="w-4 h-4 rounded-full border border-black/10" style="background:${tpl.bgColor}"></span>
-        <span class="w-4 h-4 rounded-full border border-black/10" style="background:${tpl.cardBgColor}"></span>
+  grid.innerHTML = Object.entries(CONCEPT_STARTERS).map(([key, t]) => `
+    <button type="button" class="theme-select-card cursor-pointer p-3.5 rounded-2xl bg-white border-2 border-gray-200 text-left transition hover:shadow-md flex flex-col justify-between gap-2.5" data-concept="${key}">
+      <div class="flex items-start justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-9 h-9 rounded-xl flex items-center justify-center text-lg shrink-0 border border-black/10 shadow-2xs" style="background:${t.bgColor}; color:${t.primaryColor};">${t.icon}</span>
+          <div class="min-w-0">
+            <div class="font-bold text-xs text-[#2C2420] truncate">${t.khName}</div>
+            <div class="text-[10px] text-[#7A6F68] truncate mt-0.5">${t.desc}</div>
+          </div>
+        </div>
+        <span class="theme-active-pill hidden px-2 py-0.5 rounded-full bg-[#1E4833] text-white text-[9px] font-bold shrink-0">✓ ប្រើ</span>
       </div>
-      <div class="font-bold text-[11px] text-[#1E4833] leading-tight truncate">${tpl.name}</div>
-      <div class="text-[9px] text-[#7A6F68] truncate mt-0.5">${tpl.kh}</div>
+      <div class="flex items-center justify-between pt-2 border-t border-gray-100">
+        <div class="flex items-center gap-1.5">
+          <span class="w-4 h-4 rounded-full border border-black/15" style="background:${t.primaryColor}" title="Primary"></span>
+          <span class="w-4 h-4 rounded-full border border-black/15" style="background:${t.accentColor}" title="Accent"></span>
+          <span class="w-4 h-4 rounded-full border border-black/15" style="background:${t.bgColor}" title="Background"></span>
+          <span class="w-4 h-4 rounded-full border border-black/15" style="background:${t.cardBgColor}" title="Card"></span>
+        </div>
+        <span class="text-[9px] font-mono text-[#7A6F68] uppercase">${key}</span>
+      </div>
     </button>
   `).join('');
 
-  grid.querySelectorAll('.color-template-card').forEach(btn => {
+  grid.querySelectorAll('.theme-select-card').forEach(btn => {
     btn.addEventListener('click', () => {
-      const id = btn.getAttribute('data-template');
-      const tpl = COLOR_TEMPLATES.find(t => t.id === id);
-      if (!tpl) return;
-      const setVal = (elId, val) => { const el = document.getElementById(elId); if (el) el.value = val; };
-      setVal('cfg-color-template', tpl.id);
-      setVal('cfg-primary-color', tpl.primaryColor);
-      setVal('cfg-accent-color', tpl.accentColor);
-      setVal('cfg-secondary-color', tpl.secondaryColor);
-      setVal('cfg-bg-color', tpl.bgColor);
-      setVal('cfg-card-bg-color', tpl.cardBgColor);
-      setVal('cfg-text-color', tpl.textColor);
+      const concept = btn.getAttribute('data-concept');
+      const input = document.getElementById('cfg-concept');
+      if (input) input.value = concept;
       updateThemeConfigPreview();
     });
   });
 }
 
 function readThemeConfigFromUI() {
+  const conceptKey = document.getElementById('cfg-concept')?.value || 'khmer';
+  const preset = CONCEPT_STARTERS[conceptKey] || CONCEPT_STARTERS.khmer;
   return {
-    concept: document.getElementById('cfg-concept')?.value || 'khmer',
-    colorTemplate: document.getElementById('cfg-color-template')?.value || 'royal-emerald',
-    primaryColor: document.getElementById('cfg-primary-color')?.value || DEFAULT_THEME_CONFIG.primaryColor,
-    accentColor: document.getElementById('cfg-accent-color')?.value || DEFAULT_THEME_CONFIG.accentColor,
-    secondaryColor: document.getElementById('cfg-secondary-color')?.value || DEFAULT_THEME_CONFIG.secondaryColor,
-    bgColor: document.getElementById('cfg-bg-color')?.value || DEFAULT_THEME_CONFIG.bgColor,
-    cardBgColor: document.getElementById('cfg-card-bg-color')?.value || DEFAULT_THEME_CONFIG.cardBgColor,
-    textColor: document.getElementById('cfg-text-color')?.value || DEFAULT_THEME_CONFIG.textColor,
-    borderRadius: Number(document.getElementById('cfg-border-radius')?.value ?? DEFAULT_THEME_CONFIG.borderRadius),
-    borderWidth: Number(document.getElementById('cfg-border-width')?.value ?? DEFAULT_THEME_CONFIG.borderWidth),
-    borderStyle: document.getElementById('cfg-border-style')?.value || 'solid',
-    cardOpacity: Number(document.getElementById('cfg-card-opacity')?.value ?? DEFAULT_THEME_CONFIG.cardOpacity),
-    cardBlur: Number(document.getElementById('cfg-card-blur')?.value ?? DEFAULT_THEME_CONFIG.cardBlur),
-    backgroundStyle: document.getElementById('cfg-bg-style')?.value || 'floral-glow',
-    backgroundImage: (document.getElementById('cfg-bg-image')?.value || '').trim(),
-    bgSize: document.getElementById('cfg-bg-size')?.value || 'auto',
-    bgPosition: document.getElementById('cfg-bg-position')?.value || 'center',
-    bgRepeat: document.getElementById('cfg-bg-repeat')?.value || 'auto',
-    bgAttachment: document.getElementById('cfg-bg-attachment')?.value || 'fixed',
-    bgOpacity: Number(document.getElementById('cfg-bg-opacity')?.value ?? DEFAULT_THEME_CONFIG.bgOpacity),
-    bgBlur: Number(document.getElementById('cfg-bg-blur')?.value ?? DEFAULT_THEME_CONFIG.bgBlur),
-    iconStyle: document.getElementById('cfg-icon-style')?.value || 'animated-svg',
-    iconShape: document.getElementById('cfg-icon-shape')?.value || 'circle',
-    animationLevel: document.getElementById('cfg-anim-level')?.value || 'normal',
-    fallingEffect: document.getElementById('cfg-falling-effect')?.value || 'petals',
+    ...DEFAULT_THEME_CONFIG,
+    ...preset,
+    concept: preset.concept,
     galleryMode: document.getElementById('cfg-gallery-mode')?.value || (weddingData?.theme?.galleryMode || 'carousel'),
     galleryStyle: document.getElementById('cfg-gallery-style')?.value || (weddingData?.theme?.galleryStyle || 'classic-slide')
   };
 }
 
 function populateThemeConfigUI(rawTheme) {
-  const cfg = { ...DEFAULT_THEME_CONFIG, ...(rawTheme || {}) };
-  const setVal = (id, val) => { const el = document.getElementById(id); if (el) el.value = val; };
-  setVal('cfg-concept', CONCEPT_STARTERS[cfg.concept] ? cfg.concept : 'khmer');
-  setVal('cfg-color-template', cfg.colorTemplate || 'royal-emerald');
-  setVal('cfg-primary-color', cfg.primaryColor);
-  setVal('cfg-accent-color', cfg.accentColor);
-  setVal('cfg-secondary-color', cfg.secondaryColor);
-  setVal('cfg-bg-color', cfg.bgColor);
-  setVal('cfg-card-bg-color', cfg.cardBgColor);
-  setVal('cfg-text-color', cfg.textColor);
-  setVal('cfg-border-radius', cfg.borderRadius);
-  setVal('cfg-border-width', cfg.borderWidth);
-  setVal('cfg-border-style', cfg.borderStyle);
-  setVal('cfg-card-opacity', cfg.cardOpacity ?? 86);
-  setVal('cfg-card-blur', cfg.cardBlur ?? 12);
-  setVal('cfg-bg-style', cfg.backgroundStyle);
-  setVal('cfg-bg-image', cfg.backgroundImage || '');
-  setVal('cfg-bg-size', cfg.bgSize || 'auto');
-  setVal('cfg-bg-position', cfg.bgPosition || 'center');
-  setVal('cfg-bg-repeat', cfg.bgRepeat || 'auto');
-  setVal('cfg-bg-attachment', cfg.bgAttachment || 'fixed');
-  setVal('cfg-bg-opacity', cfg.bgOpacity ?? 100);
-  setVal('cfg-bg-blur', cfg.bgBlur ?? 0);
-  setVal('cfg-icon-style', cfg.iconStyle);
-  setVal('cfg-icon-shape', cfg.iconShape);
-  setVal('cfg-anim-level', cfg.animationLevel);
-  setVal('cfg-falling-effect', cfg.fallingEffect);
+  const conceptKey = (rawTheme && CONCEPT_STARTERS[rawTheme.concept]) ? rawTheme.concept : 'khmer';
+  const input = document.getElementById('cfg-concept');
+  if (input) input.value = conceptKey;
   updateThemeConfigPreview();
   if (typeof syncGalleryStyleUI === 'function') {
-    syncGalleryStyleUI(cfg.galleryMode || 'carousel', cfg.galleryStyle || 'classic-slide');
+    syncGalleryStyleUI(rawTheme?.galleryMode || 'carousel', rawTheme?.galleryStyle || 'classic-slide');
   }
 }
 
@@ -781,39 +783,21 @@ function hexToRgbaAdmin(hex, alpha) {
 function updateThemeConfigPreview() {
   const cfg = readThemeConfigFromUI();
   const setText = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
-  setText('cfg-radius-val', `${cfg.borderRadius}px`);
-  setText('cfg-border-width-val', `${cfg.borderWidth}px`);
-  setText('cfg-card-opacity-val', `${cfg.cardOpacity}%`);
-  setText('cfg-card-blur-val', `${cfg.cardBlur}px`);
-  setText('cfg-bg-opacity-val', `${cfg.bgOpacity}%`);
-  setText('cfg-bg-blur-val', `${cfg.bgBlur}px`);
-
-  const activeTpl = COLOR_TEMPLATES.find(t => t.id === cfg.colorTemplate) || COLOR_TEMPLATES.find(t => t.primaryColor.toLowerCase() === (cfg.primaryColor || '').toLowerCase());
-  setText('cfg-active-template-label', activeTpl ? activeTpl.name : 'Custom Palette');
-
-  document.querySelectorAll('.color-template-card').forEach(card => {
-    const active = activeTpl && card.getAttribute('data-template') === activeTpl.id;
-    card.classList.toggle('border-[#D4AF37]', Boolean(active));
-    card.classList.toggle('ring-2', Boolean(active));
-    card.classList.toggle('ring-[#D4AF37]/40', Boolean(active));
-    card.classList.toggle('border-gray-200', !active);
-  });
 
   const starter = CONCEPT_STARTERS[cfg.concept] || CONCEPT_STARTERS.khmer;
   setText('current-theme-badge', starter.label);
 
-  // Highlight active concept pill
-  document.querySelectorAll('.concept-pill-btn').forEach(btn => {
+  // Highlight active theme card
+  document.querySelectorAll('.theme-select-card').forEach(btn => {
     const active = btn.getAttribute('data-concept') === cfg.concept;
     btn.classList.toggle('border-[#D4AF37]', active);
     btn.classList.toggle('ring-2', active);
     btn.classList.toggle('ring-[#D4AF37]/40', active);
+    btn.classList.toggle('bg-[#FFFDF8]', active);
     btn.classList.toggle('border-gray-200', !active);
+    const pill = btn.querySelector('.theme-active-pill');
+    if (pill) pill.classList.toggle('hidden', !active);
   });
-
-  // Toggle custom background image URL field
-  const bgImgWrap = document.getElementById('cfg-bg-image-wrap');
-  if (bgImgWrap) bgImgWrap.classList.toggle('hidden', cfg.backgroundStyle !== 'custom-image');
 
   // Update Live Mini Preview
   const stage = document.getElementById('theme-config-preview-stage');
@@ -834,42 +818,35 @@ function updateThemeConfigPreview() {
       'khmer-kbach-gold', 'angkor-lotus', 'botanical-leaves', 'sakura-blossom', 'art-deco-arch',
       'champagne-bokeh', 'starry-constellation', 'damask-brocade', 'watercolor-wash', 'minimal-marble'
     ]);
-    bgLayer.style.opacity = String((cfg.bgOpacity ?? 100) / 100);
-    bgLayer.style.filter = `blur(${cfg.bgBlur || 0}px)`;
-    bgLayer.style.backgroundPosition = cfg.bgPosition || 'center';
-    bgLayer.style.backgroundRepeat = cfg.bgRepeat && cfg.bgRepeat !== 'auto' ? cfg.bgRepeat : 'repeat';
+    bgLayer.style.opacity = '1';
+    bgLayer.style.filter = 'none';
+    bgLayer.style.backgroundPosition = 'center';
+    bgLayer.style.backgroundRepeat = 'repeat';
 
     if (cfg.backgroundStyle === 'pattern-dots') {
       bgLayer.style.backgroundImage = `radial-gradient(${cfg.accentColor}55 1.5px, transparent 1.5px)`;
-      bgLayer.style.backgroundSize = cfg.bgSize !== 'auto' ? cfg.bgSize : '18px 18px';
+      bgLayer.style.backgroundSize = '18px 18px';
     } else if (cfg.backgroundStyle === 'pattern-grid') {
       bgLayer.style.backgroundImage = `linear-gradient(to right, ${cfg.primaryColor}18 1px, transparent 1px), linear-gradient(to bottom, ${cfg.primaryColor}18 1px, transparent 1px)`;
-      bgLayer.style.backgroundSize = cfg.bgSize !== 'auto' ? cfg.bgSize : '20px 20px';
-    } else if (cfg.backgroundStyle === 'gradient') {
-      bgLayer.style.backgroundImage = `linear-gradient(135deg, ${cfg.bgColor}, ${cfg.accentColor}30)`;
-      bgLayer.style.backgroundSize = 'cover';
-    } else if (cfg.backgroundStyle === 'custom-image' && cfg.backgroundImage) {
-      bgLayer.style.backgroundImage = `url('${cfg.backgroundImage.replace(/'/g, "\\'")}')`;
-      bgLayer.style.backgroundSize = cfg.bgSize !== 'auto' ? cfg.bgSize : 'cover';
-      bgLayer.style.backgroundRepeat = cfg.bgRepeat !== 'auto' ? cfg.bgRepeat : 'no-repeat';
+      bgLayer.style.backgroundSize = '20px 20px';
     } else if (svgBgSet.has(cfg.backgroundStyle)) {
       bgLayer.style.backgroundImage = `url('/images/backgrounds/${cfg.backgroundStyle}.svg')`;
-      bgLayer.style.backgroundSize = cfg.bgSize !== 'auto' ? cfg.bgSize : (cfg.backgroundStyle === 'watercolor-wash' ? 'cover' : '110px 110px');
-      bgLayer.style.backgroundRepeat = cfg.bgRepeat !== 'auto' ? cfg.bgRepeat : (cfg.backgroundStyle === 'watercolor-wash' ? 'no-repeat' : 'repeat');
+      bgLayer.style.backgroundSize = cfg.backgroundStyle === 'watercolor-wash' ? 'cover' : '110px 110px';
+      bgLayer.style.backgroundRepeat = cfg.backgroundStyle === 'watercolor-wash' ? 'no-repeat' : 'repeat';
     } else if (cfg.backgroundStyle === 'khmer-silk') {
       bgLayer.style.backgroundImage = `url('/images/components/khmer-silk-bg.jpg')`;
-      bgLayer.style.backgroundSize = cfg.bgSize !== 'auto' ? cfg.bgSize : 'cover';
+      bgLayer.style.backgroundSize = 'cover';
     } else if (cfg.backgroundStyle === 'chinese-silk') {
       bgLayer.style.backgroundImage = `url('/images/components/chinese-silk-bg.svg')`;
-      bgLayer.style.backgroundSize = cfg.bgSize !== 'auto' ? cfg.bgSize : '120px auto';
+      bgLayer.style.backgroundSize = '120px auto';
     } else {
       bgLayer.style.backgroundImage = 'none';
     }
   }
   if (card) {
-    card.style.backgroundColor = hexToRgbaAdmin(cfg.cardBgColor, (cfg.cardOpacity ?? 86) / 100);
-    card.style.backdropFilter = cfg.concept === 'flat' ? 'none' : `blur(${cfg.cardBlur ?? 12}px)`;
-    card.style.webkitBackdropFilter = cfg.concept === 'flat' ? 'none' : `blur(${cfg.cardBlur ?? 12}px)`;
+    card.style.backgroundColor = hexToRgbaAdmin(cfg.cardBgColor, (cfg.cardOpacity ?? 88) / 100);
+    card.style.backdropFilter = cfg.concept === 'flat' || cfg.concept === 'cartoon' ? 'none' : `blur(${cfg.cardBlur ?? 12}px)`;
+    card.style.webkitBackdropFilter = cfg.concept === 'flat' || cfg.concept === 'cartoon' ? 'none' : `blur(${cfg.cardBlur ?? 12}px)`;
     card.style.borderRadius = `${cfg.borderRadius}px`;
     card.style.border = `${cfg.borderWidth}px ${cfg.borderStyle} ${cfg.concept === 'cartoon' ? cfg.primaryColor : cfg.accentColor}`;
     if (cfg.concept === 'cartoon') {
@@ -885,7 +862,7 @@ function updateThemeConfigPreview() {
       card.style.boxShadow = 'none';
       card.style.transform = 'none';
     } else if (cfg.concept === 'luxury') {
-      card.style.boxShadow = `0 20px 44px -10px ${cfg.primaryColor}33, 0 0 0 3px ${cfg.accentColor}40 inset, 0 0 18px ${cfg.accentColor}30`;
+      card.style.boxShadow = `0 20px 44px -10px rgba(0,0,0,0.65), 0 0 0 2px ${cfg.accentColor}40 inset, 0 0 22px ${cfg.primaryColor}35`;
       card.style.transform = 'none';
     } else {
       card.style.boxShadow = '0 10px 26px rgba(0,0,0,0.08)';
@@ -896,7 +873,7 @@ function updateThemeConfigPreview() {
     const shapeRadius = { circle: '9999px', rounded: '12px', diamond: '10px', pill: '18px 6px 18px 6px', none: '0' }[cfg.iconShape] || '9999px';
     badge.style.borderRadius = shapeRadius;
     badge.style.border = cfg.iconShape === 'none' ? 'none' : `${Math.max(1, cfg.borderWidth)}px ${cfg.borderStyle} ${cfg.accentColor}`;
-    badge.style.background = cfg.iconShape === 'none' ? 'transparent' : '#FFFFFF';
+    badge.style.background = cfg.concept === 'luxury' ? '#141418' : '#FFFFFF';
     badge.style.transform = cfg.iconShape === 'diamond' ? 'rotate(45deg)' : 'none';
   }
   if (img) {
@@ -910,9 +887,13 @@ function updateThemeConfigPreview() {
     img.style.filter = filterMap[cfg.iconStyle] || 'none';
   }
   if (title) title.style.color = cfg.primaryColor;
-  if (sub) sub.style.color = cfg.accentColor;
+  if (sub) {
+    sub.style.color = cfg.accentColor;
+    sub.textContent = starter.label;
+  }
   if (btn) {
-    btn.style.background = `linear-gradient(135deg, ${cfg.primaryColor}, ${cfg.secondaryColor})`;
+    btn.style.background = cfg.concept === 'flat' ? cfg.primaryColor : `linear-gradient(135deg, ${cfg.primaryColor}, ${cfg.secondaryColor})`;
+    btn.style.color = cfg.concept === 'luxury' ? '#141414' : '#FFFFFF';
     btn.style.borderRadius = `${Math.max(6, Math.round(cfg.borderRadius * 0.65))}px`;
   }
 }
@@ -1833,71 +1814,8 @@ function initFormListeners() {
   document.getElementById('guest-filter-status').addEventListener('change', renderGuestsTable);
   document.getElementById('guest-filter-side').addEventListener('change', renderGuestsTable);
 
-  // Theme Config Studio live listeners
-  document.querySelectorAll('.concept-pill-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const concept = btn.getAttribute('data-concept');
-      document.getElementById('cfg-concept').value = concept;
-      updateThemeConfigPreview();
-    });
-  });
-
-  const applyStarterBtn = document.getElementById('btn-apply-concept-starter');
-  if (applyStarterBtn) {
-    applyStarterBtn.addEventListener('click', () => {
-      const concept = document.getElementById('cfg-concept').value || 'khmer';
-      const starter = CONCEPT_STARTERS[concept] || CONCEPT_STARTERS.khmer;
-      populateThemeConfigUI({ ...starter, concept });
-      showToast(`✨ បានអនុវត្តលំនាំដើម ${starter.label} — ចុចរក្សាទុកដើម្បីបង្ហាញលើសំបុត្រ`);
-    });
-  }
-
-  // Render Curated Color Templates Grid
-  renderColorTemplatesGrid();
-
-  [
-    'cfg-primary-color', 'cfg-accent-color', 'cfg-secondary-color',
-    'cfg-bg-color', 'cfg-card-bg-color', 'cfg-text-color',
-    'cfg-border-radius', 'cfg-border-width', 'cfg-border-style',
-    'cfg-card-opacity', 'cfg-card-blur',
-    'cfg-bg-style', 'cfg-bg-image', 'cfg-bg-size', 'cfg-bg-position',
-    'cfg-bg-repeat', 'cfg-bg-attachment', 'cfg-bg-opacity', 'cfg-bg-blur',
-    'cfg-icon-style', 'cfg-icon-shape', 'cfg-anim-level', 'cfg-falling-effect'
-  ].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) {
-      el.addEventListener('input', updateThemeConfigPreview);
-      el.addEventListener('change', updateThemeConfigPreview);
-    }
-  });
-
-  // Direct Custom Background Image Upload
-  const bgUploadInput = document.getElementById('cfg-bg-upload-input');
-  if (bgUploadInput) {
-    bgUploadInput.addEventListener('change', async (e) => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      showToast('⏳ កំពុងផ្ទុករូបភាពផ្ទៃខាងក្រោយ... (Uploading...)');
-      try {
-        const fd = new FormData();
-        fd.append('file', file);
-        const res = await fetch('/api/upload', { method: 'POST', body: fd });
-        const data = await res.json();
-        if (res.ok && data.url) {
-          const bgImgEl = document.getElementById('cfg-bg-image');
-          if (bgImgEl) bgImgEl.value = data.url;
-          updateThemeConfigPreview();
-          showToast('✓ បានផ្ទុករូបភាពផ្ទៃខាងក្រោយជោគជ័យ! ចុចរក្សាទុក Theme Config');
-        } else {
-          showToast(data.error || 'មិនអាចផ្ទុករូបភាពបានទេ', 'error');
-        }
-      } catch (err) {
-        showToast('Upload failed', 'error');
-      } finally {
-        bgUploadInput.value = '';
-      }
-    });
-  }
+  // Theme Selection Grid
+  renderThemeSelectionGrid();
 
 
 
@@ -2005,15 +1923,15 @@ function initFormListeners() {
           if (result.sheetsSynced === false) {
             showToast(`⚠️ រក្សាទុកក្នុង Server រួចរាល់ តែ Google Sheet មានបញ្ហា: ${result.sheetsError || 'Sync failed'} — សូម Update Google Apps Script`, 'error');
           } else {
-            showToast('✓ បានរក្សាទុក Theme Config ជោគជ័យ!');
+            showToast('✓ បានរក្សាទុក Theme ជោគជ័យ!');
           }
         } else {
           const errData = await res.json().catch(() => ({}));
-          showToast(errData.error || 'មិនអាចរក្សាទុក Theme Config បានទេ', 'error');
+          showToast(errData.error || 'មិនអាចរក្សាទុក Theme បានទេ', 'error');
         }
       } catch (err) {
-        console.error('Failed to save theme config:', err);
-        showToast('មានបញ្ហាក្នុងការរក្សាទុក Theme Config', 'error');
+        console.error('Failed to save theme:', err);
+        showToast('មានបញ្ហាក្នុងការរក្សាទុក Theme', 'error');
       } finally {
         setButtonLoading(saveThemeBtn, false);
       }

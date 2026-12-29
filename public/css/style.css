@@ -2338,16 +2338,22 @@ body.theme-configured #main-couple-kh,
 body.theme-configured .couple-names-khmer,
 body.theme-configured .cute-cd-num,
 body.theme-configured .cute-music-pill-text span:first-child,
-body.theme-configured #preloader-couple {
+body.theme-configured #preloader-couple,
+body.theme-configured #groom-name-card,
+body.theme-configured #groom-parents-heading {
   color: var(--theme-primary) !important;
 }
 
 body.theme-configured .text-\[\#4E7D63\],
-body.theme-configured .text-\[\#2D5A43\] {
+body.theme-configured .text-\[\#2D5A43\],
+body.theme-configured #bride-parents-heading,
+body.theme-configured #bride-name-card {
   color: var(--theme-secondary) !important;
 }
 
 body.theme-configured .text-\[\#C5A059\],
+body.theme-configured .text-\[\#9B7126\],
+body.theme-configured .text-\[\#8C6A18\],
 body.theme-configured .opening-gold-title,
 body.theme-configured #main-couple-en,
 body.theme-configured .cute-cd-spark,
@@ -2356,19 +2362,51 @@ body.theme-configured #preloader-text {
 }
 
 body.theme-configured .text-\[\#5D4E46\],
-body.theme-configured .text-\[\#2C2420\] {
+body.theme-configured .text-\[\#2C2420\],
+body.theme-configured .text-\[\#685D56\],
+body.theme-configured .text-\[\#7A6F68\] {
   color: var(--theme-text) !important;
 }
 
 body.theme-configured .bg-\[\#1E4833\],
+body.theme-configured .bg-\[\#2D5A43\],
+body.theme-configured .bg-\[\#E73360\],
 body.theme-configured .btn-send-love-heart,
 body.theme-configured .bottom-nav-item.nav-rsvp-btn,
 body.theme-configured #rsvp-form button[type="submit"],
 body.theme-configured #wish-form button[type="submit"],
-body.theme-configured #btn-google-maps {
+body.theme-configured #btn-google-maps,
+body.theme-configured #gallery-counter {
   background: linear-gradient(135deg, var(--theme-primary) 0%, var(--theme-secondary) 100%) !important;
   border-color: color-mix(in srgb, var(--theme-accent) 75%, transparent) !important;
   color: #FFFFFF !important;
+}
+
+body.theme-configured .border-\[\#1E4833\],
+body.theme-configured .border-\[\#FF8BA7\],
+body.theme-configured .border-\[\#FF8BA7\]\/50,
+body.theme-configured .border-\[\#FF8BA7\]\/60,
+body.theme-configured .border-\[\#FF8BA7\]\/35,
+body.theme-configured .border-\[\#4E7D63\]\/30,
+body.theme-configured .border-\[\#4E7D63\]\/25,
+body.theme-configured .border-\[\#C5A059\]\/50,
+body.theme-configured .border-\[\#86EFAC\] {
+  border-color: color-mix(in srgb, var(--theme-accent) 55%, transparent) !important;
+}
+
+body.theme-configured .ambient-orb-1 {
+  background: radial-gradient(circle, color-mix(in srgb, var(--theme-accent) 28%, transparent) 0%, transparent 70%) !important;
+}
+body.theme-configured .ambient-orb-2 {
+  background: radial-gradient(circle, color-mix(in srgb, var(--theme-primary) 22%, transparent) 0%, transparent 70%) !important;
+}
+body.theme-configured .ambient-orb-3 {
+  background: radial-gradient(circle, color-mix(in srgb, var(--theme-secondary) 20%, transparent) 0%, transparent 70%) !important;
+}
+
+body.theme-configured #map-embed-wrapper {
+  background: linear-gradient(135deg, var(--theme-bg), color-mix(in srgb, var(--theme-accent) 16%, var(--theme-bg))) !important;
+  border-color: color-mix(in srgb, var(--theme-accent) 50%, transparent) !important;
 }
 
 body.theme-configured #agenda-container .bg-gradient-to-r {
@@ -2391,6 +2429,7 @@ body.theme-configured .cute-vinyl-disc {
 }
 
 body.theme-configured .cute-live-countdown {
+  background: var(--theme-card-alpha) !important;
   border-color: color-mix(in srgb, var(--theme-accent) 45%, transparent) !important;
   border-radius: var(--theme-radius) !important;
 }
@@ -2399,6 +2438,10 @@ body.theme-configured .agenda-icon-medallion {
   border-color: var(--theme-accent) !important;
   border-width: var(--theme-border-width) !important;
   border-style: var(--theme-border-style) !important;
+}
+
+body.theme-configured footer {
+  border-top-color: color-mix(in srgb, var(--theme-accent) 35%, transparent) !important;
 }
 
 /* ---------- BACKGROUND STYLES ---------- */
@@ -2753,20 +2796,45 @@ body.concept-flat .ambient-glow-orb {
   display: none !important;
 }
 
-/* ---------- CONCEPT 9: ROYAL LUXURY (Haute-Couture Gold Foil Shimmer + Double Filigree) ---------- */
+/* ---------- CONCEPT 9: ROYAL LUXURY (Obsidian Noir & 24K Gold Foil Shimmer) ---------- */
 @keyframes luxuryGoldShimmer {
   0% { background-position: -220% center; }
   100% { background-position: 220% center; }
 }
+body.concept-luxury {
+  color-scheme: dark;
+}
 body.concept-luxury .cute-pastel-card,
-body.concept-luxury #welcome-khmer.pinterest-opening-poster {
+body.concept-luxury #welcome-khmer.pinterest-opening-poster,
+body.concept-luxury .polaroid-scrapbook {
+  background-color: rgba(24, 24, 30, 0.92) !important;
   border: 3px double var(--theme-accent) !important;
   outline: 1px solid color-mix(in srgb, var(--theme-accent) 45%, transparent);
   outline-offset: -8px;
   box-shadow:
-    0 24px 54px -12px color-mix(in srgb, var(--theme-primary) 26%, transparent),
+    0 24px 54px -12px rgba(0, 0, 0, 0.72),
     0 0 0 1px color-mix(in srgb, var(--theme-accent) 35%, transparent) inset,
-    0 0 28px color-mix(in srgb, var(--theme-accent) 16%, transparent) !important;
+    0 0 28px color-mix(in srgb, var(--theme-primary) 22%, transparent) !important;
+}
+body.concept-luxury .bg-white,
+body.concept-luxury .bg-white\/95,
+body.concept-luxury .bg-white\/92,
+body.concept-luxury .bg-white\/90,
+body.concept-luxury .bg-white\/88,
+body.concept-luxury .bg-\[\#FAF8F5\],
+body.concept-luxury .cute-floating-music {
+  background-color: rgba(30, 30, 38, 0.94) !important;
+  border-color: color-mix(in srgb, var(--theme-primary) 45%, transparent) !important;
+}
+body.concept-luxury input[type="text"],
+body.concept-luxury select,
+body.concept-luxury textarea {
+  background-color: #141419 !important;
+  color: #F5EFE6 !important;
+  border-color: color-mix(in srgb, var(--theme-primary) 50%, transparent) !important;
+}
+body.concept-luxury .agenda-icon-medallion {
+  background: #141419 !important;
 }
 body.concept-luxury h1,
 body.concept-luxury h2,
@@ -2774,11 +2842,11 @@ body.concept-luxury h3,
 body.concept-luxury .couple-names-khmer {
   background: linear-gradient(
     110deg,
-    var(--theme-primary) 20%,
-    var(--theme-accent) 45%,
-    #FFF4CE 50%,
-    var(--theme-accent) 55%,
-    var(--theme-primary) 80%
+    #C5A059 15%,
+    #F7E3A3 45%,
+    #FFF8DC 50%,
+    #F7E3A3 55%,
+    #C5A059 85%
   );
   background-size: 240% auto;
   -webkit-background-clip: text;
@@ -2788,16 +2856,31 @@ body.concept-luxury .couple-names-khmer {
 }
 body.concept-luxury button[type="submit"],
 body.concept-luxury .nav-rsvp-btn,
+body.concept-luxury .btn-send-love-heart,
+body.concept-luxury #btn-google-maps,
 body.concept-luxury #btn-open-invitation {
-  background: linear-gradient(120deg, var(--theme-primary) 0%, color-mix(in srgb, var(--theme-accent) 60%, var(--theme-primary)) 50%, var(--theme-primary) 100%) !important;
+  background: linear-gradient(120deg, #B8860B 0%, #F3D98B 50%, #B8860B 100%) !important;
   background-size: 220% auto !important;
-  border: 1.5px solid var(--theme-accent) !important;
-  box-shadow: 0 12px 28px color-mix(in srgb, var(--theme-accent) 32%, transparent) !important;
+  color: #141414 !important;
+  border: 1.5px solid #F7E3A3 !important;
+  box-shadow: 0 12px 28px color-mix(in srgb, var(--theme-primary) 35%, transparent) !important;
   animation: luxuryGoldShimmer 4.5s linear infinite;
 }
+body.concept-luxury .nav-rsvp-btn span {
+  color: #141414 !important;
+}
 body.concept-luxury #bottom-nav-dock {
-  border: 2px solid var(--theme-accent) !important;
-  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.22), 0 0 0 3px color-mix(in srgb, var(--theme-accent) 18%, transparent) !important;
+  background: rgba(20, 20, 26, 0.96) !important;
+  border: 2px solid var(--theme-primary) !important;
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.65), 0 0 0 3px color-mix(in srgb, var(--theme-primary) 20%, transparent) !important;
+}
+body.concept-luxury .bottom-nav-item {
+  color: #D8CFC2 !important;
+}
+body.concept-luxury .bottom-nav-item:hover,
+body.concept-luxury .bottom-nav-item.active-nav-tab {
+  color: #F3D98B !important;
+  background: rgba(212, 175, 55, 0.16) !important;
 }
 
 /* ---------- ICON STYLES ---------- */
