@@ -4713,3 +4713,36 @@ body.concept-khmer-foil-embossed select option {
   background-color: #F3ECE0;
   color: #3B1712;
 }
+
+
+/* ==========================================================================
+   FULL-VIEWPORT FIRST CARD (100dvh) + PROPORTIONAL MATCHED WIDTH FOR ALL BOXES
+   ========================================================================== */
+.khmer-main-shell {
+  width: 100%;
+  max-width: min(680px, max(580px, 74dvh), 100vw);
+}
+
+#opening-cover-section {
+  min-height: calc(100vh - 16px);
+  min-height: calc(100dvh - 16px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+#opening-cover-section #welcome-khmer.khmer-stationery-card {
+  width: 100%;
+  min-height: calc(100vh - 16px);
+  min-height: calc(100dvh - 16px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (max-width: 640px) {
+  .khmer-main-shell {
+    max-width: 100%;
+  }
+}
