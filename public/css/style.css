@@ -2869,6 +2869,64 @@ body.concept-celestial-starmap .bottom-nav-item.active-nav-tab {
 }
 
 /* Individual Fine-Art Theme Architectural Touches */
+/* Featured: Printed Khmer Foil-Embossed Stationery Set */
+body.concept-khmer-foil-embossed {
+  background-color: #F3ECE0 !important;
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgba(200, 165, 126, 0.08) 0px,
+    rgba(200, 165, 126, 0.08) 2px,
+    transparent 2px,
+    transparent 8px
+  ), repeating-linear-gradient(
+    -45deg,
+    rgba(139, 36, 26, 0.035) 0px,
+    rgba(139, 36, 26, 0.035) 2px,
+    transparent 2px,
+    transparent 8px
+  ) !important;
+  font-family: 'Battambang', 'Siemreap', 'Kantumruy Pro', serif !important;
+}
+body.concept-khmer-foil-embossed .cute-pastel-card,
+body.concept-khmer-foil-embossed #welcome-khmer.pinterest-opening-poster,
+body.concept-khmer-foil-embossed .polaroid-scrapbook,
+body.concept-khmer-foil-embossed .cute-live-countdown {
+  border: 2.5px double #8B241A !important;
+  outline: 1px solid rgba(200, 165, 126, 0.72);
+  outline-offset: -7px;
+  box-shadow: 0 10px 28px rgba(59, 23, 18, 0.1), inset 0 0 0 1px rgba(222, 195, 162, 0.55) !important;
+}
+body.concept-khmer-foil-embossed h1,
+body.concept-khmer-foil-embossed h2,
+body.concept-khmer-foil-embossed h3,
+body.concept-khmer-foil-embossed .couple-names-khmer {
+  background: linear-gradient(135deg, #A63A28 0%, #8B241A 52%, #6E1811 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+}
+body.concept-khmer-foil-embossed #khmer-envelope-guest-box,
+body.concept-khmer-foil-embossed #main-guest-invitation-banner {
+  border: 2px double #8B241A !important;
+  background: rgba(248, 243, 234, 0.94) !important;
+  box-shadow: inset 0 0 0 1px rgba(200, 165, 126, 0.65) !important;
+}
+body.concept-khmer-foil-embossed button[type="submit"],
+body.concept-khmer-foil-embossed .nav-rsvp-btn,
+body.concept-khmer-foil-embossed .btn-send-love-heart,
+body.concept-khmer-foil-embossed #btn-google-maps {
+  background: linear-gradient(135deg, #A63A28 0%, #8B241A 55%, #6E1811 100%) !important;
+  border: 1.5px solid #C8A57E !important;
+  color: #FAF6ED !important;
+  box-shadow: 0 6px 18px rgba(110, 24, 17, 0.25) !important;
+}
+body.concept-khmer-foil-embossed .font-en-title,
+body.concept-khmer-foil-embossed .opening-names-en {
+  font-family: 'Cinzel', 'Cormorant Garamond', serif !important;
+  letter-spacing: 0.16em !important;
+  color: #3B1712 !important;
+}
+
 body.concept-khmer-kbach .cute-pastel-card {
   outline: 1px solid color-mix(in srgb, var(--theme-accent) 35%, transparent);
   outline-offset: -8px;

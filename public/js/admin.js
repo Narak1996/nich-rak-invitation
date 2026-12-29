@@ -457,21 +457,21 @@ function formatYouTubeEmbedUrl(url) {
 }
 
 const DEFAULT_THEME_CONFIG = {
-  concept: 'khmer-kbach',
-  colorTemplate: 'khmer-kbach',
-  primaryColor: '#D4AF37',
-  accentColor: '#E5C384',
-  secondaryColor: '#9A7B2C',
-  bgColor: '#141B34',
-  cardBgColor: '#1A2342',
-  textColor: '#F5EFE6',
-  borderRadius: 20,
+  concept: 'khmer-foil-embossed',
+  colorTemplate: 'khmer-foil-embossed',
+  primaryColor: '#8B241A',
+  accentColor: '#C8A57E',
+  secondaryColor: '#6E1811',
+  bgColor: '#F3ECE0',
+  cardBgColor: '#F8F3EA',
+  textColor: '#3B1712',
+  borderRadius: 14,
   borderWidth: 2,
   borderStyle: 'double',
-  cardOpacity: 82,
-  cardBlur: 10,
+  cardOpacity: 92,
+  cardBlur: 6,
   backgroundStyle: 'custom-image',
-  backgroundImage: '/images/themes/khmer-kbach.jpg',
+  backgroundImage: '/images/themes/khmer-foil-embossed.jpg',
   bgSize: 'cover',
   bgPosition: 'center',
   bgRepeat: 'no-repeat',
@@ -480,11 +480,38 @@ const DEFAULT_THEME_CONFIG = {
   bgBlur: 0,
   iconStyle: 'gold-outline',
   iconShape: 'diamond',
-  animationLevel: 'normal',
-  fallingEffect: 'sparkles'
+  animationLevel: 'subtle',
+  fallingEffect: 'none'
 };
 
 const CONCEPT_STARTERS = {
+  'khmer-foil-embossed': {
+    concept: 'khmer-foil-embossed',
+    icon: '💌',
+    label: '💌 Khmer Foil-Embossed',
+    khName: '★ សំបុត្របោះពុម្ពប្រពៃណីខ្មែរ (Foil-Embossed)',
+    desc: 'Woven Cream Cardstock • Burgundy-Copper Foil & Scrollwork',
+    artwork: '/images/themes/khmer-foil-embossed.jpg',
+    isDark: false,
+    primaryColor: '#8B241A',
+    accentColor: '#C8A57E',
+    secondaryColor: '#6E1811',
+    bgColor: '#F3ECE0',
+    cardBgColor: '#F8F3EA',
+    textColor: '#3B1712',
+    borderRadius: 14,
+    borderWidth: 2,
+    borderStyle: 'double',
+    cardOpacity: 92,
+    cardBlur: 6,
+    backgroundStyle: 'custom-image',
+    backgroundImage: '/images/themes/khmer-foil-embossed.jpg',
+    bgAttachment: 'fixed',
+    iconStyle: 'gold-outline',
+    iconShape: 'diamond',
+    animationLevel: 'subtle',
+    fallingEffect: 'none'
+  },
   'khmer-kbach': {
     concept: 'khmer-kbach',
     icon: '🏛️',
@@ -742,8 +769,8 @@ function renderThemeSelectionGrid() {
 }
 
 function readThemeConfigFromUI() {
-  const conceptKey = document.getElementById('cfg-concept')?.value || 'khmer-kbach';
-  const preset = CONCEPT_STARTERS[conceptKey] || CONCEPT_STARTERS['khmer-kbach'];
+  const conceptKey = document.getElementById('cfg-concept')?.value || 'khmer-foil-embossed';
+  const preset = CONCEPT_STARTERS[conceptKey] || CONCEPT_STARTERS['khmer-foil-embossed'];
   return {
     ...DEFAULT_THEME_CONFIG,
     ...preset,
@@ -752,7 +779,7 @@ function readThemeConfigFromUI() {
 }
 
 function populateThemeConfigUI(rawTheme) {
-  const conceptKey = (rawTheme && CONCEPT_STARTERS[rawTheme.concept]) ? rawTheme.concept : 'khmer-kbach';
+  const conceptKey = (rawTheme && CONCEPT_STARTERS[rawTheme.concept]) ? rawTheme.concept : 'khmer-foil-embossed';
   const input = document.getElementById('cfg-concept');
   if (input) input.value = conceptKey;
   updateThemeConfigPreview();

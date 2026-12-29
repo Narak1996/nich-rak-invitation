@@ -426,6 +426,28 @@ async function checkGuestParameter() {
 }
 
 const THEME_PRESETS = {
+  'khmer-foil-embossed': {
+    concept: 'khmer-foil-embossed',
+    isDark: false,
+    primaryColor: '#8B241A',
+    accentColor: '#C8A57E',
+    secondaryColor: '#6E1811',
+    bgColor: '#F3ECE0',
+    cardBgColor: '#F8F3EA',
+    textColor: '#3B1712',
+    borderRadius: 14,
+    borderWidth: 2,
+    borderStyle: 'double',
+    cardOpacity: 92,
+    cardBlur: 6,
+    backgroundStyle: 'custom-image',
+    backgroundImage: '/images/themes/khmer-foil-embossed.jpg',
+    bgAttachment: 'fixed',
+    iconStyle: 'gold-outline',
+    iconShape: 'diamond',
+    animationLevel: 'subtle',
+    fallingEffect: 'none'
+  },
   'khmer-kbach': {
     concept: 'khmer-kbach',
     isDark: true,
@@ -605,7 +627,7 @@ const THEME_PRESETS = {
 };
 
 const DEFAULT_THEME_CONFIG = {
-  ...THEME_PRESETS['khmer-kbach'],
+  ...THEME_PRESETS['khmer-foil-embossed'],
   bgSize: 'cover',
   bgPosition: 'center',
   bgRepeat: 'no-repeat',
@@ -625,7 +647,7 @@ function hexToRgba(hex, alpha) {
 
 function getNormalizedThemeConfig() {
   const raw = (weddingData && weddingData.theme) || {};
-  const conceptKey = THEME_PRESETS[raw.concept] ? raw.concept : 'khmer-kbach';
+  const conceptKey = THEME_PRESETS[raw.concept] ? raw.concept : 'khmer-foil-embossed';
   const preset = THEME_PRESETS[conceptKey];
 
   return {
