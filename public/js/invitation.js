@@ -435,14 +435,14 @@ const THEME_PRESETS = {
     bgColor: '#F3ECE0',
     cardBgColor: '#F8F3EA',
     textColor: '#3B1712',
-    borderRadius: 14,
+    borderRadius: 12,
     borderWidth: 2,
     borderStyle: 'double',
-    cardOpacity: 92,
-    cardBlur: 6,
+    cardOpacity: 96,
+    cardBlur: 0,
     backgroundStyle: 'custom-image',
-    backgroundImage: '/images/themes/khmer-foil-embossed.jpg',
-    bgAttachment: 'fixed',
+    backgroundImage: '/images/themes/khmer-foil-card.webp',
+    bgAttachment: 'scroll',
     iconStyle: 'gold-outline',
     iconShape: 'diamond',
     animationLevel: 'subtle',
@@ -646,14 +646,12 @@ function hexToRgba(hex, alpha) {
 }
 
 function getNormalizedThemeConfig() {
-  const raw = (weddingData && weddingData.theme) || {};
-  const conceptKey = THEME_PRESETS[raw.concept] ? raw.concept : 'khmer-foil-embossed';
-  const preset = THEME_PRESETS[conceptKey];
-
+  // Always render the bespoke Printed Khmer Foil-Embossed stationery theme
+  const preset = THEME_PRESETS['khmer-foil-embossed'];
   return {
     ...DEFAULT_THEME_CONFIG,
     ...preset,
-    concept: conceptKey
+    concept: 'khmer-foil-embossed'
   };
 }
 
@@ -2955,18 +2953,17 @@ function renderThemeWelcome(themeId, w, isKh) {
   if (wKhmer) {
     wKhmer.classList.remove('hidden');
 
-    // 1. Couple Calligraphic Names
+    // 1. Couple Calligraphic Names (Stacked Ceremonial Printed Cover Style)
     const khmerCouple = document.getElementById('khmer-envelope-couple-names');
     if (khmerCouple) {
       khmerCouple.innerHTML = `
-        <div class="couple-names-khmer font-khmer-title text-base sm:text-lg md:text-xl text-[#1E4833] tracking-wide filter drop-shadow-[0_1px_2px_rgba(255,255,255,0.9)]">
-          <span>${escapeHTML(w.groom.name_kh)}</span>
-          <span class="opening-ampersand inline-block mx-1 text-[#C5A059] font-serif italic text-base sm:text-lg">&</span>
-          <span>${escapeHTML(w.bride.name_kh)}</span>
+        <div class="couple-names-khmer font-khmer-title text-2xl sm:text-3xl khmer-foil-ink leading-snug">
+          ${escapeHTML(w.groom.name_kh)}
         </div>
-        <p class="opening-names-en text-[9px] sm:text-[10px] font-serif uppercase tracking-widest text-[#7A6F68] mt-0.5">
-          ${escapeHTML(w.groom.name_en)} & ${escapeHTML(w.bride.name_en)}
-        </p>
+        <div class="text-xs font-serif text-[#C8A57E] tracking-[0.35em]">✦</div>
+        <div class="couple-names-khmer font-khmer-title text-2xl sm:text-3xl khmer-foil-ink leading-snug">
+          ${escapeHTML(w.bride.name_kh)}
+        </div>
       `;
     }
 

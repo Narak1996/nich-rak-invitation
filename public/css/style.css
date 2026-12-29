@@ -4037,3 +4037,315 @@ body.theme-configured #photobook-page-indicator {
 body.concept-luxury #photobook-page-indicator {
   color: #141414 !important;
 }
+
+
+/* ==========================================================================
+   PRINTED KHMER FOIL-EMBOSSED 4-PIECE STATIONERY SYSTEM
+   Modeled directly on the user's printed wedding invitation reference set
+   ========================================================================== */
+.font-khmer-serif {
+  font-family: 'Battambang', 'Siemreap', 'Kantumruy Pro', serif !important;
+}
+
+body.khmer-printed-body,
+body.concept-khmer-foil-embossed {
+  background-color: #EFE7D8 !important;
+  background-image:
+    repeating-linear-gradient(45deg, rgba(200, 165, 126, 0.11) 0px, rgba(200, 165, 126, 0.11) 2px, transparent 2px, transparent 9px),
+    repeating-linear-gradient(-45deg, rgba(139, 36, 26, 0.04) 0px, rgba(139, 36, 26, 0.04) 2px, transparent 2px, transparent 9px) !important;
+  color: #3B1712 !important;
+  font-family: 'Battambang', 'Siemreap', 'Kantumruy Pro', serif !important;
+}
+
+/* Printed Foil Preloader */
+.khmer-preloader-surface,
+body.concept-khmer-foil-embossed #app-preloader {
+  background-color: #F3ECE0 !important;
+  background-image:
+    radial-gradient(ellipse at center, rgba(248, 243, 234, 0.86) 0%, rgba(243, 236, 224, 0.45) 70%, transparent 100%),
+    url('/images/themes/khmer-foil-card.webp') !important;
+  background-size: cover !important;
+  background-position: center !important;
+}
+
+/* Metallic Burgundy-Copper Foil Text Sheen */
+.khmer-foil-ink {
+  background: linear-gradient(135deg, #A63A28 0%, #8B241A 52%, #6E1811 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+}
+
+/* Exact Printed Blank Card Template Surface (used across all stationery cards) */
+.khmer-stationery-card {
+  position: relative;
+  background-color: #F3ECE0 !important;
+  background-image: url('/images/themes/khmer-foil-card.webp') !important;
+  background-size: 100% 100% !important;
+  background-position: center !important;
+  background-repeat: no-repeat !important;
+  padding: 58px 46px !important;
+  border-radius: 6px !important;
+  box-shadow: 0 12px 32px rgba(59, 23, 18, 0.14), 0 1px 4px rgba(59, 23, 18, 0.08) !important;
+  border: 1px solid rgba(200, 165, 126, 0.55) !important;
+}
+
+@media (max-width: 430px) {
+  .khmer-stationery-card {
+    padding: 46px 34px !important;
+  }
+}
+
+/* Card 1: Pointed Envelope Flap Header */
+.khmer-envelope-card {
+  filter: drop-shadow(0 14px 28px rgba(59, 23, 18, 0.16));
+}
+
+.khmer-envelope-flap {
+  background-color: #F3ECE0;
+  background-image:
+    repeating-linear-gradient(45deg, rgba(200, 165, 126, 0.14) 0px, rgba(200, 165, 126, 0.14) 2px, transparent 2px, transparent 8px),
+    repeating-linear-gradient(-45deg, rgba(222, 195, 162, 0.12) 0px, rgba(222, 195, 162, 0.12) 2px, transparent 2px, transparent 8px);
+  clip-path: polygon(0 38%, 50% 0%, 100% 38%, 100% 100%, 0 100%);
+  border-bottom: 1.5px solid rgba(139, 36, 26, 0.35);
+}
+
+.khmer-flap-crest {
+  width: 100%;
+  max-width: 340px;
+  height: auto;
+}
+
+.khmer-envelope-body {
+  border-top: none !important;
+  border-radius: 0 0 6px 6px !important;
+}
+
+.khmer-title-flank {
+  color: #8B241A;
+  font-size: 11px;
+  opacity: 0.85;
+}
+
+/* Pill-Shaped Double-Bordered Guest Name Cartouche with Ornate End Caps */
+.khmer-guest-cartouche {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 220px;
+  max-width: 92%;
+  padding: 5px 14px;
+  background: rgba(248, 243, 234, 0.88);
+  border: 2px double #8B241A;
+  outline: 1px solid rgba(200, 165, 126, 0.7);
+  outline-offset: -4px;
+  border-radius: 999px;
+  position: relative;
+}
+
+.khmer-cartouche-cap {
+  color: #8B241A;
+  font-size: 10px;
+  flex-shrink: 0;
+}
+
+/* Horizontal Burgundy Scroll Flourish Divider */
+.khmer-scroll-divider {
+  width: 210px;
+  max-width: 82%;
+  height: auto;
+  display: block;
+}
+
+/* Clean Scroll Cue Button */
+.khmer-scroll-cue {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 22px;
+  border-radius: 999px;
+  border: 1.5px solid #8B241A;
+  background: rgba(248, 243, 234, 0.9);
+  color: #8B241A;
+  font-family: 'Battambang', serif;
+  font-size: 12px;
+  font-weight: 700;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+.khmer-scroll-cue:hover {
+  background: #8B241A;
+  color: #FAF6ED;
+  transform: translateY(-1px);
+}
+
+/* Minimal Countdown Strip */
+.khmer-countdown-strip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 12px 18px;
+  background: #F8F3EA;
+  border: 2px double #8B241A;
+  outline: 1px solid rgba(200, 165, 126, 0.65);
+  outline-offset: -5px;
+  border-radius: 10px;
+  box-shadow: 0 6px 18px rgba(59, 23, 18, 0.08);
+}
+.khmer-cd-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 44px;
+}
+.khmer-cd-num {
+  font-family: 'Cinzel', serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: #8B241A;
+  line-height: 1.1;
+}
+.khmer-cd-lbl {
+  font-size: 10px;
+  font-weight: 700;
+  color: #3B1712;
+  margin-top: 2px;
+}
+.khmer-cd-dot {
+  color: #C8A57E;
+  font-size: 14px;
+}
+
+/* 2-Day Printed Ceremony Schedule Table */
+.khmer-schedule-table {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  max-width: 390px;
+  margin-inline: auto;
+}
+.khmer-schedule-row {
+  display: grid;
+  grid-template-columns: 118px 10px 1fr;
+  align-items: baseline;
+  gap: 4px;
+  font-family: 'Battambang', 'Siemreap', serif;
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: #3B1712;
+}
+.khmer-schedule-time {
+  font-weight: 700;
+  color: #8B241A;
+  white-space: nowrap;
+}
+.khmer-schedule-sep {
+  color: #8B241A;
+  font-weight: 700;
+  text-align: center;
+}
+.khmer-schedule-event {
+  font-weight: 600;
+  color: #3B1712;
+}
+
+/* Restrained Burgundy-Copper Buttons & Inputs */
+.khmer-foil-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #A63A28 0%, #8B241A 55%, #6E1811 100%) !important;
+  color: #FAF6ED !important;
+  border: 1px solid #C8A57E !important;
+  box-shadow: 0 4px 12px rgba(110, 24, 17, 0.22);
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+.khmer-foil-btn:hover {
+  transform: translateY(-1px);
+  opacity: 0.96;
+}
+
+.khmer-outline-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #FAF6ED !important;
+  color: #8B241A !important;
+  border: 1.5px solid #8B241A !important;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.khmer-outline-btn:hover {
+  background: #8B241A !important;
+  color: #FAF6ED !important;
+}
+
+.khmer-input {
+  background: rgba(255, 253, 248, 0.94) !important;
+  border: 1px solid #C8A57E !important;
+  border-radius: 10px !important;
+  color: #3B1712 !important;
+  font-family: 'Battambang', 'Kantumruy Pro', serif;
+  outline: none;
+}
+.khmer-input:focus {
+  border-color: #8B241A !important;
+  box-shadow: 0 0 0 2px rgba(139, 36, 26, 0.16) !important;
+}
+
+/* Music Pill & Bottom Nav Dock in Printed Burgundy-Cream Palette */
+.khmer-music-pill {
+  background: rgba(248, 243, 234, 0.95) !important;
+  border: 1.5px solid #8B241A !important;
+  box-shadow: 0 6px 18px rgba(59, 23, 18, 0.14) !important;
+}
+.khmer-vinyl-disc {
+  background: radial-gradient(circle, #A63A28 20%, #8B241A 75%, #3B1712 100%) !important;
+  border-color: #C8A57E !important;
+}
+
+.khmer-bottom-dock {
+  background: rgba(248, 243, 234, 0.96) !important;
+  border: 1.5px solid #8B241A !important;
+  box-shadow: 0 12px 30px rgba(59, 23, 18, 0.2) !important;
+  max-width: calc(100vw - 16px);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.khmer-bottom-dock::-webkit-scrollbar {
+  display: none;
+}
+.khmer-bottom-dock .bottom-nav-item {
+  color: #3B1712 !important;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.khmer-bottom-dock .bottom-nav-item:hover,
+.khmer-bottom-dock .bottom-nav-item.active-nav-tab {
+  color: #8B241A !important;
+  background: rgba(139, 36, 26, 0.1) !important;
+}
+.khmer-bottom-dock .bottom-nav-item.nav-rsvp-btn {
+  background: linear-gradient(135deg, #A63A28 0%, #8B241A 100%) !important;
+  color: #FAF6ED !important;
+}
+
+/* 3D Photobook Cover uses the exact same Printed Blank Card */
+body.concept-khmer-foil-embossed .photobook-cover {
+  background-color: #F3ECE0 !important;
+  background-image: url('/images/themes/khmer-foil-card.webp') !important;
+  background-size: 100% 100% !important;
+  border-color: #8B241A !important;
+}
+body.concept-khmer-foil-embossed .photobook-cover-frame {
+  border-color: transparent !important;
+  outline: none !important;
+  background: transparent !important;
+  padding: 26px 22px;
+}
+
+@media (max-width: 420px) {
+  .khmer-schedule-row {
+    grid-template-columns: 104px 8px 1fr;
+    font-size: 11.5px;
+  }
+}
