@@ -1324,7 +1324,6 @@ function renderGallery() {
   frontCover.innerHTML = `
     <div class="photobook-cover-inner">
       <div class="photobook-cover-frame">
-        <div class="photobook-cover-badge">${isKh ? 'សៀវភៅអនុស្សាវរីយ៍' : 'WEDDING ALBUM'}</div>
         <div class="photobook-cover-photo-wrap">
           <img src="${coverPhoto}" alt="Wedding Album Cover" referrerpolicy="no-referrer" decoding="async">
         </div>
