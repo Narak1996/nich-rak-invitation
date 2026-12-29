@@ -3114,71 +3114,64 @@ window.openInvitationExperience = function openInvitationExperience() {
   document.body.classList.remove('inv-closed');
   document.body.classList.add('inv-opened');
 
-  const splashIds = ['ceremony-section', 'presentation-section', 'venue-section', 'gallery-section'];
+  const allCardIds = [
+    'ceremony-section',
+    'presentation-section',
+    'venue-section',
+    'gallery-section',
+    'digital-gift-section',
+    'rsvp-section',
+    'guestbook-section'
+  ];
   if (contentStack) {
     contentStack.classList.add('is-open');
-    splashIds.forEach((id) => {
+    allCardIds.forEach((id) => {
       const el = document.getElementById(id);
       if (el) el.classList.add('revealed', 'visible', 'is-visible');
     });
   }
 
-  // Phase 2.2: Big High Multi-Card Splash-Out (4 cards fan wide & high simultaneously, then cascade into stack)
+  // Phase 2.2: Clean 1-by-1 Deal / Fly-Out for ALL 7 content boxes (every box clearly visible one after another)
   if (!prefersReduced && coverSection) {
     const coverRect = coverSection.getBoundingClientRect();
     const vw = window.innerWidth || 390;
-    const wideX = Math.round(Math.min(240, Math.max(125, vw * 0.36)));
+    const arcX = Math.round(Math.min(130, Math.max(68, vw * 0.22)));
 
-    const splashConfigs = [
-      // Card 1: splashes FAR LEFT & HIGH
-      { id: 'ceremony-section',     dx: -wideX,                  topOffset: -70,  apexScale: 0.68, rot: -18, delay: 0,   z: 64 },
-      // Card 2: splashes FAR RIGHT & HIGH
-      { id: 'presentation-section', dx:  wideX,                  topOffset: -55,  apexScale: 0.66, rot:  18, delay: 55,  z: 63 },
-      // Card 3: shoots STRAIGHT UP HIGHEST in center
-      { id: 'venue-section',        dx:  Math.round(wideX * 0.08), topOffset: -115, apexScale: 0.72, rot:   4, delay: 110, z: 65 },
-      // Card 4: splashes wide LOWER-LEFT/RIGHT behind fan
-      { id: 'gallery-section',      dx: -Math.round(wideX * 0.65), topOffset: 40,  apexScale: 0.60, rot: -12, delay: 150, z: 62 }
-    ];
-
-    let finishedCount = 0;
-    const activeCards = splashConfigs
-      .map((cfg) => ({ cfg, el: document.getElementById(cfg.id) }))
+    const activeCards = allCardIds
+      .map((id, idx) => ({ id, idx, el: document.getElementById(id) }))
       .filter((item) => item.el && typeof item.el.animate === 'function');
 
-    activeCards.forEach(({ cfg, el }) => {
+    let finishedCount = 0;
+    activeCards.forEach(({ idx, el }) => {
       const cardRect = el.getBoundingClientRect();
-      const dyStart = Math.round((coverRect.top + coverRect.height * 0.48) - cardRect.top);
-      const dyApex = Math.round((coverRect.top + cfg.topOffset) - cardRect.top);
-      const dyDrop = Math.round(dyApex * 0.34);
+      const side = idx % 2 === 0 ? -1 : 1; // Alternate slight left / right arc so every card is distinct
+      const dyStart = Math.round((coverRect.top + coverRect.height * 0.45) - cardRect.top);
+      const dyHigh = Math.round((coverRect.top - 55) - cardRect.top);
+      const dyMidDown = Math.round((coverRect.top + coverRect.height * 0.85) - cardRect.top);
+      const delayMs = idx * 145; // Crisp 1-by-1 rhythm
 
       el.classList.add('khmer-card-flying');
-      el.style.zIndex = String(cfg.z);
+      el.style.zIndex = String(70 - idx);
 
       const anim = el.animate(
         [
           {
             offset: 0,
             opacity: 0,
-            transform: `translate3d(0px, ${dyStart}px, 0) scale(0.22) rotate(0deg)`,
-            boxShadow: '0 8px 20px rgba(59, 23, 18, 0.14)'
+            transform: `translate3d(0px, ${dyStart}px, 0) scale(0.24) rotate(0deg)`,
+            boxShadow: '0 8px 18px rgba(59, 23, 18, 0.14)'
           },
           {
-            offset: 0.32,
+            offset: 0.30,
             opacity: 1,
-            transform: `translate3d(${cfg.dx}px, ${dyApex}px, 0) scale(${cfg.apexScale}) rotate(${cfg.rot}deg)`,
-            boxShadow: '0 30px 64px rgba(59, 23, 18, 0.36)'
+            transform: `translate3d(${side * arcX}px, ${dyHigh}px, 0) scale(0.56) rotate(${side * 10}deg)`,
+            boxShadow: '0 26px 54px rgba(59, 23, 18, 0.34)'
           },
           {
-            offset: 0.52,
+            offset: 0.62,
             opacity: 1,
-            transform: `translate3d(${Math.round(cfg.dx * 1.12)}px, ${dyApex - 24}px, 0) scale(${(cfg.apexScale + 0.06).toFixed(2)}) rotate(${Math.round(cfg.rot * 1.12)}deg)`,
-            boxShadow: '0 34px 70px rgba(59, 23, 18, 0.38)'
-          },
-          {
-            offset: 0.80,
-            opacity: 1,
-            transform: `translate3d(${Math.round(cfg.dx * 0.22)}px, ${dyDrop}px, 0) scale(0.95) rotate(${Math.round(cfg.rot * 0.2)}deg)`,
-            boxShadow: '0 20px 40px rgba(59, 23, 18, 0.22)'
+            transform: `translate3d(${Math.round(side * arcX * 0.55)}px, ${dyMidDown}px, 0) scale(0.84) rotate(${side * 4}deg)`,
+            boxShadow: '0 20px 42px rgba(59, 23, 18, 0.24)'
           },
           {
             offset: 1,
@@ -3188,9 +3181,9 @@ window.openInvitationExperience = function openInvitationExperience() {
           }
         ],
         {
-          duration: 1550,
-          delay: cfg.delay,
-          easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+          duration: 1050,
+          delay: delayMs,
+          easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
           fill: 'both'
         }
       );
@@ -3231,7 +3224,7 @@ window.openInvitationExperience = function openInvitationExperience() {
     }
   }, 150);
 
-  // Follow the splashed cards smoothly downward as they cascade into the stack
+  // Stay on Cover while all 7 cards fly out 1 by 1, then gently scroll down to reveal the landed stack
   if (!prefersReduced) {
     setTimeout(() => {
       const peekTarget = Math.min(340, Math.round(window.innerHeight * 0.42));
@@ -3246,7 +3239,7 @@ window.openInvitationExperience = function openInvitationExperience() {
       } catch (e) {
         window.scrollTo(0, peekTarget);
       }
-    }, 860);
+    }, 1250);
   }
 };
 
