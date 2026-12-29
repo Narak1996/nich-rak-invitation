@@ -270,20 +270,23 @@ document.addEventListener('DOMContentLoaded', async () => {
     initCountdown();
     initEventListeners();
     renderAll();
+    initLucideIcons();
+    initLenisSmoothScroll();
     initBottomNavScrollSpy();
     initScrollReveal();
     resetScrollToTopInstant();
     hidePreloader();
 
-    // Defer non-critical background music setup so first paint is never delayed
-    const initBgMusic = () => {
+    // Defer non-critical background music & Fancybox 5 prefetch so first paint is never delayed
+    const initDeferredAssets = () => {
       const musicUrl = (weddingData?.wedding && weddingData.wedding.music_url) || '/audio/wedding-music.mp3';
       initMusic(musicUrl);
+      ensureFancyboxLoaded();
     };
     if ('requestIdleCallback' in window) {
-      requestIdleCallback(initBgMusic, { timeout: 1500 });
+      requestIdleCallback(initDeferredAssets, { timeout: 1500 });
     } else {
-      setTimeout(initBgMusic, 400);
+      setTimeout(initDeferredAssets, 400);
     }
 
     // If URL had a guest param not hydrated by SSR, fetch silently without blocking UI
@@ -313,10 +316,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     initCountdown();
     initEventListeners();
     renderAll();
+    initLucideIcons();
+    initLenisSmoothScroll();
     initBottomNavScrollSpy();
     initScrollReveal();
     resetScrollToTopInstant();
     hidePreloader();
+    setTimeout(ensureFancyboxLoaded, 600);
   }
 });
 
@@ -1165,6 +1171,16 @@ function restartGalleryProgressBar(running) {
   }
 }
 
+let galleryUserPaused = false;
+
+function updateGalleryPauseButtonUI() {
+  const btn = document.getElementById('gallery-autoplay-toggle');
+  if (!btn) return;
+  btn.setAttribute('aria-label', galleryUserPaused ? 'Play slideshow' : 'Pause slideshow');
+  btn.innerHTML = `<i data-lucide="${galleryUserPaused ? 'play' : 'pause'}" class="w-3.5 h-3.5"></i>`;
+  initLucideIcons();
+}
+
 function stopGalleryAutoplay() {
   if (galleryAutoplayTimer) {
     clearInterval(galleryAutoplayTimer);
@@ -1179,7 +1195,7 @@ function stopGalleryAutoplay() {
 
 function startGalleryAutoplay(total) {
   stopGalleryAutoplay();
-  if (total <= 1) {
+  if (total <= 1 || galleryUserPaused) {
     restartGalleryProgressBar(false);
     return;
   }
@@ -1643,11 +1659,28 @@ function renderGallery() {
   if (prevBtn) prevBtn.classList.toggle('hidden', total <= 1);
   if (nextBtn) nextBtn.classList.toggle('hidden', total <= 1);
   if (counterEl) counterEl.classList.toggle('hidden', total === 0);
+  const pauseToggleBtn = document.getElementById('gallery-autoplay-toggle');
+  if (pauseToggleBtn) {
+    pauseToggleBtn.classList.toggle('hidden', total <= 1);
+    updateGalleryPauseButtonUI();
+  }
 
   if (!galleryEventsBound) {
     galleryEventsBound = true;
     if (prevBtn) prevBtn.addEventListener('click', () => goToGallerySlide(gallerySlideIndex - 1));
     if (nextBtn) nextBtn.addEventListener('click', () => goToGallerySlide(gallerySlideIndex + 1));
+    if (pauseToggleBtn) {
+      pauseToggleBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        galleryUserPaused = !galleryUserPaused;
+        updateGalleryPauseButtonUI();
+        if (galleryUserPaused) {
+          stopGalleryAutoplay();
+        } else {
+          startGalleryAutoplay((weddingData.gallery || []).length);
+        }
+      });
+    }
 
     if (carouselEl) {
       carouselEl.addEventListener('mouseenter', stopGalleryAutoplay);
@@ -1764,33 +1797,56 @@ window.loadInteractiveMap = function() {
   if (facade) facade.style.display = 'none';
 };
 
-// Lightbox with Next & Previous Photo Navigation
+// Lightbox with Fancybox 5 (Pinch-to-Zoom, Swipe-to-Dismiss, Rotate, Slideshow, Thumbnails)
 let currentLightboxIndex = -1;
 let currentLightboxList = [];
+let fancyboxLoadPromise = null;
 
-function openLightboxByIndex(index) {
+function ensureFancyboxLoaded() {
+  if (window.Fancybox && typeof window.Fancybox.show === 'function') {
+    return Promise.resolve(window.Fancybox);
+  }
+  if (!fancyboxLoadPromise) {
+    loadStylesheetOnce('https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css');
+    fancyboxLoadPromise = loadScriptOnce('https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.umd.js')
+      .then(() => window.Fancybox || null)
+      .catch(() => null);
+  }
+  return fancyboxLoadPromise;
+}
+
+function getFancyboxOptions(startIndex, itemCount) {
+  return {
+    startIndex,
+    Thumbs: { type: 'classic', showOnStart: itemCount > 1 },
+    Images: { zoom: true, Panzoom: { maxScale: 3 } },
+    Toolbar: {
+      display: {
+        left: ['infobar'],
+        middle: ['zoomIn', 'zoomOut', 'rotateCCW', 'rotateCW'],
+        right: itemCount > 1 ? ['slideshow', 'thumbs', 'close'] : ['close']
+      }
+    }
+  };
+}
+
+async function openLightboxByIndex(index) {
   if (!weddingData.gallery || !weddingData.gallery.length) return;
   const safeIndex = (index + weddingData.gallery.length) % weddingData.gallery.length;
   const isKh = currentLang === 'kh';
 
-  // Prefer Fancybox 5 (pinch-to-zoom, swipe-to-dismiss, thumbnail strip & slideshow) when loaded
-  if (window.Fancybox && typeof window.Fancybox.show === 'function') {
+  // Ensure Fancybox 5 is loaded for pinch-to-zoom, swipe-to-dismiss, rotate & thumbnails
+  const FB = (window.Fancybox && typeof window.Fancybox.show === 'function')
+    ? window.Fancybox
+    : await ensureFancyboxLoaded();
+
+  if (FB && typeof FB.show === 'function') {
     const items = weddingData.gallery.map(item => ({
       src: resolveGoogleDriveUrl(item.url, 1400),
       thumb: resolveGoogleDriveUrl(item.url, 160),
       caption: isKh ? (item.caption_kh || item.caption_en || '') : (item.caption_en || item.caption_kh || '')
     }));
-    window.Fancybox.show(items, {
-      startIndex: safeIndex,
-      Thumbs: { autoStart: items.length > 1 },
-      Toolbar: {
-        display: {
-          left: ['infobar'],
-          middle: ['zoomIn', 'zoomOut', 'rotateCCW', 'rotateCW'],
-          right: ['slideshow', 'thumbs', 'close']
-        }
-      }
-    });
+    FB.show(items, getFancyboxOptions(safeIndex, items.length));
     return;
   }
 
@@ -1801,13 +1857,20 @@ function openLightboxByIndex(index) {
   if (modal) modal.classList.add('active');
 }
 
-function openLightbox(url, caption) {
+async function openLightbox(url, caption) {
   if (weddingData.gallery && weddingData.gallery.length) {
     const foundIdx = weddingData.gallery.findIndex(g => g.url === url);
     if (foundIdx !== -1) {
       openLightboxByIndex(foundIdx);
       return;
     }
+  }
+  const FB = (window.Fancybox && typeof window.Fancybox.show === 'function')
+    ? window.Fancybox
+    : await ensureFancyboxLoaded();
+  if (FB && typeof FB.show === 'function') {
+    FB.show([{ src: resolveGoogleDriveUrl(url, 1400), caption: caption || '' }], getFancyboxOptions(0, 1));
+    return;
   }
   // Single image fallback
   currentLightboxList = [{ url, caption_kh: caption, caption_en: caption }];
@@ -2134,7 +2197,40 @@ function initEventListeners() {
   if (wishForm) wishForm.addEventListener('submit', handleWishSubmit);
 }
 
-// Silky Eased Smooth Scroll Helper (cancels cleanly on user wheel/touch)
+// Lucide Crisp Vector Icons Helper
+function initLucideIcons() {
+  if (window.lucide && typeof window.lucide.createIcons === 'function') {
+    try { window.lucide.createIcons(); } catch (_) {}
+  }
+}
+
+// Lenis Smooth Momentum Scroll (Desktop/Trackpad smooth wheel, native mobile touch, respects reduced motion)
+let lenisInstance = null;
+let lenisRafId = null;
+function initLenisSmoothScroll() {
+  const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (prefersReduced || typeof window.Lenis !== 'function' || lenisInstance) return;
+  try {
+    lenisInstance = new window.Lenis({
+      duration: 1.05,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true,
+      syncTouch: false,
+      wheelMultiplier: 0.95
+    });
+    const raf = (time) => {
+      if (lenisInstance && !document.hidden) {
+        lenisInstance.raf(time);
+      }
+      lenisRafId = requestAnimationFrame(raf);
+    };
+    lenisRafId = requestAnimationFrame(raf);
+  } catch (_) {
+    lenisInstance = null;
+  }
+}
+
+// Silky Eased Smooth Scroll Helper (uses Lenis when active, falls back to native smooth scroll)
 let activeSmoothScrollRaf = null;
 function smoothScrollToY(targetY, duration = 850) {
   userHasInteractedWithScroll = true;
@@ -2146,6 +2242,13 @@ function smoothScrollToY(targetY, duration = 850) {
   const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
   const clampedTarget = Math.min(Math.max(0, targetY), maxScroll);
   const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (lenisInstance && !prefersReduced) {
+    try {
+      lenisInstance.scrollTo(clampedTarget, { duration: Math.max(0.45, duration / 1000) });
+      return;
+    } catch (_) {}
+  }
 
   try {
     window.scrollTo({

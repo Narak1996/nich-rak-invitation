@@ -3543,9 +3543,12 @@ body.anim-none .reveal-on-scroll {
   display: block;
 }
 
-/* ================= FANCYBOX 5 LIGHTBOX STACKING ABOVE BOTTOM MENU ================= */
+/* ================= FANCYBOX 5 LIGHTBOX STACKING & THEME INTEGRATION ================= */
 .fancybox__container {
   z-index: 100050 !important;
+  --fancybox-bg: rgba(14, 14, 18, 0.94);
+  --fancybox-accent-color: var(--theme-accent, #C5A059);
+  --f-button-border-radius: 9999px;
 }
 html.with-fancybox #bottom-nav-dock,
 body.fancybox-active #bottom-nav-dock {
@@ -3554,20 +3557,82 @@ body.fancybox-active #bottom-nav-dock {
   visibility: hidden !important;
 }
 
-/* ================= WEDDING INTERACTIVE FX CANVAS LAYER ================= */
+/* ================= LENIS SMOOTH SCROLL INTEGRATION ================= */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+/* ================= ENHANCED BOX DESIGN, ICONS & COMPOSITOR MOTION ================= */
 .bottom-nav-item:focus {
   outline: none;
 }
-.bottom-nav-item:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--theme-accent, #C5A059) 70%, transparent);
+.bottom-nav-item:focus-visible,
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--theme-accent, #C5A059) 75%, transparent);
   outline-offset: 2px;
 }
-#wedding-fx-canvas {
-  position: fixed !important;
-  top: 0 !important;
-  left: 0 !important;
-  width: 100vw !important;
-  height: 100vh !important;
-  pointer-events: none !important;
-  z-index: 99999 !important;
+
+/* Crisp Lucide Vector Icons inherit active theme color */
+svg.lucide {
+  stroke-width: 2;
+  flex-shrink: 0;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Refined Box Design: progressive squircle corners + specular top highlight + smooth hover lift */
+body.theme-configured .cute-pastel-card,
+body.theme-configured #qr-card-groom,
+body.theme-configured #qr-card-bride,
+body.theme-configured #wish-form-card {
+  corner-shape: squircle;
+  transition:
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.25s ease;
+}
+
+@media (hover: hover) {
+  body.theme-configured:not(.concept-flat):not(.concept-3d) #qr-card-groom:hover,
+  body.theme-configured:not(.concept-flat):not(.concept-3d) #qr-card-bride:hover,
+  body.theme-configured:not(.concept-flat):not(.concept-3d) .polaroid-scrapbook:hover {
+    transform: translateY(-3px);
+  }
+}
+
+/* Form Input Focus Ring using Theme Accent */
+body.theme-configured input[type="text"]:focus,
+body.theme-configured select:focus,
+body.theme-configured textarea:focus {
+  border-color: var(--theme-accent, #C5A059) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--theme-accent, #C5A059) 22%, transparent) !important;
+}
+
+/* Smooth Compositor-Only Scroll Reveal (Respects Reduced Motion) */
+@media (prefers-reduced-motion: no-preference) {
+  .reveal-on-scroll {
+    opacity: 0;
+    transform: translate3d(0, 22px, 0) scale(0.988);
+    transition:
+      opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .reveal-on-scroll.is-visible {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-on-scroll {
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }
