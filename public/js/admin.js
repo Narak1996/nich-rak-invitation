@@ -457,233 +457,249 @@ function formatYouTubeEmbedUrl(url) {
 }
 
 const DEFAULT_THEME_CONFIG = {
-  concept: 'apple',
-  colorTemplate: 'apple',
-  primaryColor: '#0071E3',
-  accentColor: '#0071E3',
-  secondaryColor: '#1D1D1F',
-  bgColor: '#F5F5F7',
-  cardBgColor: '#FFFFFF',
-  textColor: '#1D1D1F',
-  borderRadius: 24,
-  borderWidth: 1,
-  borderStyle: 'solid',
-  cardOpacity: 84,
-  cardBlur: 20,
-  backgroundStyle: 'solid',
-  backgroundImage: '',
-  bgSize: 'auto',
+  concept: 'khmer-kbach',
+  colorTemplate: 'khmer-kbach',
+  primaryColor: '#D4AF37',
+  accentColor: '#E5C384',
+  secondaryColor: '#9A7B2C',
+  bgColor: '#141B34',
+  cardBgColor: '#1A2342',
+  textColor: '#F5EFE6',
+  borderRadius: 20,
+  borderWidth: 2,
+  borderStyle: 'double',
+  cardOpacity: 82,
+  cardBlur: 10,
+  backgroundStyle: 'custom-image',
+  backgroundImage: '/images/themes/khmer-kbach.jpg',
+  bgSize: 'cover',
   bgPosition: 'center',
-  bgRepeat: 'auto',
-  bgAttachment: 'scroll',
+  bgRepeat: 'no-repeat',
+  bgAttachment: 'fixed',
   bgOpacity: 100,
   bgBlur: 0,
-  iconStyle: 'animated-svg',
-  iconShape: 'rounded',
+  iconStyle: 'gold-outline',
+  iconShape: 'diamond',
   animationLevel: 'normal',
-  fallingEffect: 'none'
+  fallingEffect: 'sparkles'
 };
 
 const CONCEPT_STARTERS = {
-  apple: {
-    concept: 'apple',
-    icon: '',
-    label: ' Apple Glass',
-    khName: 'Apple iOS Glass',
-    desc: 'Frosted Silver-White • Apple Blue #0071E3',
-    colorTemplate: 'apple',
-    primaryColor: '#0071E3',
-    accentColor: '#0071E3',
-    secondaryColor: '#1D1D1F',
-    bgColor: '#F5F5F7',
-    cardBgColor: '#FFFFFF',
-    textColor: '#1D1D1F',
-    borderRadius: 24,
+  'khmer-kbach': {
+    concept: 'khmer-kbach',
+    icon: '🏛️',
+    label: '🏛️ Khmer Kbach Relief',
+    khName: 'ក្បាច់ខ្មែរ & ប្រាសាទ (Khmer Kbach)',
+    desc: 'Royal Indigo Sandstone • Antique Gold Khmer Arch',
+    artwork: '/images/themes/khmer-kbach.jpg',
+    isDark: true,
+    primaryColor: '#D4AF37',
+    accentColor: '#E5C384',
+    secondaryColor: '#9A7B2C',
+    bgColor: '#141B34',
+    cardBgColor: '#1A2342',
+    textColor: '#F5EFE6',
+    borderRadius: 20,
+    borderWidth: 2,
+    borderStyle: 'double',
+    cardOpacity: 82,
+    cardBlur: 10,
+    backgroundStyle: 'custom-image',
+    backgroundImage: '/images/themes/khmer-kbach.jpg',
+    bgAttachment: 'fixed',
+    iconStyle: 'gold-outline',
+    iconShape: 'diamond',
+    animationLevel: 'normal',
+    fallingEffect: 'sparkles'
+  },
+  'botanical-herbarium': {
+    concept: 'botanical-herbarium',
+    icon: '🌿',
+    label: '🌿 Botanical Herbarium',
+    khName: 'សៀវភៅរុក្ខជាតិបុរាណ (Herbarium)',
+    desc: '19th-Century Cotton Parchment • Pressed Ferns & Ink',
+    artwork: '/images/themes/botanical-herbarium.jpg',
+    isDark: false,
+    primaryColor: '#3B5238',
+    accentColor: '#8C6E4A',
+    secondaryColor: '#566E4C',
+    bgColor: '#F3EDE0',
+    cardBgColor: '#FAF6ED',
+    textColor: '#362F28',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderStyle: 'solid',
+    cardOpacity: 86,
+    cardBlur: 8,
+    backgroundStyle: 'custom-image',
+    backgroundImage: '/images/themes/botanical-herbarium.jpg',
+    bgAttachment: 'fixed',
+    iconStyle: 'animated-svg',
+    iconShape: 'circle',
+    animationLevel: 'subtle',
+    fallingEffect: 'petals'
+  },
+  'art-deco-gatsby': {
+    concept: 'art-deco-gatsby',
+    icon: '✨',
+    label: '✨ 1920s Art Deco Gatsby',
+    khName: 'សិល្បៈ Art Deco 1920s (Gatsby)',
+    desc: 'Matte Obsidian Black • Brass-Gold Sunburst Foil',
+    artwork: '/images/themes/art-deco-gatsby.jpg',
+    isDark: true,
+    primaryColor: '#D4AF37',
+    accentColor: '#F3D98B',
+    secondaryColor: '#B58E2A',
+    bgColor: '#0B0B0D',
+    cardBgColor: '#131317',
+    textColor: '#F3EFE6',
+    borderRadius: 4,
+    borderWidth: 2,
+    borderStyle: 'double',
+    cardOpacity: 84,
+    cardBlur: 8,
+    backgroundStyle: 'custom-image',
+    backgroundImage: '/images/themes/art-deco-gatsby.jpg',
+    bgAttachment: 'fixed',
+    iconStyle: 'gold-outline',
+    iconShape: 'diamond',
+    animationLevel: 'normal',
+    fallingEffect: 'sparkles'
+  },
+  'wabi-sabi-kintsugi': {
+    concept: 'wabi-sabi-kintsugi',
+    icon: '🏺',
+    label: '🏺 Wabi-Sabi & Kintsugi',
+    khName: 'ជប៉ុន Wabi-Sabi & Kintsugi',
+    desc: 'Handmade Washi Paper • Liquid Gold Seam Minimalism',
+    artwork: '/images/themes/wabi-sabi-kintsugi.jpg',
+    isDark: false,
+    primaryColor: '#4A433B',
+    accentColor: '#C59B43',
+    secondaryColor: '#6E6458',
+    bgColor: '#F7F4EE',
+    cardBgColor: '#FCFBF8',
+    textColor: '#3A352F',
+    borderRadius: 8,
     borderWidth: 1,
     borderStyle: 'solid',
     cardOpacity: 84,
-    cardBlur: 20,
-    backgroundStyle: 'solid',
-    bgAttachment: 'scroll',
-    iconStyle: 'animated-svg',
-    iconShape: 'rounded',
-    animationLevel: 'normal',
-    fallingEffect: 'none'
-  },
-  instagram: {
-    concept: 'instagram',
-    icon: '📸',
-    label: '📸 Instagram Gradient',
-    khName: 'Instagram Stories',
-    desc: 'Sunset Magenta & Coral Gradient • Clean Feed',
-    colorTemplate: 'instagram',
-    primaryColor: '#E1306C',
-    accentColor: '#F77737',
-    secondaryColor: '#833AB4',
-    bgColor: '#FAFAFA',
-    cardBgColor: '#FFFFFF',
-    textColor: '#262626',
-    borderRadius: 22,
-    borderWidth: 1,
-    borderStyle: 'solid',
-    cardOpacity: 98,
-    cardBlur: 8,
-    backgroundStyle: 'floral-glow',
-    bgAttachment: 'scroll',
-    iconStyle: 'pastel-pop',
-    iconShape: 'circle',
-    animationLevel: 'lively',
-    fallingEffect: 'hearts'
-  },
-  spotify: {
-    concept: 'spotify',
-    icon: '🎧',
-    label: '🎧 Spotify Dark Neon',
-    khName: 'Spotify Dark Studio',
-    desc: 'Obsidian #121212 • Electric Green #1DB954',
-    colorTemplate: 'spotify',
-    primaryColor: '#1DB954',
-    accentColor: '#1ED760',
-    secondaryColor: '#169C46',
-    bgColor: '#121212',
-    cardBgColor: '#181818',
-    textColor: '#E5E5E5',
-    borderRadius: 16,
-    borderWidth: 1,
-    borderStyle: 'solid',
-    cardOpacity: 96,
-    cardBlur: 10,
-    backgroundStyle: 'solid',
-    bgAttachment: 'scroll',
-    iconStyle: 'animated-svg',
-    iconShape: 'circle',
-    animationLevel: 'normal',
-    fallingEffect: 'none'
-  },
-  airbnb: {
-    concept: 'airbnb',
-    icon: '🏡',
-    label: '🏡 Airbnb Warm Coral',
-    khName: 'Airbnb Hospitality',
-    desc: 'Warm White Cards • Signature Coral #FF385C',
-    colorTemplate: 'airbnb',
-    primaryColor: '#FF385C',
-    accentColor: '#E31C5F',
-    secondaryColor: '#D70466',
-    bgColor: '#F7F7F7',
-    cardBgColor: '#FFFFFF',
-    textColor: '#222222',
-    borderRadius: 20,
-    borderWidth: 1,
-    borderStyle: 'solid',
-    cardOpacity: 100,
-    cardBlur: 0,
-    backgroundStyle: 'solid',
-    bgAttachment: 'scroll',
-    iconStyle: 'animated-svg',
-    iconShape: 'rounded',
-    animationLevel: 'subtle',
-    fallingEffect: 'none'
-  },
-  notion: {
-    concept: 'notion',
-    icon: '📝',
-    label: '📝 Notion Editorial',
-    khName: 'Notion Paper Minimal',
-    desc: 'Warm Paper #F7F6F3 • Crisp Hairline Borders',
-    colorTemplate: 'notion',
-    primaryColor: '#2F3437',
-    accentColor: '#D9730D',
-    secondaryColor: '#37352F',
-    bgColor: '#F7F6F3',
-    cardBgColor: '#FFFFFF',
-    textColor: '#37352F',
-    borderRadius: 10,
-    borderWidth: 1,
-    borderStyle: 'solid',
-    cardOpacity: 100,
-    cardBlur: 0,
-    backgroundStyle: 'solid',
-    bgAttachment: 'scroll',
+    cardBlur: 6,
+    backgroundStyle: 'custom-image',
+    backgroundImage: '/images/themes/wabi-sabi-kintsugi.jpg',
+    bgAttachment: 'fixed',
     iconStyle: 'minimal-mono',
     iconShape: 'rounded',
     animationLevel: 'subtle',
     fallingEffect: 'none'
   },
-  stripe: {
-    concept: 'stripe',
-    icon: '⚡',
-    label: '⚡ Stripe Aurora',
-    khName: 'Stripe Fintech Aurora',
-    desc: 'Blurple #635BFF • Navy #0A2540 • Aurora Glow',
-    colorTemplate: 'stripe',
-    primaryColor: '#635BFF',
-    accentColor: '#00D4FF',
-    secondaryColor: '#0A2540',
-    bgColor: '#F6F9FC',
-    cardBgColor: '#FFFFFF',
-    textColor: '#0A2540',
-    borderRadius: 16,
+  'celestial-starmap': {
+    concept: 'celestial-starmap',
+    icon: '🌙',
+    label: '🌙 Celestial Star Map',
+    khName: 'ផែនទីផ្កាយបុរាណ (Celestial)',
+    desc: 'Midnight Slate • Engraved Silver & Gold Astrolabe',
+    artwork: '/images/themes/celestial-starmap.jpg',
+    isDark: true,
+    primaryColor: '#E5CE9A',
+    accentColor: '#C8D3E6',
+    secondaryColor: '#B89B5E',
+    bgColor: '#111827',
+    cardBgColor: '#182135',
+    textColor: '#E9EEF7',
+    borderRadius: 24,
     borderWidth: 1,
+    borderStyle: 'dashed',
+    cardOpacity: 82,
+    cardBlur: 10,
+    backgroundStyle: 'custom-image',
+    backgroundImage: '/images/themes/celestial-starmap.jpg',
+    bgAttachment: 'fixed',
+    iconStyle: 'gold-outline',
+    iconShape: 'circle',
+    animationLevel: 'normal',
+    fallingEffect: 'sparkles'
+  },
+  'mediterranean-majolica': {
+    concept: 'mediterranean-majolica',
+    icon: '🍋',
+    label: '🍋 Mediterranean Majolica',
+    khName: 'ក្បឿងសិល្បៈ Majolica',
+    desc: 'Sicilian Cobalt Blue • Terracotta & Lemon Blossoms',
+    artwork: '/images/themes/mediterranean-majolica.jpg',
+    isDark: false,
+    primaryColor: '#1B4B8A',
+    accentColor: '#D97724',
+    secondaryColor: '#2563EB',
+    bgColor: '#FDFBF6',
+    cardBgColor: '#FFFFFF',
+    textColor: '#1E293B',
+    borderRadius: 16,
+    borderWidth: 2,
     borderStyle: 'solid',
-    cardOpacity: 94,
-    cardBlur: 12,
-    backgroundStyle: 'gradient',
+    cardOpacity: 90,
+    cardBlur: 8,
+    backgroundStyle: 'custom-image',
+    backgroundImage: '/images/themes/mediterranean-majolica.jpg',
     bgAttachment: 'fixed',
     iconStyle: 'animated-svg',
     iconShape: 'rounded',
     animationLevel: 'normal',
-    fallingEffect: 'sparkles'
+    fallingEffect: 'petals'
   },
-  pinterest: {
-    concept: 'pinterest',
-    icon: '📌',
-    label: '📌 Pinterest Pinboard',
-    khName: 'Pinterest Editorial',
-    desc: 'Gallery White • Bold Crimson #E60023 • 28px Pills',
-    colorTemplate: 'pinterest',
-    primaryColor: '#E60023',
-    accentColor: '#BD081C',
-    secondaryColor: '#111111',
-    bgColor: '#FAF7F5',
+  'bauhaus-editorial': {
+    concept: 'bauhaus-editorial',
+    icon: '📐',
+    label: '📐 Bauhaus Art Gallery',
+    khName: 'សិល្បៈ Bauhaus ទំនើប',
+    desc: 'Swiss Gallery Poster • Sand Arch, Sage & Burnt Sienna',
+    artwork: '/images/themes/bauhaus-editorial.jpg',
+    isDark: false,
+    primaryColor: '#B85028',
+    accentColor: '#6C846E',
+    secondaryColor: '#262422',
+    bgColor: '#FAF8F4',
     cardBgColor: '#FFFFFF',
-    textColor: '#111111',
+    textColor: '#23201E',
+    borderRadius: 6,
+    borderWidth: 1,
+    borderStyle: 'solid',
+    cardOpacity: 88,
+    cardBlur: 6,
+    backgroundStyle: 'custom-image',
+    backgroundImage: '/images/themes/bauhaus-editorial.jpg',
+    bgAttachment: 'fixed',
+    iconStyle: 'minimal-mono',
+    iconShape: 'rounded',
+    animationLevel: 'subtle',
+    fallingEffect: 'none'
+  },
+  'woodland-gouache': {
+    concept: 'woodland-gouache',
+    icon: '🧚',
+    label: '🧚 Fairytale Woodland',
+    khName: 'ព្រៃទេពនិទាន (Woodland Gouache)',
+    desc: 'Hand-Painted Gouache • Willow Archway & Fireflies',
+    artwork: '/images/themes/woodland-gouache.jpg',
+    isDark: false,
+    primaryColor: '#2F5238',
+    accentColor: '#C59B43',
+    secondaryColor: '#4A6E4E',
+    bgColor: '#FAF6EC',
+    cardBgColor: '#FFFDF7',
+    textColor: '#2C3328',
     borderRadius: 28,
     borderWidth: 1,
     borderStyle: 'solid',
-    cardOpacity: 100,
-    cardBlur: 0,
-    backgroundStyle: 'solid',
-    bgAttachment: 'scroll',
-    iconStyle: 'animated-svg',
-    iconShape: 'circle',
-    animationLevel: 'normal',
-    fallingEffect: 'none'
-  },
-  netflix: {
-    concept: 'netflix',
-    icon: '🎬',
-    label: '🎬 Netflix Cinema',
-    khName: 'Netflix Premiere Dark',
-    desc: 'Theater Black #0B0B0D • Cinema Red #E50914',
-    colorTemplate: 'netflix',
-    primaryColor: '#E50914',
-    accentColor: '#FF2A36',
-    secondaryColor: '#B20710',
-    bgColor: '#0B0B0D',
-    cardBgColor: '#16161A',
-    textColor: '#F3F4F6',
-    borderRadius: 12,
-    borderWidth: 1,
-    borderStyle: 'solid',
-    cardOpacity: 96,
+    cardOpacity: 84,
     cardBlur: 10,
-    backgroundStyle: 'solid',
-    bgAttachment: 'scroll',
-    iconStyle: 'animated-svg',
-    iconShape: 'rounded',
-    animationLevel: 'normal',
-    fallingEffect: 'none'
+    backgroundStyle: 'custom-image',
+    backgroundImage: '/images/themes/woodland-gouache.jpg',
+    bgAttachment: 'fixed',
+    iconStyle: 'pastel-pop',
+    iconShape: 'pill',
+    animationLevel: 'lively',
+    fallingEffect: 'sparkles'
   }
 };
 
@@ -691,25 +707,26 @@ function renderThemeSelectionGrid() {
   const grid = document.getElementById('theme-selection-grid');
   if (!grid) return;
   grid.innerHTML = Object.entries(CONCEPT_STARTERS).map(([key, t]) => `
-    <button type="button" class="theme-select-card cursor-pointer p-3.5 rounded-2xl bg-white border-2 border-gray-200 text-left transition hover:shadow-md flex flex-col justify-between gap-2.5" data-concept="${key}">
-      <div class="flex items-start justify-between gap-2">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <span class="w-9 h-9 rounded-xl flex items-center justify-center text-lg shrink-0 border border-black/10 shadow-2xs" style="background:${t.bgColor}; color:${t.primaryColor};">${t.icon}</span>
-          <div class="min-w-0">
-            <div class="font-bold text-xs text-[#2C2420] truncate">${t.khName}</div>
-            <div class="text-[10px] text-[#7A6F68] truncate mt-0.5">${t.desc}</div>
-          </div>
-        </div>
-        <span class="theme-active-pill hidden px-2 py-0.5 rounded-full bg-[#1E4833] text-white text-[9px] font-bold shrink-0">✓ ប្រើ</span>
+    <button type="button" class="theme-select-card cursor-pointer rounded-2xl bg-white border-2 border-gray-200 text-left transition hover:shadow-lg overflow-hidden flex flex-col" data-concept="${key}">
+      <div class="relative h-28 w-full overflow-hidden" style="background:${t.bgColor};">
+        <img src="${t.artwork}" alt="${t.label}" loading="lazy" class="w-full h-full object-cover transition-transform duration-500 hover:scale-105">
+        <div class="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent"></div>
+        <span class="theme-active-pill hidden absolute top-2 right-2 px-2.5 py-0.5 rounded-full bg-[#1E4833] text-white text-[10px] font-bold shadow-sm">✓ កំពុងប្រើ</span>
+        <span class="absolute bottom-2 left-2.5 text-white text-xs font-bold drop-shadow">${t.icon} ${t.label.replace(/^[^ ]+ /, '')}</span>
       </div>
-      <div class="flex items-center justify-between pt-2 border-t border-gray-100">
-        <div class="flex items-center gap-1.5">
-          <span class="w-4 h-4 rounded-full border border-black/15" style="background:${t.primaryColor}" title="Primary"></span>
-          <span class="w-4 h-4 rounded-full border border-black/15" style="background:${t.accentColor}" title="Accent"></span>
-          <span class="w-4 h-4 rounded-full border border-black/15" style="background:${t.bgColor}" title="Background"></span>
-          <span class="w-4 h-4 rounded-full border border-black/15" style="background:${t.cardBgColor}" title="Card"></span>
+      <div class="p-3 flex-1 flex flex-col justify-between gap-2">
+        <div>
+          <div class="font-bold text-xs text-[#2C2420] truncate">${t.khName}</div>
+          <div class="text-[10px] text-[#7A6F68] line-clamp-1 mt-0.5">${t.desc}</div>
         </div>
-        <span class="text-[9px] font-mono text-[#7A6F68] uppercase">${key}</span>
+        <div class="flex items-center justify-between pt-1.5 border-t border-gray-100">
+          <div class="flex items-center gap-1.5">
+            <span class="w-3.5 h-3.5 rounded-full border border-black/15" style="background:${t.primaryColor}"></span>
+            <span class="w-3.5 h-3.5 rounded-full border border-black/15" style="background:${t.accentColor}"></span>
+            <span class="w-3.5 h-3.5 rounded-full border border-black/15" style="background:${t.bgColor}"></span>
+          </div>
+          <span class="text-[9px] font-mono text-[#7A6F68] uppercase">${t.isDark ? 'DARK' : 'LIGHT'}</span>
+        </div>
       </div>
     </button>
   `).join('');
@@ -725,8 +742,8 @@ function renderThemeSelectionGrid() {
 }
 
 function readThemeConfigFromUI() {
-  const conceptKey = document.getElementById('cfg-concept')?.value || 'apple';
-  const preset = CONCEPT_STARTERS[conceptKey] || CONCEPT_STARTERS.apple;
+  const conceptKey = document.getElementById('cfg-concept')?.value || 'khmer-kbach';
+  const preset = CONCEPT_STARTERS[conceptKey] || CONCEPT_STARTERS['khmer-kbach'];
   return {
     ...DEFAULT_THEME_CONFIG,
     ...preset,
@@ -735,7 +752,7 @@ function readThemeConfigFromUI() {
 }
 
 function populateThemeConfigUI(rawTheme) {
-  const conceptKey = (rawTheme && CONCEPT_STARTERS[rawTheme.concept]) ? rawTheme.concept : 'apple';
+  const conceptKey = (rawTheme && CONCEPT_STARTERS[rawTheme.concept]) ? rawTheme.concept : 'khmer-kbach';
   const input = document.getElementById('cfg-concept');
   if (input) input.value = conceptKey;
   updateThemeConfigPreview();
@@ -753,9 +770,9 @@ function hexToRgbaAdmin(hex, alpha) {
 function updateThemeConfigPreview() {
   const cfg = readThemeConfigFromUI();
   const setText = (id, txt) => { const el = document.getElementById(id); if (el) el.textContent = txt; };
-  const isDark = cfg.concept === 'spotify' || cfg.concept === 'netflix';
+  const starter = CONCEPT_STARTERS[cfg.concept] || CONCEPT_STARTERS['khmer-kbach'];
+  const isDark = Boolean(starter.isDark);
 
-  const starter = CONCEPT_STARTERS[cfg.concept] || CONCEPT_STARTERS.apple;
   setText('current-theme-badge', starter.label);
 
   // Highlight active theme card
@@ -764,13 +781,12 @@ function updateThemeConfigPreview() {
     btn.classList.toggle('border-[#D4AF37]', active);
     btn.classList.toggle('ring-2', active);
     btn.classList.toggle('ring-[#D4AF37]/40', active);
-    btn.classList.toggle('bg-[#FFFDF8]', active);
     btn.classList.toggle('border-gray-200', !active);
     const pill = btn.querySelector('.theme-active-pill');
     if (pill) pill.classList.toggle('hidden', !active);
   });
 
-  // Update Live Mini Preview
+  // Update Live Mini Preview with real artwork background
   const stage = document.getElementById('theme-config-preview-stage');
   const stageBg = document.getElementById('theme-config-preview-bg');
   const card = document.getElementById('theme-config-preview-card');
@@ -780,65 +796,44 @@ function updateThemeConfigPreview() {
   const sub = document.getElementById('preview-sub');
   const btn = document.getElementById('preview-btn');
 
-  if (stage) {
-    stage.style.backgroundColor = cfg.bgColor;
-  }
+  if (stage) stage.style.backgroundColor = cfg.bgColor;
   const bgLayer = stageBg || stage;
   if (bgLayer) {
     bgLayer.style.opacity = '1';
     bgLayer.style.filter = 'none';
-    if (cfg.concept === 'stripe') {
-      bgLayer.style.backgroundImage = 'radial-gradient(circle at 18% 15%, rgba(99,91,255,0.22), transparent 55%), radial-gradient(circle at 82% 85%, rgba(0,212,255,0.22), transparent 55%)';
-    } else if (cfg.concept === 'instagram') {
-      bgLayer.style.backgroundImage = 'radial-gradient(circle at 15% 15%, rgba(225,48,108,0.14), transparent 50%), radial-gradient(circle at 85% 85%, rgba(247,119,55,0.14), transparent 50%)';
-    } else if (cfg.concept === 'netflix') {
-      bgLayer.style.backgroundImage = 'radial-gradient(circle at 50% 0%, rgba(229,9,20,0.26), transparent 60%)';
-    } else if (cfg.concept === 'spotify') {
-      bgLayer.style.backgroundImage = 'radial-gradient(circle at 50% 0%, rgba(29,185,84,0.2), transparent 60%)';
-    } else {
-      bgLayer.style.backgroundImage = 'none';
-    }
+    bgLayer.style.backgroundImage = `url('${starter.artwork}')`;
+    bgLayer.style.backgroundSize = 'cover';
+    bgLayer.style.backgroundPosition = 'center';
+    bgLayer.style.backgroundRepeat = 'no-repeat';
   }
   if (card) {
-    card.style.backgroundColor = hexToRgbaAdmin(cfg.cardBgColor, (cfg.cardOpacity ?? 95) / 100);
-    card.style.backdropFilter = cfg.cardBlur ? `blur(${cfg.cardBlur}px)` : 'none';
-    card.style.webkitBackdropFilter = cfg.cardBlur ? `blur(${cfg.cardBlur}px)` : 'none';
+    card.style.backgroundColor = hexToRgbaAdmin(cfg.cardBgColor, (cfg.cardOpacity ?? 84) / 100);
+    card.style.backdropFilter = `blur(${cfg.cardBlur ?? 8}px)`;
+    card.style.webkitBackdropFilter = `blur(${cfg.cardBlur ?? 8}px)`;
     card.style.borderRadius = `${cfg.borderRadius}px`;
-    card.style.border = isDark
-      ? '1px solid rgba(255,255,255,0.12)'
-      : `1px solid ${cfg.concept === 'notion' ? '#E6E4DF' : 'rgba(0,0,0,0.08)'}`;
-    card.style.boxShadow = cfg.concept === 'notion'
-      ? 'none'
-      : isDark
-        ? '0 18px 36px rgba(0,0,0,0.55)'
-        : '0 12px 30px rgba(15,23,42,0.08)';
+    card.style.border = `${cfg.borderWidth}px ${cfg.borderStyle} ${cfg.accentColor}`;
+    card.style.boxShadow = isDark ? '0 18px 40px rgba(0,0,0,0.55)' : '0 12px 28px rgba(0,0,0,0.1)';
     card.style.transform = 'none';
   }
   if (badge) {
     badge.style.borderRadius = cfg.iconShape === 'circle' ? '9999px' : '12px';
-    badge.style.border = isDark ? '1px solid rgba(255,255,255,0.16)' : `1.5px solid ${cfg.primaryColor}44`;
-    badge.style.background = isDark ? '#242428' : '#FFFFFF';
-    badge.style.transform = 'none';
+    badge.style.border = `1.5px solid ${cfg.accentColor}`;
+    badge.style.background = isDark ? '#141926' : '#FFFFFF';
   }
   if (img) {
-    img.style.transform = 'none';
-    img.style.filter = cfg.iconStyle === 'minimal-mono' ? 'grayscale(1) contrast(1.1)' : 'none';
+    img.style.filter = cfg.iconStyle === 'gold-outline' ? 'sepia(0.85) saturate(1.45)' : 'none';
   }
-  if (title) title.style.color = isDark ? '#FFFFFF' : cfg.textColor;
+  if (title) title.style.color = isDark ? cfg.accentColor : cfg.primaryColor;
   if (sub) {
-    sub.style.color = cfg.primaryColor;
+    sub.style.color = isDark ? '#E5E7EB' : cfg.accentColor;
     sub.textContent = starter.label;
   }
   if (btn) {
-    if (cfg.concept === 'instagram') {
-      btn.style.background = 'linear-gradient(135deg, #833AB4 0%, #E1306C 52%, #F77737 100%)';
-    } else if (cfg.concept === 'stripe') {
-      btn.style.background = 'linear-gradient(135deg, #635BFF 0%, #0A2540 100%)';
-    } else {
-      btn.style.background = cfg.primaryColor;
-    }
-    btn.style.color = cfg.concept === 'spotify' ? '#000000' : '#FFFFFF';
-    btn.style.borderRadius = cfg.concept === 'notion' ? '8px' : '999px';
+    btn.style.background = isDark
+      ? `linear-gradient(135deg, ${cfg.primaryColor}, ${cfg.accentColor})`
+      : `linear-gradient(135deg, ${cfg.primaryColor}, ${cfg.secondaryColor})`;
+    btn.style.color = isDark ? '#141414' : '#FFFFFF';
+    btn.style.borderRadius = `${Math.max(6, Math.round(cfg.borderRadius * 0.75))}px`;
   }
 }
 
