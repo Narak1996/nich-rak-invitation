@@ -959,7 +959,8 @@ function renderAll() {
   document.getElementById('event-date-lunar').textContent = isKh ? toKhmerNumber(w.date_lunar_kh) : w.date_lunar_en;
   document.getElementById('venue-name').textContent = isKh ? toKhmerNumber(w.venue_name_kh) : w.venue_name_en;
   document.getElementById('venue-address').textContent = isKh ? toKhmerNumber(w.venue_address_kh) : w.venue_address_en;
-  document.getElementById('btn-google-maps').href = w.map_url;
+  const mapsBtn = document.getElementById('btn-google-maps');
+  if (mapsBtn && w.map_url) mapsBtn.href = w.map_url;
   const mapIframe = document.getElementById('map-iframe');
   if (mapIframe && w.map_embed) {
     mapIframe.dataset.src = w.map_embed;
