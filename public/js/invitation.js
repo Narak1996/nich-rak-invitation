@@ -3065,18 +3065,20 @@ function spawnEnvelopeSparkles() {
   if (prefersReduced) return;
 
   layer.innerHTML = '';
-  const count = 12;
+  const count = 22;
   for (let i = 0; i < count; i++) {
     const p = document.createElement('span');
     const isGold = i % 2 === 0;
     p.className = `inv-burst-particle ${isGold ? 'inv-burst-gold' : 'inv-burst-burgundy'}`;
-    const spreadX = (Math.random() - 0.5) * 260;
-    const riseY = -(70 + Math.random() * 145);
-    const rot = (Math.random() - 0.5) * 320;
+    const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
+    const radius = 90 + Math.random() * 145;
+    const spreadX = Math.cos(angle) * radius;
+    const riseY = Math.sin(angle) * radius - 55;
+    const rot = (Math.random() - 0.5) * 420;
     p.style.setProperty('--bx', `${Math.round(spreadX)}px`);
     p.style.setProperty('--by', `${Math.round(riseY)}px`);
     p.style.setProperty('--br', `${Math.round(rot)}deg`);
-    p.style.animationDelay = `${Math.round(Math.random() * 180)}ms`;
+    p.style.animationDelay = `${Math.round(Math.random() * 120)}ms`;
     layer.appendChild(p);
   }
   setTimeout(() => { layer.innerHTML = ''; }, 1500);
@@ -3095,7 +3097,7 @@ window.openInvitationExperience = function openInvitationExperience() {
     try { playMusic(); } catch (e) {}
   }
 
-  // Phase 2.1: Cover steps back gently + sparkle burst + reveal content stack
+  // Phase 2.1: Cover steps back gently + radial sparkle/petal splash + reveal content stack
   if (coverSection) coverSection.classList.add('is-opening');
   spawnEnvelopeSparkles();
 
@@ -3103,72 +3105,89 @@ window.openInvitationExperience = function openInvitationExperience() {
   document.body.classList.remove('inv-closed');
   document.body.classList.add('inv-opened');
 
+  const splashIds = ['ceremony-section', 'presentation-section', 'venue-section'];
   if (contentStack) {
     contentStack.classList.add('is-open');
-    ['ceremony-section', 'presentation-section', 'venue-section'].forEach((id) => {
+    splashIds.forEach((id) => {
       const el = document.getElementById(id);
       if (el) el.classList.add('revealed', 'visible', 'is-visible');
     });
   }
 
-  // Phase 2.2: Exact pixel-measured Fly-to-TOP -> Fly-to-BOTTOM choreography via Web Animations API
-  const ceremonyCard = document.getElementById('ceremony-section');
-  if (!prefersReduced && coverSection && ceremonyCard && typeof ceremonyCard.animate === 'function') {
+  // Phase 2.2: Multi-Card Fan Splash-Out from Cover center -> Fanned Apex -> Cascade into stack
+  if (!prefersReduced && coverSection) {
     const coverRect = coverSection.getBoundingClientRect();
-    const cardRect = ceremonyCard.getBoundingClientRect();
+    const splashConfigs = [
+      { id: 'ceremony-section',     dx: -36, topOffset: 10,  apexScale: 0.78, rot: -9,  delay: 0,   z: 63 },
+      { id: 'presentation-section', dx:  44, topOffset: 54,  apexScale: 0.68, rot:  10, delay: 75,  z: 62 },
+      { id: 'venue-section',        dx: -20, topOffset: 102, apexScale: 0.60, rot: -6,  delay: 150, z: 61 }
+    ];
 
-    // Exact Y offsets so the card visibly launches from the Cover center -> flies UP to TOP of Cover -> flies DOWN to land below Cover
-    const dyStart = Math.round((coverRect.top + coverRect.height * 0.36) - cardRect.top);
-    const dyTop = Math.round((coverRect.top + 14) - cardRect.top);
-    const dyMidDown = Math.round((coverRect.top + coverRect.height * 0.62) - cardRect.top);
+    let finishedCount = 0;
+    const activeCards = splashConfigs
+      .map((cfg) => ({ cfg, el: document.getElementById(cfg.id) }))
+      .filter((item) => item.el && typeof item.el.animate === 'function');
 
-    ceremonyCard.classList.add('khmer-card-flying');
+    activeCards.forEach(({ cfg, el }) => {
+      const cardRect = el.getBoundingClientRect();
+      const dyStart = Math.round((coverRect.top + coverRect.height * 0.44) - cardRect.top);
+      const dyApex = Math.round((coverRect.top + cfg.topOffset) - cardRect.top);
+      const dyDrop = Math.round(dyApex * 0.36);
 
-    const flyAnim = ceremonyCard.animate(
-      [
+      el.classList.add('khmer-card-flying');
+      el.style.zIndex = String(cfg.z);
+
+      const anim = el.animate(
+        [
+          {
+            offset: 0,
+            opacity: 0,
+            transform: `translate3d(0px, ${dyStart}px, 0) scale(0.26) rotate(0deg)`,
+            boxShadow: '0 8px 20px rgba(59, 23, 18, 0.14)'
+          },
+          {
+            offset: 0.34,
+            opacity: 1,
+            transform: `translate3d(${cfg.dx}px, ${dyApex}px, 0) scale(${cfg.apexScale}) rotate(${cfg.rot}deg)`,
+            boxShadow: '0 28px 58px rgba(59, 23, 18, 0.34)'
+          },
+          {
+            offset: 0.48,
+            opacity: 1,
+            transform: `translate3d(${Math.round(cfg.dx * 1.15)}px, ${dyApex - 12}px, 0) scale(${(cfg.apexScale + 0.05).toFixed(2)}) rotate(${Math.round(cfg.rot * 1.15)}deg)`,
+            boxShadow: '0 32px 64px rgba(59, 23, 18, 0.36)'
+          },
+          {
+            offset: 0.78,
+            opacity: 1,
+            transform: `translate3d(${Math.round(cfg.dx * 0.25)}px, ${dyDrop}px, 0) scale(0.96) rotate(${Math.round(cfg.rot * 0.2)}deg)`,
+            boxShadow: '0 20px 40px rgba(59, 23, 18, 0.22)'
+          },
+          {
+            offset: 1,
+            opacity: 1,
+            transform: 'translate3d(0px, 0px, 0) scale(1) rotate(0deg)',
+            boxShadow: '0 12px 32px rgba(59, 23, 18, 0.14)'
+          }
+        ],
         {
-          offset: 0,
-          opacity: 0.15,
-          transform: `translate3d(0px, ${dyStart}px, 0) scale(0.38) rotate(-5deg)`,
-          boxShadow: '0 10px 24px rgba(59, 23, 18, 0.16)'
-        },
-        {
-          offset: 0.36,
-          opacity: 1,
-          transform: `translate3d(0px, ${dyTop}px, 0) scale(0.76) rotate(-2.5deg)`,
-          boxShadow: '0 26px 54px rgba(59, 23, 18, 0.32)'
-        },
-        {
-          offset: 0.50,
-          opacity: 1,
-          transform: `translate3d(0px, ${dyTop - 10}px, 0) scale(0.82) rotate(1.5deg)`,
-          boxShadow: '0 30px 60px rgba(59, 23, 18, 0.34)'
-        },
-        {
-          offset: 0.80,
-          opacity: 1,
-          transform: `translate3d(0px, ${dyMidDown}px, 0) scale(0.95) rotate(0.8deg)`,
-          boxShadow: '0 22px 44px rgba(59, 23, 18, 0.24)'
-        },
-        {
-          offset: 1,
-          opacity: 1,
-          transform: 'translate3d(0px, 0px, 0) scale(1) rotate(0deg)',
-          boxShadow: '0 12px 32px rgba(59, 23, 18, 0.14)'
+          duration: 1380,
+          delay: cfg.delay,
+          easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+          fill: 'both'
         }
-      ],
-      {
-        duration: 1550,
-        easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-        fill: 'both'
-      }
-    );
+      );
 
-    flyAnim.onfinish = () => {
-      ceremonyCard.classList.remove('khmer-card-flying');
-      try { flyAnim.cancel(); } catch (e) {}
-      if (coverSection) coverSection.classList.remove('is-opening');
-    };
+      anim.onfinish = () => {
+        el.classList.remove('khmer-card-flying');
+        el.style.zIndex = '';
+        try { anim.cancel(); } catch (e) {}
+        finishedCount += 1;
+        if (finishedCount >= activeCards.length && coverSection) {
+          coverSection.classList.remove('is-opening');
+        }
+      };
+    });
   } else if (coverSection) {
     setTimeout(() => coverSection.classList.remove('is-opening'), 450);
   }
@@ -3191,13 +3210,13 @@ window.openInvitationExperience = function openInvitationExperience() {
     }
   }, 150);
 
-  // Follow the card smoothly DOWN right as it leaves the top apex (~820ms) so the guest watches it land below the Cover!
+  // Follow the splashed cards smoothly downward as they cascade into the stack
   if (!prefersReduced) {
     setTimeout(() => {
-      const peekTarget = Math.min(360, Math.round(window.innerHeight * 0.44));
+      const peekTarget = Math.min(340, Math.round(window.innerHeight * 0.42));
       if (lenisInstance) {
         try {
-          lenisInstance.scrollTo(peekTarget, { duration: 0.95 });
+          lenisInstance.scrollTo(peekTarget, { duration: 0.9 });
           return;
         } catch (e) {}
       }
@@ -3206,7 +3225,7 @@ window.openInvitationExperience = function openInvitationExperience() {
       } catch (e) {
         window.scrollTo(0, peekTarget);
       }
-    }, 820);
+    }, 680);
   }
 };
 
