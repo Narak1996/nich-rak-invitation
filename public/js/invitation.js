@@ -3005,9 +3005,9 @@ function renderThemeWelcome(themeId, w, isKh) {
   if (wKhmer) {
     wKhmer.classList.remove('hidden');
 
-    // 1. Couple Calligraphic Names (Stacked Ceremonial Printed Cover Style)
+    // 1. Couple Calligraphic Names (Preserve Hybrid Foil Calligraphy Lockup when present)
     const khmerCouple = document.getElementById('khmer-envelope-couple-names');
-    if (khmerCouple) {
+    if (khmerCouple && khmerCouple.dataset.hybridLockup !== 'true') {
       khmerCouple.innerHTML = `
         <div class="couple-names-khmer font-khmer-title text-2xl sm:text-3xl khmer-foil-ink leading-snug">
           ${escapeHTML(w.groom.name_kh)}
@@ -3019,7 +3019,7 @@ function renderThemeWelcome(themeId, w, isKh) {
       `;
     }
 
-    // 2. Personalized Guest Pill
+    // 2. Personalized Guest Pill (Always dynamic for URL ?to= / guest routes)
     const guestBox = document.getElementById('khmer-envelope-guest-box');
     const guestName = document.getElementById('khmer-envelope-guest-name');
     if (guestBox && guestName) {
@@ -3027,13 +3027,13 @@ function renderThemeWelcome(themeId, w, isKh) {
       guestBox.classList.remove('hidden');
     }
 
-    // 3. Opening Event Date & Venue snippet
+    // 3. Opening Event Date & Venue snippet (Preserve exact printed cover copy when locked)
     const openDateEl = document.getElementById('opening-date-solar');
-    if (openDateEl) {
+    if (openDateEl && openDateEl.dataset.lockCoverText !== 'true') {
       openDateEl.textContent = isKh ? toKhmerNumber(w.date_solar_kh) : w.date_solar_en;
     }
     const openVenueEl = document.getElementById('opening-venue-snippet');
-    if (openVenueEl) {
+    if (openVenueEl && openVenueEl.dataset.lockCoverText !== 'true') {
       const timeStr = isKh ? 'វេលាម៉ោង ០៧:០០ ព្រឹក' : 'Time: 7:00 AM';
       const venueStr = isKh ? (w.venue_name_kh || 'នៅគេហដ្ឋានខាងស្រី') : (w.venue_name_en || "Bride's Residence");
       openVenueEl.innerHTML = `<span>${timeStr}</span> • <span>${escapeHTML(venueStr)}</span>`;

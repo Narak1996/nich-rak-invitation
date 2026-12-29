@@ -4763,3 +4763,141 @@ body.concept-khmer-foil-embossed select option {
     max-width: 100%;
   }
 }
+
+
+/* ==========================================================================
+   CARD 1: HYBRID PRINTED FRONT COVER (MODULAR FOIL LOCKUPS + LIVE TEXT)
+   ========================================================================== */
+.khmer-cover-stack {
+  width: 100%;
+  max-width: 440px;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 2.2vh, 18px);
+  padding: 4px 2px;
+}
+
+.khmer-cover-header-wrap {
+  width: clamp(165px, 52%, 235px);
+}
+
+.khmer-cover-header-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  margin-inline: auto;
+  mix-blend-mode: multiply;
+  filter: drop-shadow(0 1px 1px rgba(139, 36, 26, 0.14));
+  pointer-events: none;
+}
+
+.khmer-cover-couple-wrap {
+  width: clamp(185px, 60%, 268px);
+  margin-block: 2px;
+}
+
+.khmer-cover-couple-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  margin-inline: auto;
+  mix-blend-mode: multiply;
+  filter: drop-shadow(0 2px 3px rgba(139, 36, 26, 0.16));
+  pointer-events: none;
+}
+
+.khmer-cover-invite-line {
+  font-size: clamp(14px, 3.8vw, 17px);
+  line-height: 1.85 !important;
+  color: #8F3A2A !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
+  margin: 2px 0 -4px;
+  letter-spacing: 0.02em;
+}
+
+#khmer-envelope-guest-box.khmer-cover-guest-box {
+  position: relative;
+  width: 100%;
+  max-width: 410px;
+  min-height: 42px;
+  aspect-ratio: 1327 / 205;
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none !important;
+  outline: none !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+.khmer-cover-guest-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.khmer-cover-guest-slot {
+  position: relative;
+  z-index: 2;
+  width: 78%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 6px;
+}
+
+.khmer-cover-guest-name {
+  font-size: clamp(12.5px, 3.4vw, 16px);
+  line-height: 1.55 !important;
+  color: #7C1F17 !important;
+  text-align: center;
+  word-break: break-word;
+  overflow: visible !important;
+}
+
+.khmer-cover-footer {
+  width: 100%;
+  margin-top: 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.khmer-cover-kh-line {
+  font-size: clamp(11px, 2.95vw, 13.5px);
+  font-weight: 700;
+  line-height: 1.85 !important;
+  color: #7C1F17 !important;
+  margin: 0;
+}
+
+.khmer-cover-en-line {
+  font-size: clamp(9.5px, 2.5vw, 12px);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.5;
+  color: #7C1F17 !important;
+  text-transform: uppercase;
+  margin: 0;
+}
+
+.khmer-cover-en-first {
+  margin-top: 4px;
+}
+
+.khmer-cover-en-line sup {
+  font-size: 0.68em;
+  vertical-align: super;
+  margin-left: 1px;
+}

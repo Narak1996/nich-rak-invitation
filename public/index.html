@@ -47,16 +47,19 @@
   <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js" defer></script>
 
-  <!-- Preload Modular Loading Screen Assets -->
+  <!-- Preload Modular Loading & Cover Assets -->
   <link rel="preload" as="image" href="/assets/loading/bg-card-frame.webp">
   <link rel="preload" as="image" href="/assets/loading/bg-woven-center.webp">
   <link rel="preload" as="image" href="/assets/loading/crest-lotus.png">
   <link rel="preload" as="image" href="/assets/loading/progress-bar-frame.png">
   <link rel="preload" as="image" href="/assets/loading/progress-lotus-finial.png">
   <link rel="preload" as="image" href="/assets/loading/progress-fill-pattern.webp">
+  <link rel="preload" as="image" href="/assets/cover/header-title-lockup.png">
+  <link rel="preload" as="image" href="/assets/cover/couple-names-lockup.png">
+  <link rel="preload" as="image" href="/assets/cover/guest-name-box.png">
 
   <!-- Custom Stylesheet -->
-  <link rel="stylesheet" href="/css/style.css?v=20261229_khmer_slideup_v5">
+  <link rel="stylesheet" href="/css/style.css?v=20261229_khmer_cover_v6">
 
   <script>
     if ('scrollRestoration' in history) {
@@ -167,61 +170,75 @@
   <!-- ================= MAIN 4-PIECE PRINTED KHMER STATIONERY FLOW ================= -->
   <main class="khmer-main-shell relative z-10 w-full mx-auto px-1.5 sm:px-3 pt-2 pb-32 space-y-6">
 
-    <!-- ================= CARD 1: HERO / COVER ================= -->
+    <!-- ================= CARD 1: HYBRID FRONT COVER ================= -->
     <section id="opening-cover-section" class="w-full">
-      <div id="welcome-khmer" class="khmer-stationery-card relative overflow-hidden select-none w-full text-center">
+      <div id="welcome-khmer" class="khmer-stationery-card khmer-cover-card relative overflow-hidden select-none w-full text-center">
+        <div class="khmer-cover-stack">
 
-          <!-- Ceremony Heading with Subtle Flanking Motifs -->
-          <div class="flex items-center justify-center gap-2.5 mb-1">
-            <span class="khmer-title-flank" aria-hidden="true">❖</span>
-            <h1 class="font-khmer-title text-lg sm:text-xl khmer-foil-ink leading-snug">សិរីមង្គល</h1>
-            <span class="khmer-title-flank" aria-hidden="true">❖</span>
-          </div>
-          <h2 class="font-khmer-title text-xl sm:text-2xl khmer-foil-ink mb-5 leading-snug">
-            អាពាហ៍ពិពាហ៍
-          </h2>
-
-          <!-- Bold Ceremonial Couple Names (Stacked like printed cover) -->
-          <div id="khmer-envelope-couple-names" class="my-4 space-y-1">
-            <div class="couple-names-khmer font-khmer-title text-2xl sm:text-3xl khmer-foil-ink leading-snug" id="cover-groom-name">
-              ចាន់ណារៈ
-            </div>
-            <div class="text-xs font-serif text-[#C8A57E] tracking-[0.35em]">✦</div>
-            <div class="couple-names-khmer font-khmer-title text-2xl sm:text-3xl khmer-foil-ink leading-snug" id="cover-bride-name">
-              ស្រីនិច
-            </div>
-            <p class="opening-names-en sr-only" id="opening-names-en-text">CHANNARAK & SREYNICH</p>
+          <!-- 1. Ceremonial Top Title Lockup (Flanking Doves + សិរីមង្គល / អាពាហ៍ពិពាហ៍) -->
+          <div class="khmer-cover-header-wrap">
+            <h1 class="sr-only">សិរីមង្គល អាពាហ៍ពិពាហ៍</h1>
+            <img
+              src="/assets/cover/header-title-lockup.png"
+              alt="សិរីមង្គល អាពាហ៍ពិពាហ៍"
+              class="khmer-cover-header-img"
+              decoding="async"
+              fetchpriority="high"
+            >
           </div>
 
-          <!-- Formal Invitation Line -->
-          <p class="font-khmer-title text-xs sm:text-sm text-[#8B241A] mt-6 mb-2.5 tracking-wide" id="khmer-invite-label">
+          <!-- 2. Ornate Foil Calligraphy Couple Names Lockup (ចាន់ណារៈ & ស្រីនិច) -->
+          <div id="khmer-envelope-couple-names" data-hybrid-lockup="true" class="khmer-cover-couple-wrap">
+            <span class="sr-only" id="cover-groom-name">ចាន់ណារៈ</span>
+            <span class="sr-only" id="cover-bride-name">ស្រីនិច</span>
+            <p class="opening-names-en sr-only" id="opening-names-en-text">CHANNARAK &amp; SREYNICH</p>
+            <img
+              src="/assets/cover/couple-names-lockup.png"
+              alt="ចាន់ណារៈ និង ស្រីនិច"
+              class="khmer-cover-couple-img"
+              decoding="async"
+              fetchpriority="high"
+            >
+          </div>
+
+          <!-- 3. Formal Invitation Line (Live Khmer Typography) -->
+          <p id="khmer-invite-label" class="font-khmer-title khmer-cover-invite-line">
             សូមគោរពអញ្ជើញ
           </p>
 
-          <!-- Pill-Shaped Double-Bordered Guest Name Cartouche with Ornate End Caps -->
-          <div id="khmer-envelope-guest-box" class="khmer-guest-cartouche mx-auto my-2">
-            <span class="khmer-cartouche-cap khmer-cartouche-cap-left" aria-hidden="true">❖</span>
-            <span id="khmer-envelope-guest-name" class="font-khmer-title text-sm sm:text-base text-[#3B1712] px-3 py-1 block">
-              ភ្ញៀវកិត្តិយស
-            </span>
-            <span class="khmer-cartouche-cap khmer-cartouche-cap-right" aria-hidden="true">❖</span>
+          <!-- 4. Dynamic Guest Name Cartouche (Hollow Foil Frame + Live Guest Name) -->
+          <div id="khmer-envelope-guest-box" class="khmer-cover-guest-box">
+            <img
+              src="/assets/cover/guest-name-box.png"
+              alt=""
+              class="khmer-cover-guest-frame"
+              aria-hidden="true"
+              decoding="async"
+            >
+            <div class="khmer-cover-guest-slot">
+              <span id="khmer-envelope-guest-name" class="font-khmer-title khmer-cover-guest-name">
+                ភ្ញៀវកិត្តិយស
+              </span>
+            </div>
           </div>
 
-          <!-- Event Date & Venue Summary (Khmer + Cinzel English) -->
-          <div class="mt-6 space-y-1.5">
-            <p class="text-xs sm:text-[13px] font-khmer-serif font-bold text-[#6E1811] leading-relaxed" id="opening-date-solar">
+          <!-- 5. Event Date & Venue Footer (Live Khmer + English Serif Typography) -->
+          <div class="khmer-cover-footer">
+            <p id="opening-date-solar" data-lock-cover-text="true" class="font-khmer-serif khmer-cover-kh-line">
               ថ្ងៃអាទិត្យ ទី២៤ ខែមករា ឆ្នាំ២០២៧ វេលាម៉ោង ៤:០០ ល្ងាច
             </p>
-            <p class="text-[11px] sm:text-xs font-khmer-serif font-semibold text-[#6E1811] leading-relaxed" id="opening-venue-snippet">
+            <p id="opening-venue-snippet" data-lock-cover-text="true" class="font-khmer-serif khmer-cover-kh-line">
               នៅគេហដ្ឋានខាងស្រី ស្ថិតនៅ ភូមិថ្នល់ ឃុំល្វែងឫស្សី ស្រុកជីក្រែង ខេត្តសៀមរាប
             </p>
-            <p class="font-en-title text-[10px] sm:text-[11px] font-semibold text-[#3B1712] tracking-[0.14em] pt-2 uppercase">
-              ON SUNDAY 24TH JANUARY 2027, AT 4:00 PM
+            <p class="font-en-title khmer-cover-en-line khmer-cover-en-first">
+              ON SUNDAY 24<sup>TH</sup> JANUARY 2027, AT 4:00 PM
             </p>
-            <p class="font-en-title text-[10px] sm:text-[11px] font-semibold text-[#3B1712] tracking-[0.14em] uppercase">
+            <p class="font-en-title khmer-cover-en-line">
               AT THE BRIDE'S HOUSE.
             </p>
           </div>
+
+        </div>
       </div>
     </section>
 
@@ -677,6 +694,6 @@
   </div>
 
   <!-- Main Invitation Logic -->
-  <script src="/js/invitation.js?v=20261229_khmer_slideup_v5" defer></script>
+  <script src="/js/invitation.js?v=20261229_khmer_cover_v6" defer></script>
 </body>
 </html>
