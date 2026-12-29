@@ -3662,8 +3662,9 @@ body.theme-configured textarea:focus {
 
 /* ================= INTERACTIVE 3D WEDDING PHOTOBOOK (StPageFlip) ================= */
 .photobook-wrap {
-  min-height: 360px;
-  padding: 10px 4px 14px;
+  width: 100%;
+  min-height: 400px;
+  padding: 8px 0 14px;
   perspective: 1600px;
 }
 
@@ -3764,14 +3765,14 @@ body.concept-luxury .photobook-cover-badge {
 }
 
 .photobook-cover-photo-wrap {
-  width: 72%;
+  width: 74%;
   aspect-ratio: 4 / 5;
-  max-height: 175px;
-  border-radius: 999px 999px 14px 14px;
+  max-height: 235px;
+  border-radius: 999px 999px 16px 16px;
   overflow: hidden;
   border: 2.5px solid color-mix(in srgb, var(--theme-accent, #C5A059) 75%, var(--theme-primary, #1E4833) 25%);
   box-shadow: 0 12px 24px color-mix(in srgb, var(--theme-primary, #1E4833) 22%, rgba(0, 0, 0, 0.18));
-  margin: 8px auto;
+  margin: 10px auto;
 }
 
 .photobook-cover-photo-wrap img {
@@ -3782,7 +3783,7 @@ body.concept-luxury .photobook-cover-badge {
 }
 
 .photobook-cover-names {
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 700;
   color: var(--theme-primary, #1E4833) !important;
   line-height: 1.4;
@@ -3795,7 +3796,7 @@ body.concept-luxury .photobook-cover-names {
 }
 
 .photobook-cover-en {
-  font-size: 19px;
+  font-size: 22px;
   color: var(--theme-secondary, #2D5A43) !important;
   line-height: 1.15;
 }

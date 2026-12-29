@@ -1317,20 +1317,20 @@ function renderGallery() {
   }
   bookEl.appendChild(backCover);
 
-  // Initialize StPageFlip (load dynamically if deferred script hasn't finished yet)
+  // Initialize StPageFlip (full-width to match other invitation cards)
   const mountPageFlip = () => {
     if (!(window.St && typeof window.St.PageFlip === 'function')) return false;
-    const stageWidth = Math.min(350, Math.max(250, wrap.clientWidth - 12));
-    const stageHeight = Math.round(stageWidth * 1.28);
+    const stageWidth = Math.min(468, Math.max(290, Math.floor(wrap.clientWidth)));
+    const stageHeight = Math.round(stageWidth * 1.24);
 
     photobookInstance = new window.St.PageFlip(bookEl, {
       width: stageWidth,
       height: stageHeight,
       size: 'fixed',
-      minWidth: 240,
-      maxWidth: 360,
-      minHeight: 310,
-      maxHeight: 460,
+      minWidth: 280,
+      maxWidth: 468,
+      minHeight: 350,
+      maxHeight: 590,
       maxShadowOpacity: 0.45,
       showCover: true,
       usePortrait: true,
