@@ -3161,30 +3161,60 @@ function renderThemeWelcome(themeId, w, isKh) {
 // =========================================================================
 let invitationOpened = false;
 
-function spawnEnvelopeSparkles() {
-  const layer = document.getElementById('envelope-sparkle-layer');
-  if (!layer) return;
+function spawnCoverExplodeEffect() {
   const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (prefersReduced) return;
 
-  layer.innerHTML = '';
-  const count = 30;
+  const stage = document.createElement('div');
+  stage.className = 'khmer-explode-stage';
+  stage.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(stage);
+
+  const vw = window.innerWidth || 390;
+  const vh = window.innerHeight || 844;
+  const maxR = Math.max(vw, vh) * 0.68;
+  const count = 38;
+
   for (let i = 0; i < count; i++) {
-    const p = document.createElement('span');
-    const isGold = i % 2 === 0;
-    p.className = `inv-burst-particle ${isGold ? 'inv-burst-gold' : 'inv-burst-burgundy'}`;
-    const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.3;
-    const radius = 120 + Math.random() * 195;
-    const spreadX = Math.cos(angle) * radius;
-    const riseY = Math.sin(angle) * radius - 90;
-    const rot = (Math.random() - 0.5) * 520;
-    p.style.setProperty('--bx', `${Math.round(spreadX)}px`);
-    p.style.setProperty('--by', `${Math.round(riseY)}px`);
-    p.style.setProperty('--br', `${Math.round(rot)}deg`);
-    p.style.animationDelay = `${Math.round(Math.random() * 140)}ms`;
-    layer.appendChild(p);
+    const piece = document.createElement('span');
+    const mod = i % 3;
+    if (mod === 0) {
+      piece.className = 'khmer-explode-piece khmer-explode-shard';
+      piece.style.setProperty('--sw', `${14 + Math.round(Math.random() * 18)}px`);
+      piece.style.setProperty('--sh', `${10 + Math.round(Math.random() * 14)}px`);
+    } else if (mod === 1) {
+      piece.className = 'khmer-explode-piece khmer-explode-gold';
+    } else {
+      piece.className = 'khmer-explode-piece khmer-explode-petal';
+    }
+
+    const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.28;
+    const dist = 110 + Math.random() * maxR;
+    const tx = Math.round(Math.cos(angle) * dist);
+    const ty = Math.round(Math.sin(angle) * dist);
+    const rot = Math.round((Math.random() - 0.5) * 640);
+    const delay = Math.round(Math.random() * 90);
+    const dur = 760 + Math.round(Math.random() * 340);
+
+    stage.appendChild(piece);
+    piece.animate(
+      [
+        { offset: 0, opacity: 1, transform: 'translate3d(-50%, -50%, 0) scale(0.35) rotate(0deg)' },
+        { offset: 0.22, opacity: 1, transform: `translate3d(${Math.round(tx * 0.42)}px, ${Math.round(ty * 0.42)}px, 0) scale(1.15) rotate(${Math.round(rot * 0.4)}deg)` },
+        { offset: 1, opacity: 0, transform: `translate3d(${tx}px, ${ty + 50}px, 0) scale(0.55) rotate(${rot}deg)` }
+      ],
+      {
+        duration: dur,
+        delay,
+        easing: 'cubic-bezier(0.16, 1, 0.3, 1)',
+        fill: 'forwards'
+      }
+    );
   }
-  setTimeout(() => { layer.innerHTML = ''; }, 1600);
+
+  setTimeout(() => {
+    try { stage.remove(); } catch (e) {}
+  }, 1300);
 }
 
 window.openInvitationExperience = function openInvitationExperience() {
@@ -3200,13 +3230,11 @@ window.openInvitationExperience = function openInvitationExperience() {
     try { playMusic(); } catch (e) {}
   }
 
-  // Phase 2.1: Cover steps back + big radial sparkle/petal burst + reveal content stack
-  if (coverSection) coverSection.classList.add('is-opening');
-  spawnEnvelopeSparkles();
-
-  document.documentElement.classList.remove('inv-closed');
-  document.body.classList.remove('inv-closed');
-  document.body.classList.add('inv-opened');
+  // 1. Pop-out & Explode Cover Box
+  if (coverSection) {
+    coverSection.classList.add('cover-exploding');
+  }
+  spawnCoverExplodeEffect();
 
   const allCardIds = [
     'formal-invitation-section',
@@ -3218,141 +3246,53 @@ window.openInvitationExperience = function openInvitationExperience() {
     'guestbook-section',
     'presentation-section'
   ];
-  if (contentStack) {
-    contentStack.classList.add('is-open');
-    allCardIds.forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) el.classList.add('revealed', 'visible', 'is-visible');
-    });
-  }
 
-  // Phase 2.2: Unmistakable 1-by-1 Flying Deck of ALL 8 Titled Khmer Cards (each flies UP high then arcs DOWN to bottom)
-  if (!prefersReduced) {
-    const flyCardsData = [
-      { num: '01', kh: 'លិខិតអញ្ជើញ', en: 'Formal Invitation' },
-      { num: '02', kh: 'កម្មវិធីសិរីសួស្តី', en: 'Ceremony Program' },
-      { num: '03', kh: 'ទីតាំង និងផែនទី', en: 'Venue & Map' },
-      { num: '04', kh: 'អាល់ប៊ុមរូបភាព', en: 'Wedding Photobook' },
-      { num: '05', kh: 'ចងដៃឌីជីថល', en: 'Digital Gift' },
-      { num: '06', kh: 'ឆ្លើយតបការចូលរួម', en: 'RSVP' },
-      { num: '07', kh: 'សៀវភៅជូនពរ', en: 'Guestbook Wishes' },
-      { num: '08', kh: 'សេចក្តីថ្លែងអំណរគុណ', en: 'Thank You Note' }
-    ];
-
-    const stage = document.createElement('div');
-    stage.className = 'khmer-fly-stage';
-    stage.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(stage);
-
-    const vw = window.innerWidth || 390;
-    const vh = window.innerHeight || 844;
-    const spreadX = Math.round(Math.min(145, Math.max(72, vw * 0.24)));
-    const highY = -Math.round(vh * 0.34);
-    const bottomY = Math.round(vh * 0.62);
-
-    let finishedCount = 0;
-    flyCardsData.forEach((item, idx) => {
-      const card = document.createElement('div');
-      card.className = 'khmer-fly-card';
-      card.style.zIndex = String(2200 + idx); // Each new card flies IN FRONT of the previous one!
-      card.innerHTML = `
-        <span class="khmer-fly-card-num">${item.num}</span>
-        <span class="khmer-fly-card-title">${item.kh}</span>
-        <span class="khmer-fly-card-sub">${item.en}</span>
-      `;
-      stage.appendChild(card);
-
-      const side = idx === flyCardsData.length - 1 ? 0 : (idx % 2 === 0 ? -1 : 1);
-      const delayMs = idx * 170; // Crisp 1-by-1 rhythm so all 7 cards are clearly counted
-
-      const anim = card.animate(
-        [
-          {
-            offset: 0,
-            opacity: 0,
-            transform: 'translate3d(0px, 40px, 0) scale(0.25) rotate(0deg)'
-          },
-          {
-            offset: 0.34,
-            opacity: 1,
-            transform: `translate3d(${side * spreadX}px, ${highY}px, 0) scale(0.95) rotate(${side * 12}deg)`
-          },
-          {
-            offset: 0.50,
-            opacity: 1,
-            transform: `translate3d(${Math.round(side * spreadX * 1.08)}px, ${highY - 18}px, 0) scale(1.02) rotate(${side * 14}deg)`
-          },
-          {
-            offset: 0.88,
-            opacity: 0.95,
-            transform: `translate3d(${Math.round(side * spreadX * 0.3)}px, ${bottomY}px, 0) scale(0.88) rotate(${side * 4}deg)`
-          },
-          {
-            offset: 1,
-            opacity: 0,
-            transform: `translate3d(0px, ${bottomY + 120}px, 0) scale(0.82) rotate(0deg)`
-          }
-        ],
-        {
-          duration: 1050,
-          delay: delayMs,
-          easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-          fill: 'both'
-        }
-      );
-
-      anim.onfinish = () => {
-        card.remove();
-        finishedCount += 1;
-        if (finishedCount >= flyCardsData.length) {
-          stage.remove();
-          if (coverSection) coverSection.classList.remove('is-opening');
-          if (typeof window.__refreshNavScrollSpy === 'function') window.__refreshNavScrollSpy();
-        }
-      };
-    });
-  } else if (coverSection) {
-    setTimeout(() => {
-      coverSection.classList.remove('is-opening');
-      if (typeof window.__refreshNavScrollSpy === 'function') window.__refreshNavScrollSpy();
-    }, 450);
-  }
-
-  if (lenisInstance) {
-    try {
-      lenisInstance.start();
-      if (typeof lenisInstance.resize === 'function') lenisInstance.resize();
-    } catch (e) {}
-  }
-
-  // Re-init scroll reveal & StPageFlip photobook now that container width is live
-  if (typeof initScrollReveal === 'function') initScrollReveal();
+  // 2. Hide Cover completely after explode pop (~540ms) and reveal content stack cleanly at top
   setTimeout(() => {
-    if (typeof renderGallery === 'function' && weddingData) {
-      try { renderGallery(weddingData.gallery || []); } catch (e) {}
+    if (coverSection) {
+      coverSection.classList.add('cover-hidden');
+      coverSection.classList.remove('cover-exploding');
     }
-    if (lenisInstance && typeof lenisInstance.resize === 'function') {
-      try { lenisInstance.resize(); } catch (e) {}
-    }
-  }, 150);
 
-  // Watch all 7 cards fly out 1 by 1 over the Cover, then gently scroll down to reveal the landed stack
-  if (!prefersReduced) {
-    setTimeout(() => {
-      const peekTarget = Math.min(340, Math.round(window.innerHeight * 0.42));
-      if (lenisInstance) {
-        try {
-          lenisInstance.scrollTo(peekTarget, { duration: 0.95 });
-          return;
-        } catch (e) {}
-      }
+    document.documentElement.classList.remove('inv-closed');
+    document.body.classList.remove('inv-closed');
+    document.body.classList.add('inv-opened');
+
+    if (contentStack) {
+      contentStack.classList.add('is-open');
+      allCardIds.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('revealed', 'visible', 'is-visible');
+      });
+    }
+
+    // Start cleanly at the top (Main Bilingual Invitation Card)
+    try {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    } catch (e) {
+      window.scrollTo(0, 0);
+    }
+
+    if (lenisInstance) {
       try {
-        window.scrollTo({ top: peekTarget, behavior: 'smooth' });
-      } catch (e) {
-        window.scrollTo(0, peekTarget);
+        lenisInstance.start();
+        if (typeof lenisInstance.resize === 'function') lenisInstance.resize();
+      } catch (e) {}
+    }
+
+    if (typeof initScrollReveal === 'function') initScrollReveal();
+    setTimeout(() => {
+      if (typeof renderGallery === 'function' && weddingData) {
+        try { renderGallery(weddingData.gallery || []); } catch (e) {}
       }
-    }, 1550);
-  }
+      if (lenisInstance && typeof lenisInstance.resize === 'function') {
+        try { lenisInstance.resize(); } catch (e) {}
+      }
+      if (typeof window.__refreshNavScrollSpy === 'function') {
+        try { window.__refreshNavScrollSpy(); } catch (e) {}
+      }
+    }, 140);
+  }, prefersReduced ? 60 : 540);
 };
 
 // Start lightweight HTML5 MP3 background music on user's first click (YouTube iframe mounts on explicit Open / Music click to save ~130MB RAM)

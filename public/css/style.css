@@ -5057,8 +5057,95 @@ body.inv-opened #welcome-khmer.khmer-cover-card {
   transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-#opening-cover-section.is-opening {
-  transform: scale(0.90);
+#opening-cover-section.cover-exploding {
+  pointer-events: none !important;
+  animation: khmerCoverPopExplode 0.62s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity, filter;
+}
+
+#opening-cover-section.cover-hidden {
+  display: none !important;
+}
+
+@keyframes khmerCoverPopExplode {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+    filter: brightness(1) blur(0px);
+  }
+  28% {
+    opacity: 1;
+    transform: scale(1.07);
+    filter: brightness(1.08) blur(0px);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.26);
+    filter: brightness(1.18) blur(8px);
+  }
+}
+
+/* Exploding cardstock shards + gold sparkles + burgundy petals overlay */
+.khmer-explode-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 2400;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.khmer-explode-piece {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.khmer-explode-shard {
+  width: var(--sw, 22px);
+  height: var(--sh, 16px);
+  background: linear-gradient(135deg, #F8F1E3 0%, #E7D2B5 65%, #C8A57E 100%);
+  border: 1px solid rgba(139, 36, 26, 0.55);
+  border-radius: 2px;
+  box-shadow: 0 4px 12px rgba(59, 23, 18, 0.22);
+}
+
+.khmer-explode-gold {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: radial-gradient(circle, #FFF0C2 0%, #D99B52 65%, #9C6231 100%);
+  box-shadow: 0 0 10px rgba(227, 182, 115, 0.9);
+}
+
+.khmer-explode-petal {
+  width: 10px;
+  height: 14px;
+  border-radius: 80% 10% 80% 10%;
+  background: linear-gradient(135deg, #C44C32 0%, #8B241A 100%);
+}
+
+/* Smooth reveal of first content card after Cover explodes & hides */
+.invitation-content-stack.is-open {
+  display: block;
+  animation: khmerStackRevealPop 0.58s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes khmerStackRevealPop {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0) scale(0.95);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+/* Hide Cover tab in bottom dock once Cover is hidden after opening */
+body.inv-opened #bottom-nav-dock a[href="#opening-cover-section"] {
+  display: none !important;
 }
 
 /* Lightweight Gold Sparkles & Burgundy Petals Burst Layer */
