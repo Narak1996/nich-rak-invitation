@@ -4379,3 +4379,286 @@ body.concept-khmer-foil-embossed .photobook-cover-frame {
     font-size: 11.5px;
   }
 }
+
+
+/* ==========================================================================
+   NEW KHMER FOIL-EMBOSSED LOADING SCREEN (PRELOADER)
+   ========================================================================== */
+.khmer-loader-overlay {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100dvh !important;
+  height: 100vh;
+  z-index: 2500 !important;
+  overflow: hidden !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background-color: #EFE7D8 !important;
+  background-image:
+    repeating-linear-gradient(45deg, rgba(200, 165, 126, 0.12) 0px, rgba(200, 165, 126, 0.12) 2px, transparent 2px, transparent 9px),
+    repeating-linear-gradient(-45deg, rgba(139, 36, 26, 0.04) 0px, rgba(139, 36, 26, 0.04) 2px, transparent 2px, transparent 9px) !important;
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  transition:
+    opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.78s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+
+.khmer-loader-overlay.loaded {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transform: translate3d(0, -18px, 0) scale(1.015) !important;
+}
+
+.khmer-loader-card {
+  width: 100%;
+  max-width: 540px;
+  height: 100%;
+  max-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: #F3ECE0;
+  background-image: url('/images/themes/khmer-foil-card.webp');
+  background-size: 100% 100%;
+  background-position: center;
+  background-repeat: no-repeat;
+  padding: clamp(72px, 16vh, 130px) clamp(44px, 14%, 76px);
+  box-sizing: border-box;
+}
+
+.khmer-loader-stack {
+  width: 100%;
+  max-width: 360px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 14px;
+}
+
+/* 1. Top Ornamental Crest with Gentle Breathing Glow */
+.khmer-loader-crest-wrap {
+  width: clamp(132px, 38vw, 180px);
+  margin-bottom: 2px;
+}
+
+.khmer-loader-crest {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 4px 10px rgba(122, 66, 34, 0.22));
+  animation: khmerCrestBreathe 3.2s ease-in-out infinite;
+}
+
+@keyframes khmerCrestBreathe {
+  0%, 100% {
+    transform: scale(1);
+    filter: drop-shadow(0 4px 10px rgba(122, 66, 34, 0.2));
+  }
+  50% {
+    transform: scale(1.03);
+    filter: drop-shadow(0 6px 16px rgba(181, 121, 71, 0.38));
+  }
+}
+
+/* 2. Ceremonial Title Block */
+.khmer-loader-titles {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.khmer-loader-kh-title {
+  font-size: clamp(22px, 6.2vw, 30px);
+  line-height: 1.35;
+  color: #7C1F17 !important;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
+  margin: 0;
+}
+
+.khmer-loader-en-main {
+  font-size: clamp(18px, 4.8vw, 24px);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: #8C5332 !important;
+  line-height: 1.15;
+}
+
+.khmer-loader-en-sub {
+  font-size: clamp(10px, 2.8vw, 12.5px);
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  color: #8C5332 !important;
+  opacity: 0.92;
+}
+
+/* 3. Ornate Progress Bar with Kbach End-Caps & Gliding Lotus Finial */
+.khmer-loader-progress-section {
+  width: 100%;
+  margin-top: 6px;
+}
+
+.khmer-loader-pct-row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+
+.khmer-loader-pct {
+  font-size: 17px;
+  font-weight: 700;
+  color: #8C5332;
+  letter-spacing: 0.06em;
+  min-width: 44px;
+}
+
+.khmer-loader-pct-curl {
+  font-size: 12px;
+  color: #B57947;
+  opacity: 0.85;
+}
+
+.khmer-loader-pct-curl-r {
+  display: inline-block;
+  transform: scaleX(-1);
+}
+
+.khmer-loader-bar-shell {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.khmer-loader-cap {
+  width: 32px;
+  height: 36px;
+  flex-shrink: 0;
+  z-index: 2;
+}
+
+.khmer-loader-cap-left {
+  margin-right: -4px;
+}
+
+.khmer-loader-cap-right {
+  margin-left: -4px;
+}
+
+.khmer-loader-track {
+  position: relative;
+  flex: 1 1 auto;
+  height: 20px;
+  border-radius: 999px;
+  background: rgba(243, 236, 224, 0.9);
+  border: 2px solid #9D6238;
+  box-shadow:
+    inset 0 1px 4px rgba(59, 23, 18, 0.16),
+    0 0 0 1px rgba(227, 182, 115, 0.55);
+  padding: 2px;
+  overflow: visible;
+}
+
+.khmer-loader-fill {
+  position: relative;
+  height: 100%;
+  min-width: 12px;
+  border-radius: 999px;
+  background-image:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.13) 0px, rgba(255, 255, 255, 0.13) 2px, transparent 2px, transparent 6px),
+    linear-gradient(90deg, #8B241A 0%, #B85A2C 55%, #E3B673 100%);
+  box-shadow: inset 0 1px 1px rgba(255, 245, 220, 0.55);
+  transition: width 0.12s linear;
+}
+
+.khmer-loader-lotus-tip {
+  position: absolute;
+  right: -11px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 24px;
+  height: 24px;
+  filter: drop-shadow(0 1px 3px rgba(59, 23, 18, 0.35));
+  pointer-events: none;
+}
+
+/* 4. Bilingual Status Copy */
+.khmer-loader-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  margin-top: 2px;
+}
+
+.khmer-loader-copy-main {
+  font-size: 13.5px;
+  color: #6B2A20;
+  font-weight: 600;
+  margin: 0;
+}
+
+.khmer-loader-copy-sub {
+  font-size: 13px;
+  color: #6B2A20;
+  opacity: 0.84;
+  margin: 0;
+}
+
+.khmer-loader-italic {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-style: italic;
+  font-weight: 600;
+}
+
+/* 5. Minimalist 8-Dot Rotating Burgundy Activity Spinner */
+.khmer-loader-dots {
+  position: relative;
+  width: 26px;
+  height: 26px;
+  margin-top: 6px;
+}
+
+.khmer-loader-dots span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 4.5px;
+  height: 4.5px;
+  margin: -2.25px 0 0 -2.25px;
+  border-radius: 999px;
+  background-color: #8B241A;
+  animation: khmerDotFade 1.04s linear infinite;
+}
+
+.khmer-loader-dots span:nth-child(1) { transform: rotate(0deg) translateY(-10px); animation-delay: 0s; }
+.khmer-loader-dots span:nth-child(2) { transform: rotate(45deg) translateY(-10px); animation-delay: 0.13s; }
+.khmer-loader-dots span:nth-child(3) { transform: rotate(90deg) translateY(-10px); animation-delay: 0.26s; }
+.khmer-loader-dots span:nth-child(4) { transform: rotate(135deg) translateY(-10px); animation-delay: 0.39s; }
+.khmer-loader-dots span:nth-child(5) { transform: rotate(180deg) translateY(-10px); animation-delay: 0.52s; }
+.khmer-loader-dots span:nth-child(6) { transform: rotate(225deg) translateY(-10px); animation-delay: 0.65s; }
+.khmer-loader-dots span:nth-child(7) { transform: rotate(270deg) translateY(-10px); animation-delay: 0.78s; }
+.khmer-loader-dots span:nth-child(8) { transform: rotate(315deg) translateY(-10px); animation-delay: 0.91s; }
+
+@keyframes khmerDotFade {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.18; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .khmer-loader-crest {
+    animation: none !important;
+  }
+  .khmer-loader-overlay {
+    transition: opacity 0.25s ease !important;
+    transform: none !important;
+  }
+}

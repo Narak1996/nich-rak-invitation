@@ -225,39 +225,77 @@ function toKhmerNumber(val) {
   return String(val).replace(/[0-9]/g, digit => khmerDigits[parseInt(digit, 10)]);
 }
 
-const PRELOADER_MIN_DISPLAY_MS = 1200;
-const PRELOADER_HIDE_DELAY_MS = 1000;
+const PRELOADER_MIN_DISPLAY_MS = 2100;
+const PRELOADER_HOLD_AT_100_MS = 300;
 const preloaderStartTime = performance.now();
+let preloaderProgressRaf = null;
+let preloaderCurrentPct = 0;
+let preloaderExiting = false;
 
-// Hide luxury preloader smoothly (2-stage compositor fade after first hydrated paint)
+function setPreloaderProgressUI(pct) {
+  const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+  preloaderCurrentPct = clamped;
+  const pctEl = document.getElementById('preloader-percent');
+  const fillEl = document.getElementById('preloader-fill');
+  if (pctEl) pctEl.textContent = `${clamped}%`;
+  if (fillEl) fillEl.style.width = `${clamped}%`;
+}
+
+// Smoothly animate 0% -> 92% while assets hydrate
+(function startPreloaderProgressTick() {
+  const step = () => {
+    if (preloaderExiting) return;
+    const elapsed = performance.now() - preloaderStartTime;
+    const ratio = Math.min(1, elapsed / PRELOADER_MIN_DISPLAY_MS);
+    const eased = 1 - Math.pow(1 - ratio, 3);
+    const targetPct = Math.min(94, eased * 94);
+    if (targetPct > preloaderCurrentPct) {
+      setPreloaderProgressUI(targetPct);
+    }
+    if (ratio < 1 && document.getElementById('app-preloader')) {
+      preloaderProgressRaf = requestAnimationFrame(step);
+    }
+  };
+  preloaderProgressRaf = requestAnimationFrame(step);
+})();
+
+// Complete progress to 100%, hold 300ms, then smoothly dissolve preloader
 function hidePreloader(immediate = false) {
   const preloader = document.getElementById('app-preloader');
-  if (!preloader || preloader.classList.contains('loaded')) return;
+  if (!preloader || preloaderExiting) return;
 
   const elapsed = performance.now() - preloaderStartTime;
-  const remaining = immediate ? 0 : Math.max(PRELOADER_HIDE_DELAY_MS, PRELOADER_MIN_DISPLAY_MS - elapsed);
+  const remaining = immediate ? 0 : Math.max(0, PRELOADER_MIN_DISPLAY_MS - elapsed);
 
   setTimeout(() => {
-    if (!preloader || preloader.classList.contains('loaded')) return;
-    // Double-rAF ensures the hydrated page frame is painted before starting the curtain dissolve
-    requestAnimationFrame(() => {
+    if (!preloader || preloaderExiting) return;
+    preloaderExiting = true;
+    if (preloaderProgressRaf) {
+      cancelAnimationFrame(preloaderProgressRaf);
+      preloaderProgressRaf = null;
+    }
+    setPreloaderProgressUI(100);
+
+    setTimeout(() => {
+      if (!preloader || preloader.classList.contains('loaded')) return;
       requestAnimationFrame(() => {
-        if (!preloader || preloader.classList.contains('loaded')) return;
-        let removed = false;
-        const cleanup = () => {
-          if (removed) return;
-          removed = true;
-          try { preloader.remove(); } catch (e) {}
-        };
-        preloader.addEventListener('transitionend', (e) => {
-          if (e.target === preloader && e.propertyName === 'opacity') {
-            cleanup();
-          }
+        requestAnimationFrame(() => {
+          let removed = false;
+          const cleanup = () => {
+            if (removed) return;
+            removed = true;
+            try { preloader.remove(); } catch (e) {}
+          };
+          preloader.addEventListener('transitionend', (e) => {
+            if (e.target === preloader && e.propertyName === 'opacity') {
+              cleanup();
+            }
+          });
+          preloader.classList.add('loaded');
+          setTimeout(cleanup, 1100);
         });
-        preloader.classList.add('loaded');
-        setTimeout(cleanup, 1150);
       });
-    });
+    }, immediate ? 0 : PRELOADER_HOLD_AT_100_MS);
   }, remaining);
 }
 
