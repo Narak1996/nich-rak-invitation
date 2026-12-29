@@ -3211,12 +3211,12 @@ window.openInvitationExperience = function openInvitationExperience() {
   const allCardIds = [
     'formal-invitation-section',
     'ceremony-section',
-    'presentation-section',
     'venue-section',
     'gallery-section',
     'digital-gift-section',
     'rsvp-section',
-    'guestbook-section'
+    'guestbook-section',
+    'presentation-section'
   ];
   if (contentStack) {
     contentStack.classList.add('is-open');
@@ -3231,12 +3231,12 @@ window.openInvitationExperience = function openInvitationExperience() {
     const flyCardsData = [
       { num: '01', kh: 'លិខិតអញ្ជើញ', en: 'Formal Invitation' },
       { num: '02', kh: 'កម្មវិធីសិរីសួស្តី', en: 'Ceremony Program' },
-      { num: '03', kh: 'សេចក្តីថ្លែងអំណរគុណ', en: 'Thank You Note' },
-      { num: '04', kh: 'ទីតាំង និងផែនទី', en: 'Venue & Map' },
-      { num: '05', kh: 'អាល់ប៊ុមរូបភាព', en: 'Wedding Photobook' },
-      { num: '06', kh: 'ចងដៃឌីជីថល', en: 'Digital Gift' },
-      { num: '07', kh: 'ឆ្លើយតបការចូលរួម', en: 'RSVP' },
-      { num: '08', kh: 'សៀវភៅជូនពរ', en: 'Guestbook Wishes' }
+      { num: '03', kh: 'ទីតាំង និងផែនទី', en: 'Venue & Map' },
+      { num: '04', kh: 'អាល់ប៊ុមរូបភាព', en: 'Wedding Photobook' },
+      { num: '05', kh: 'ចងដៃឌីជីថល', en: 'Digital Gift' },
+      { num: '06', kh: 'ឆ្លើយតបការចូលរួម', en: 'RSVP' },
+      { num: '07', kh: 'សៀវភៅជូនពរ', en: 'Guestbook Wishes' },
+      { num: '08', kh: 'សេចក្តីថ្លែងអំណរគុណ', en: 'Thank You Note' }
     ];
 
     const stage = document.createElement('div');
