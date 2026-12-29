@@ -626,50 +626,52 @@
         </p>
       </div>
 
-      <!-- Minimalist Terracotta Line-Art Route Map (Rotated 90° Left: Road 6A vertical, turn left to ផ្ទះការ) -->
+      <!-- Minimalist Terracotta Line-Art Route Map (Rotated 90° Left: Road 6A vertical with label inside street) -->
       <div class="khmer-route-map-wrap mt-4 mb-3 p-3 rounded-xl border border-[#C8A57E]/55 bg-[#F3ECE0]/60">
-        <svg viewBox="0 0 420 270" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ផែនទីផ្លូវទៅផ្ទះការ ភូមិថ្នល់ ឃុំល្វែងឫស្សី">
-          <!-- National Road 6A vertical corridor -->
-          <line x1="212" y1="18" x2="212" y2="122" stroke="#8B241A" stroke-width="2.2"/>
-          <line x1="212" y1="146" x2="212" y2="252" stroke="#8B241A" stroke-width="2.2"/>
-          <line x1="244" y1="18" x2="244" y2="252" stroke="#8B241A" stroke-width="2.2"/>
+        <svg viewBox="0 0 420 296" class="w-full h-auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ផែនទីផ្លូវទៅផ្ទះការ ភូមិថ្នល់ ឃុំល្វែងឫស្សី">
+          <!-- Top label above street: សៀមរាប -->
+          <text x="228" y="20" text-anchor="middle" fill="#8B241A" font-family="'Battambang', serif" font-size="12" font-weight="700">សៀមរាប</text>
+
+          <!-- National Road 6A vertical corridor (36px wide so label sits cleanly inside) -->
+          <line x1="210" y1="30" x2="210" y2="128" stroke="#8B241A" stroke-width="2.2"/>
+          <line x1="210" y1="152" x2="210" y2="264" stroke="#8B241A" stroke-width="2.2"/>
+          <line x1="246" y1="30" x2="246" y2="264" stroke="#8B241A" stroke-width="2.2"/>
+
+          <!-- Arrows & ផ្លូវជាតិ 6A INSIDE the vertical street -->
+          <text x="228" y="47" text-anchor="middle" fill="#8B241A" font-size="13" font-weight="700">↓</text>
+          <text x="228" y="92" text-anchor="middle" dominant-baseline="central" transform="rotate(-90 228 92)" fill="#8B241A" font-family="'Battambang', serif" font-size="10.5" font-weight="700">ផ្លូវជាតិ 6A</text>
+          <text x="228" y="206" text-anchor="middle" dominant-baseline="central" transform="rotate(-90 228 206)" fill="#8B241A" font-family="'Battambang', serif" font-size="10.5" font-weight="700">ផ្លូវជាតិ 6A</text>
+          <text x="228" y="258" text-anchor="middle" fill="#8B241A" font-size="13" font-weight="700">↑</text>
+
+          <!-- Bottom label below street: កំពង់ធំ -->
+          <text x="228" y="284" text-anchor="middle" fill="#8B241A" font-family="'Battambang', serif" font-size="12" font-weight="700">កំពង់ធំ</text>
 
           <!-- Side road branching LEFT to Bride's House (ផ្ទះការ) -->
-          <line x1="88" y1="122" x2="212" y2="122" stroke="#8B241A" stroke-width="2.2"/>
-          <line x1="88" y1="146" x2="212" y2="146" stroke="#8B241A" stroke-width="2.2"/>
+          <line x1="88" y1="128" x2="210" y2="128" stroke="#8B241A" stroke-width="2.2"/>
+          <line x1="88" y1="152" x2="210" y2="152" stroke="#8B241A" stroke-width="2.2"/>
 
-          <!-- Directional dashed turn arrow (up from កំពង់ធំ, turning LEFT to ផ្ទះការ) -->
-          <path d="M228 166 V134 H198" stroke="#8B241A" stroke-width="1.7" fill="none" stroke-dasharray="4 3"/>
-          <polygon points="190,134 199,130 199,138" fill="#8B241A"/>
+          <!-- Directional dashed turn arrow (from Road 6A turning LEFT to ផ្ទះការ) -->
+          <path d="M228 164 V140 H196" stroke="#8B241A" stroke-width="1.7" fill="none" stroke-dasharray="4 3"/>
+          <polygon points="188,140 197,136 197,144" fill="#8B241A"/>
 
           <!-- House icon (ផ្ទះការ) on the LEFT -->
-          <text x="52" y="108" text-anchor="middle" fill="#8B241A" font-family="'Moul', serif" font-size="13">ផ្ទះការ</text>
-          <path d="M32 132 L52 115 L72 132 M38 129 V150 H66 V129 M48 150 V138 H56 V150" stroke="#8B241A" stroke-width="2.4" fill="none" stroke-linejoin="round"/>
+          <text x="52" y="114" text-anchor="middle" fill="#8B241A" font-family="'Moul', serif" font-size="13">ផ្ទះការ</text>
+          <path d="M32 138 L52 121 L72 138 M38 135 V156 H66 V135 M48 156 V144 H56 V156" stroke="#8B241A" stroke-width="2.4" fill="none" stroke-linejoin="round"/>
 
-          <!-- Top direction: សៀមរាប ↓ ផ្លូវជាតិ 6A -->
-          <text x="150" y="34" text-anchor="middle" fill="#8B241A" font-family="'Battambang', serif" font-size="12" font-weight="700">សៀមរាប</text>
-          <text x="228" y="42" text-anchor="middle" fill="#8B241A" font-size="13" font-weight="700">↓</text>
-          <text x="148" y="76" text-anchor="middle" fill="#8B241A" font-family="'Battambang', serif" font-size="12" font-weight="700">ផ្លូវជាតិ 6A</text>
-
-          <!-- Bottom direction: កំពង់ធំ ↑ ផ្លូវជាតិ 6A -->
-          <text x="148" y="200" text-anchor="middle" fill="#8B241A" font-family="'Battambang', serif" font-size="12" font-weight="700">ផ្លូវជាតិ 6A</text>
-          <text x="228" y="232" text-anchor="middle" fill="#8B241A" font-size="13" font-weight="700">↑</text>
-          <text x="150" y="246" text-anchor="middle" fill="#8B241A" font-family="'Battambang', serif" font-size="12" font-weight="700">កំពង់ធំ</text>
-
-          <!-- 5 km distance indicator from border (lower-left) -->
-          <text x="190" y="166" text-anchor="end" fill="#8B241A" font-family="'Cinzel', serif" font-size="11" font-weight="700">5 km</text>
-          <text x="102" y="182" text-anchor="middle" fill="#8B241A" font-family="'Battambang', serif" font-size="11.5" font-weight="700">ព្រំប្រទល់កំពង់ធំ - សៀមរាប</text>
+          <!-- 5 km distance indicator from border (lower-left beside lower Road 6A) -->
+          <text x="196" y="220" text-anchor="end" fill="#8B241A" font-family="'Cinzel', serif" font-size="11" font-weight="700">5 km</text>
+          <text x="108" y="240" text-anchor="middle" fill="#8B241A" font-family="'Battambang', serif" font-size="11.5" font-weight="700">ព្រំប្រទល់កំពង់ធំ - សៀមរាប</text>
 
           <!-- Landmarks on the RIGHT side of National Road 6A -->
           <!-- មន្ទីរពេទ្យ (upper-right) -->
-          <rect x="316" y="56" width="24" height="14" stroke="#8B241A" stroke-width="1.8" fill="none"/>
-          <path d="M328 59 V67 M324 63 H332" stroke="#8B241A" stroke-width="1.8"/>
-          <text x="328" y="88" text-anchor="middle" fill="#8B241A" font-family="'Battambang', serif" font-size="11.5" font-weight="700">មន្ទីរពេទ្យ</text>
+          <rect x="318" y="62" width="24" height="14" stroke="#8B241A" stroke-width="1.8" fill="none"/>
+          <path d="M330 65 V73 M326 69 H334" stroke="#8B241A" stroke-width="1.8"/>
+          <text x="330" y="94" text-anchor="middle" fill="#8B241A" font-family="'Battambang', serif" font-size="11.5" font-weight="700">មន្ទីរពេទ្យ</text>
 
           <!-- សាលាឃុំល្វែងឫស្សី (mid-right) -->
-          <rect x="315" y="132" width="26" height="14" stroke="#8B241A" stroke-width="1.8" fill="none"/>
-          <path d="M311 132 L328 124 L345 132" stroke="#8B241A" stroke-width="1.8" fill="none"/>
-          <text x="328" y="164" text-anchor="middle" fill="#8B241A" font-family="'Battambang', serif" font-size="11.5" font-weight="700">សាលាឃុំល្វែងឫស្សី</text>
+          <rect x="317" y="138" width="26" height="14" stroke="#8B241A" stroke-width="1.8" fill="none"/>
+          <path d="M313 138 L330 130 L347 138" stroke="#8B241A" stroke-width="1.8" fill="none"/>
+          <text x="330" y="170" text-anchor="middle" fill="#8B241A" font-family="'Battambang', serif" font-size="11.5" font-weight="700">សាលាឃុំល្វែងឫស្សី</text>
         </svg>
       </div>
 
