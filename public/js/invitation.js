@@ -964,9 +964,11 @@ function renderAll() {
   const mapIframe = document.getElementById('map-iframe');
   if (mapIframe && w.map_embed) {
     mapIframe.dataset.src = w.map_embed;
-    if (mapIframe.dataset.loaded === '1') {
+    mapIframe.style.display = 'block';
+    if (mapIframe.src !== w.map_embed) {
       mapIframe.src = w.map_embed;
     }
+    mapIframe.dataset.loaded = '1';
   }
 
   // Render Agenda / Schedule
