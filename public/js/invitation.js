@@ -981,13 +981,14 @@ function renderAll() {
   }
 
   const useKhmerNames = cfg.concept === 'khmer' || cfg.concept === 'chinese' || isKh;
-  document.getElementById('groom-father').textContent = useKhmerNames ? w.groom.father_kh : w.groom.father_en;
-  document.getElementById('groom-mother').textContent = useKhmerNames ? w.groom.mother_kh : w.groom.mother_en;
-  document.getElementById('groom-name-card').textContent = useKhmerNames ? w.groom.name_kh : w.groom.name_en;
+  const setTextIf = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+  setTextIf('groom-father', useKhmerNames ? w.groom.father_kh : w.groom.father_en);
+  setTextIf('groom-mother', useKhmerNames ? w.groom.mother_kh : w.groom.mother_en);
+  setTextIf('groom-name-card', useKhmerNames ? w.groom.name_kh : w.groom.name_en);
 
-  document.getElementById('bride-father').textContent = useKhmerNames ? w.bride.father_kh : w.bride.father_en;
-  document.getElementById('bride-mother').textContent = useKhmerNames ? w.bride.mother_kh : w.bride.mother_en;
-  document.getElementById('bride-name-card').textContent = useKhmerNames ? w.bride.name_kh : w.bride.name_en;
+  setTextIf('bride-father', useKhmerNames ? w.bride.father_kh : w.bride.father_en);
+  setTextIf('bride-mother', useKhmerNames ? w.bride.mother_kh : w.bride.mother_en);
+  setTextIf('bride-name-card', useKhmerNames ? w.bride.name_kh : w.bride.name_en);
 
   // Photos (Right-sized CDN dimensions to cut decoded bitmap RAM by ~75%+)
   if (w.couple_photo) {
