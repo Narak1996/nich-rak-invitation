@@ -5220,6 +5220,73 @@ body.inv-opened .khmer-scroll-cue-indicator {
   transition: none !important;
 }
 
+/* Fixed 1-by-1 Flying Card Deck Overlay (Guarantees all 7 boxes visibly fly out in front) */
+.khmer-fly-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 2200;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.khmer-fly-card {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: clamp(195px, 54vw, 270px);
+  height: clamp(255px, 70vw, 355px);
+  margin-left: calc(clamp(195px, 54vw, 270px) / -2);
+  margin-top: calc(clamp(255px, 70vw, 355px) / -2);
+  background-color: #F3ECE0;
+  background-image: url('/assets/loading/bg-woven-center.webp');
+  background-size: 160px auto;
+  background-repeat: repeat;
+  border-style: solid;
+  border-color: transparent;
+  border-width: 34px;
+  border-image-source: url('/assets/loading/bg-card-frame.webp');
+  border-image-slice: 214 210 214 210;
+  border-image-repeat: stretch round;
+  border-radius: 6px;
+  box-shadow: 0 24px 56px rgba(59, 23, 18, 0.34);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 8px;
+  box-sizing: border-box;
+  will-change: transform, opacity;
+}
+
+.khmer-fly-card-num {
+  font-family: 'Cinzel', serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: #B57947;
+  margin-bottom: 6px;
+}
+
+.khmer-fly-card-title {
+  font-family: 'Moul', 'Battambang', serif;
+  font-size: clamp(13px, 3.6vw, 17px);
+  line-height: 1.85;
+  color: #8B241A;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+.khmer-fly-card-sub {
+  font-family: 'Cinzel', serif;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: #6E1811;
+  opacity: 0.8;
+  margin-top: 4px;
+  text-transform: uppercase;
+}
+
 /* Reduced Motion Accessibility */
 @media (prefers-reduced-motion: reduce) {
   .khmer-open-btn,

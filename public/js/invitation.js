@@ -3131,53 +3131,70 @@ window.openInvitationExperience = function openInvitationExperience() {
     });
   }
 
-  // Phase 2.2: Clean 1-by-1 Deal / Fly-Out for ALL 7 content boxes (every box clearly visible one after another)
-  if (!prefersReduced && coverSection) {
-    const coverRect = coverSection.getBoundingClientRect();
-    const vw = window.innerWidth || 390;
-    const arcX = Math.round(Math.min(130, Math.max(68, vw * 0.22)));
+  // Phase 2.2: Unmistakable 1-by-1 Flying Deck of ALL 7 Titled Khmer Cards (each flies UP high then arcs DOWN to bottom)
+  if (!prefersReduced) {
+    const flyCardsData = [
+      { num: '01', kh: 'កម្មវិធីសិរីសួស្តី', en: 'Ceremony Program' },
+      { num: '02', kh: 'សេចក្តីថ្លែងអំណរគុណ', en: 'Thank You Note' },
+      { num: '03', kh: 'ទីតាំង និងផែនទី', en: 'Venue & Map' },
+      { num: '04', kh: 'អាល់ប៊ុមរូបភាព', en: 'Wedding Photobook' },
+      { num: '05', kh: 'ចងដៃឌីជីថល', en: 'Digital Gift' },
+      { num: '06', kh: 'ឆ្លើយតបការចូលរួម', en: 'RSVP' },
+      { num: '07', kh: 'សៀវភៅជូនពរ', en: 'Guestbook Wishes' }
+    ];
 
-    const activeCards = allCardIds
-      .map((id, idx) => ({ id, idx, el: document.getElementById(id) }))
-      .filter((item) => item.el && typeof item.el.animate === 'function');
+    const stage = document.createElement('div');
+    stage.className = 'khmer-fly-stage';
+    stage.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(stage);
+
+    const vw = window.innerWidth || 390;
+    const vh = window.innerHeight || 844;
+    const spreadX = Math.round(Math.min(145, Math.max(72, vw * 0.24)));
+    const highY = -Math.round(vh * 0.34);
+    const bottomY = Math.round(vh * 0.62);
 
     let finishedCount = 0;
-    activeCards.forEach(({ idx, el }) => {
-      const cardRect = el.getBoundingClientRect();
-      const side = idx % 2 === 0 ? -1 : 1; // Alternate slight left / right arc so every card is distinct
-      const dyStart = Math.round((coverRect.top + coverRect.height * 0.45) - cardRect.top);
-      const dyHigh = Math.round((coverRect.top - 55) - cardRect.top);
-      const dyMidDown = Math.round((coverRect.top + coverRect.height * 0.85) - cardRect.top);
-      const delayMs = idx * 145; // Crisp 1-by-1 rhythm
+    flyCardsData.forEach((item, idx) => {
+      const card = document.createElement('div');
+      card.className = 'khmer-fly-card';
+      card.style.zIndex = String(2200 + idx); // Each new card flies IN FRONT of the previous one!
+      card.innerHTML = `
+        <span class="khmer-fly-card-num">${item.num}</span>
+        <span class="khmer-fly-card-title">${item.kh}</span>
+        <span class="khmer-fly-card-sub">${item.en}</span>
+      `;
+      stage.appendChild(card);
 
-      el.classList.add('khmer-card-flying');
-      el.style.zIndex = String(70 - idx);
+      const side = idx === flyCardsData.length - 1 ? 0 : (idx % 2 === 0 ? -1 : 1);
+      const delayMs = idx * 170; // Crisp 1-by-1 rhythm so all 7 cards are clearly counted
 
-      const anim = el.animate(
+      const anim = card.animate(
         [
           {
             offset: 0,
             opacity: 0,
-            transform: `translate3d(0px, ${dyStart}px, 0) scale(0.24) rotate(0deg)`,
-            boxShadow: '0 8px 18px rgba(59, 23, 18, 0.14)'
+            transform: 'translate3d(0px, 40px, 0) scale(0.25) rotate(0deg)'
           },
           {
-            offset: 0.30,
+            offset: 0.34,
             opacity: 1,
-            transform: `translate3d(${side * arcX}px, ${dyHigh}px, 0) scale(0.56) rotate(${side * 10}deg)`,
-            boxShadow: '0 26px 54px rgba(59, 23, 18, 0.34)'
+            transform: `translate3d(${side * spreadX}px, ${highY}px, 0) scale(0.95) rotate(${side * 12}deg)`
           },
           {
-            offset: 0.62,
+            offset: 0.50,
             opacity: 1,
-            transform: `translate3d(${Math.round(side * arcX * 0.55)}px, ${dyMidDown}px, 0) scale(0.84) rotate(${side * 4}deg)`,
-            boxShadow: '0 20px 42px rgba(59, 23, 18, 0.24)'
+            transform: `translate3d(${Math.round(side * spreadX * 1.08)}px, ${highY - 18}px, 0) scale(1.02) rotate(${side * 14}deg)`
+          },
+          {
+            offset: 0.88,
+            opacity: 0.95,
+            transform: `translate3d(${Math.round(side * spreadX * 0.3)}px, ${bottomY}px, 0) scale(0.88) rotate(${side * 4}deg)`
           },
           {
             offset: 1,
-            opacity: 1,
-            transform: 'translate3d(0px, 0px, 0) scale(1) rotate(0deg)',
-            boxShadow: '0 12px 32px rgba(59, 23, 18, 0.14)'
+            opacity: 0,
+            transform: `translate3d(0px, ${bottomY + 120}px, 0) scale(0.82) rotate(0deg)`
           }
         ],
         {
@@ -3189,11 +3206,10 @@ window.openInvitationExperience = function openInvitationExperience() {
       );
 
       anim.onfinish = () => {
-        el.classList.remove('khmer-card-flying');
-        el.style.zIndex = '';
-        try { anim.cancel(); } catch (e) {}
+        card.remove();
         finishedCount += 1;
-        if (finishedCount >= activeCards.length) {
+        if (finishedCount >= flyCardsData.length) {
+          stage.remove();
           if (coverSection) coverSection.classList.remove('is-opening');
           if (typeof window.__refreshNavScrollSpy === 'function') window.__refreshNavScrollSpy();
         }
@@ -3224,7 +3240,7 @@ window.openInvitationExperience = function openInvitationExperience() {
     }
   }, 150);
 
-  // Stay on Cover while all 7 cards fly out 1 by 1, then gently scroll down to reveal the landed stack
+  // Watch all 7 cards fly out 1 by 1 over the Cover, then gently scroll down to reveal the landed stack
   if (!prefersReduced) {
     setTimeout(() => {
       const peekTarget = Math.min(340, Math.round(window.innerHeight * 0.42));
@@ -3239,7 +3255,7 @@ window.openInvitationExperience = function openInvitationExperience() {
       } catch (e) {
         window.scrollTo(0, peekTarget);
       }
-    }, 1250);
+    }, 1550);
   }
 };
 
