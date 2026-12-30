@@ -451,6 +451,45 @@ async function saveWishesToSheet(wishes) {
   }
 }
 
+// Fetch Personal Telegram Accounts from dedicated TelegramAccounts tab
+async function fetchTelegramAccountsFromSheet() {
+  if (!isConfigured()) return null;
+  const url = getConfig().sheetUrl;
+  const sep = url.includes('?') ? '&' : '?';
+  try {
+    const res = await fetch(`${url}${sep}action=getTelegramAccounts&_t=${Date.now()}`, {
+      method: 'GET',
+      headers: { 'Accept': 'application/json', 'Cache-Control': 'no-cache' },
+      redirect: 'follow'
+    });
+    const text = await res.text();
+    const data = JSON.parse(text);
+    if (data && data.success && Array.isArray(data.accounts)) {
+      return {
+        accounts: data.accounts,
+        activeAccountId: data.activeAccountId || ''
+      };
+    }
+  } catch (err) {
+    console.warn('[Sheets] fetchTelegramAccountsFromSheet error:', err.message);
+  }
+  return null;
+}
+
+// Save Personal Telegram Accounts to dedicated TelegramAccounts tab
+async function saveTelegramAccountsToSheet(store) {
+  if (!isConfigured() || !store) return { success: true, skipped: true };
+  try {
+    return await postToSheet('saveTelegramAccounts', {
+      accounts: Array.isArray(store.accounts) ? store.accounts : [],
+      activeAccountId: store.activeAccountId || ''
+    });
+  } catch (e) {
+    console.warn('[Sheets] saveTelegramAccountsToSheet error:', e.message);
+    return { success: false, error: e.message };
+  }
+}
+
 // Fetch ONLY Guest Responses from Google Sheet
 async function fetchResponsesFromSheet() {
   if (!isConfigured()) return null;
@@ -975,6 +1014,7 @@ const APPS_SCRIPT_TEMPLATE = `/**
 const SHEET_NAMES = {
   GUESTS: 'Guests',
   GUEST_RESPONSES: 'GuestResponses',
+  TELEGRAM_ACCOUNTS: 'TelegramAccounts',
   WISHES: 'Wishes',
   USERS: 'Users',
   THEME: 'Theme',
@@ -994,6 +1034,7 @@ const KV_HEADERS = ['Key', 'Label', 'Value', 'Type', 'Updated At'];
 const HEADERS = {
   GUESTS: ['ID', 'Name (KH)', 'Name (EN)', 'Slug', 'Side', 'Category', 'Phone', 'Pax Allowed', 'Status', 'Attendees', 'Wishes', 'Updated At', 'Telegram Username'],
   GUEST_RESPONSES: ['ID', 'Guest ID', 'Guest Name (KH)', 'Guest Name (EN)', 'Side', 'Status', 'Status Label', 'Attendees', 'Responded At'],
+  TELEGRAM_ACCOUNTS: ['ID', 'Label', 'API ID', 'API Hash', 'Phone', 'Username', 'First Name', 'Session', 'Active', 'Updated At'],
   WISHES: ['ID', 'Guest Name', 'Relationship', 'Message', 'Status', 'Created At'],
   USERS: ['ID', 'Username', 'Display Name', 'Role', 'Password Hash', 'Salt', 'Created At', 'Last Login'],
   THEME: KV_HEADERS,
@@ -1010,6 +1051,7 @@ const HEADERS = {
 const COLORS = {
   GUESTS: '#1E4833',             // Dark Emerald Green
   GUEST_RESPONSES: '#8B241A',    // Ceremonial Burgundy
+  TELEGRAM_ACCOUNTS: '#0369A1',  // Deep Sky Blue
   WISHES: '#A63D40',             // Rose Crimson
   USERS: '#1F2937',              // Slate Dark
   THEME: '#6B21A8',              // Purple
@@ -1565,6 +1607,12 @@ function doGet(e) {
     return jsonOutput({ success: true, total: responses.length, responses });
   }
 
+  // 4C. Get Personal Telegram Accounts
+  if (action === 'getTelegramAccounts') {
+    const result = getAllTelegramAccounts();
+    return jsonOutput({ success: true, total: result.accounts.length, accounts: result.accounts, activeAccountId: result.activeAccountId });
+  }
+
   // 5. Get Wedding Settings
   if (action === 'getWedding') {
     return jsonOutput({ success: true, wedding: getWeddingSettings() });
@@ -1576,7 +1624,61 @@ function doGet(e) {
     return jsonOutput({ success: true, total: users.length, users });
   }
 
+  // 7. PERSONAL TELEGRAM ACCOUNTS (Dedicated Tab)
+  if (action === 'saveTelegramAccounts' && Array.isArray(data.accounts)) {
+    saveAllTelegramAccounts(data.accounts, data.activeAccountId || '');
+    return jsonOutput({ success: true, count: data.accounts.length });
+  }
+
   return jsonOutput({ success: false, error: 'Unknown action: ' + action });
+}
+
+function getAllTelegramAccounts() {
+  const sheet = getOrCreateSheet(SHEET_NAMES.TELEGRAM_ACCOUNTS, HEADERS.TELEGRAM_ACCOUNTS, COLORS.TELEGRAM_ACCOUNTS);
+  const lastRow = sheet.getLastRow();
+  if (lastRow <= 1) return { accounts: [], activeAccountId: '' };
+  const values = sheet.getRange(2, 1, lastRow - 1, HEADERS.TELEGRAM_ACCOUNTS.length).getValues();
+  let activeAccountId = '';
+  const accounts = values.filter(r => r[0] || r[4]).map(r => {
+    const id = String(r[0] || '');
+    const isActive = String(r[8] || '').toLowerCase() === 'true' || r[8] === true;
+    if (isActive && !activeAccountId) activeAccountId = id;
+    return {
+      id,
+      label: String(r[1] || ''),
+      apiId: Number(r[2]) || 0,
+      apiHash: String(r[3] || ''),
+      phone: String(r[4] || ''),
+      username: String(r[5] || ''),
+      firstName: String(r[6] || ''),
+      stringSession: String(r[7] || '')
+    };
+  });
+  return { accounts, activeAccountId };
+}
+
+function saveAllTelegramAccounts(accounts, activeAccountId) {
+  const sheet = getOrCreateSheet(SHEET_NAMES.TELEGRAM_ACCOUNTS, HEADERS.TELEGRAM_ACCOUNTS, COLORS.TELEGRAM_ACCOUNTS);
+  const lastRow = sheet.getLastRow();
+  if (lastRow > 1) {
+    sheet.getRange(2, 1, lastRow - 1, HEADERS.TELEGRAM_ACCOUNTS.length).clearContent();
+  }
+  const now = new Date().toISOString();
+  if (Array.isArray(accounts) && accounts.length > 0) {
+    const rows = accounts.map(a => [
+      a.id || ('acc-' + Date.now()),
+      a.label || '',
+      Number(a.apiId) || '',
+      a.apiHash || '',
+      a.phone || '',
+      a.username || '',
+      a.firstName || '',
+      a.stringSession || '',
+      String(a.id === activeAccountId),
+      now
+    ]);
+    sheet.getRange(2, 1, rows.length, HEADERS.TELEGRAM_ACCOUNTS.length).setValues(rows);
+  }
 }
 
 // ================= POST HANDLER =================
@@ -1725,7 +1827,61 @@ function doPost(e) {
     return jsonOutput({ success: true, deleted: false });
   }
 
+  // 7. PERSONAL TELEGRAM ACCOUNTS (Dedicated Tab)
+  if (action === 'saveTelegramAccounts' && Array.isArray(data.accounts)) {
+    saveAllTelegramAccounts(data.accounts, data.activeAccountId || '');
+    return jsonOutput({ success: true, count: data.accounts.length });
+  }
+
   return jsonOutput({ success: false, error: 'Unknown action: ' + action });
+}
+
+function getAllTelegramAccounts() {
+  const sheet = getOrCreateSheet(SHEET_NAMES.TELEGRAM_ACCOUNTS, HEADERS.TELEGRAM_ACCOUNTS, COLORS.TELEGRAM_ACCOUNTS);
+  const lastRow = sheet.getLastRow();
+  if (lastRow <= 1) return { accounts: [], activeAccountId: '' };
+  const values = sheet.getRange(2, 1, lastRow - 1, HEADERS.TELEGRAM_ACCOUNTS.length).getValues();
+  let activeAccountId = '';
+  const accounts = values.filter(r => r[0] || r[4]).map(r => {
+    const id = String(r[0] || '');
+    const isActive = String(r[8] || '').toLowerCase() === 'true' || r[8] === true;
+    if (isActive && !activeAccountId) activeAccountId = id;
+    return {
+      id,
+      label: String(r[1] || ''),
+      apiId: Number(r[2]) || 0,
+      apiHash: String(r[3] || ''),
+      phone: String(r[4] || ''),
+      username: String(r[5] || ''),
+      firstName: String(r[6] || ''),
+      stringSession: String(r[7] || '')
+    };
+  });
+  return { accounts, activeAccountId };
+}
+
+function saveAllTelegramAccounts(accounts, activeAccountId) {
+  const sheet = getOrCreateSheet(SHEET_NAMES.TELEGRAM_ACCOUNTS, HEADERS.TELEGRAM_ACCOUNTS, COLORS.TELEGRAM_ACCOUNTS);
+  const lastRow = sheet.getLastRow();
+  if (lastRow > 1) {
+    sheet.getRange(2, 1, lastRow - 1, HEADERS.TELEGRAM_ACCOUNTS.length).clearContent();
+  }
+  const now = new Date().toISOString();
+  if (Array.isArray(accounts) && accounts.length > 0) {
+    const rows = accounts.map(a => [
+      a.id || ('acc-' + Date.now()),
+      a.label || '',
+      Number(a.apiId) || '',
+      a.apiHash || '',
+      a.phone || '',
+      a.username || '',
+      a.firstName || '',
+      a.stringSession || '',
+      String(a.id === activeAccountId),
+      now
+    ]);
+    sheet.getRange(2, 1, rows.length, HEADERS.TELEGRAM_ACCOUNTS.length).setValues(rows);
+  }
 }
 
 function responseToRow(r) {
@@ -1773,6 +1929,7 @@ module.exports = {
   fetchAllFromSheet,
   fetchGuestsFromSheet,
   fetchResponsesFromSheet,
+  fetchTelegramAccountsFromSheet,
   fetchWishesFromSheet,
   fetchWeddingFromSheet,
   syncAllToSheet,
@@ -1782,6 +1939,7 @@ module.exports = {
   deleteGuest,
   upsertResponse,
   deleteResponse,
+  saveTelegramAccountsToSheet,
   syncAllGuestsToSheet,
   saveWishesToSheet,
   addWish,

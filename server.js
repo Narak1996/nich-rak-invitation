@@ -2052,8 +2052,11 @@ app.post('/api/telegram/send-card', requireAdmin, async (req, res) => {
 
 // ================= PERSONAL TELEGRAM ACCOUNT (MTPROTO / GRAMJS) API =================
 app.get('/api/telegram-user/status', requireAdmin, async (req, res) => {
-  if (!db.isDBConnected() && sheets.isConfigured()) {
-    try { await db.refreshFromSheets(false); } catch (_) {}
+  if (!telegramUser.getStatus().connected) {
+    await telegramUser.hydrateFromSheet();
+    if (!telegramUser.getStatus().connected && !db.isDBConnected() && sheets.isConfigured()) {
+      try { await db.refreshFromSheets(false); } catch (_) {}
+    }
   }
   res.json(telegramUser.getStatus());
 });
@@ -2114,8 +2117,11 @@ app.post('/api/telegram-user/logout', requireAdmin, async (req, res) => {
 
 app.post('/api/telegram-user/send-card', requireAdmin, async (req, res) => {
   try {
-    if (!telegramUser.getStatus().connected && !db.isDBConnected() && sheets.isConfigured()) {
-      try { await db.refreshFromSheets(false); } catch (_) {}
+    if (!telegramUser.getStatus().connected) {
+      await telegramUser.hydrateFromSheet();
+      if (!telegramUser.getStatus().connected && !db.isDBConnected() && sheets.isConfigured()) {
+        try { await db.refreshFromSheets(false); } catch (_) {}
+      }
     }
     const { target, imageDataUrl, caption, guestName, accountId } = req.body || {};
     if (!target || !String(target).trim()) {

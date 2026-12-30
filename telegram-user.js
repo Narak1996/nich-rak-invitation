@@ -140,6 +140,24 @@ function loadStore() {
   return normalizeStore(base);
 }
 
+async function hydrateFromSheet() {
+  if (!sheetsAdapter || typeof sheetsAdapter.isConfigured !== 'function' || !sheetsAdapter.isConfigured()) {
+    return;
+  }
+  try {
+    if (typeof sheetsAdapter.fetchTelegramAccountsFromSheet === 'function') {
+      const sheetData = await sheetsAdapter.fetchTelegramAccountsFromSheet();
+      if (sheetData && Array.isArray(sheetData.accounts) && sheetData.accounts.length > 0) {
+        const normalized = normalizeStore(sheetData);
+        memoryStore = normalized;
+        writeJsonSafe(TMP_SESSION_FILE, normalized);
+        writeJsonSafe(LOCAL_SESSION_FILE, normalized);
+        return;
+      }
+    }
+  } catch (_) {}
+}
+
 async function saveStore(store) {
   const next = {
     accounts: store.accounts || [],
@@ -150,7 +168,6 @@ async function saveStore(store) {
   writeJsonSafe(TMP_SESSION_FILE, next);
   writeJsonSafe(LOCAL_SESSION_FILE, next);
 
-  // Persist into weddingData.telegram.userSessionsJson -> syncs directly to Google Sheets "Telegram" tab!
   let weddingObj = null;
   if (dbAdapter && typeof dbAdapter.getWedding === 'function' && typeof dbAdapter.saveWedding === 'function') {
     try {
@@ -167,15 +184,26 @@ async function saveStore(store) {
   }
 
   if (sheetsAdapter && typeof sheetsAdapter.isConfigured === 'function' && sheetsAdapter.isConfigured()) {
-    try {
-      const toSync = weddingObj || (await sheetsAdapter.fetchWeddingFromSheet()) || {};
-      toSync.telegram = {
-        ...(toSync.telegram || {}),
-        userSessionsJson: JSON.stringify(next)
-      };
-      await sheetsAdapter.saveWeddingToSheet(toSync);
-    } catch (err) {
-      console.warn('[TG-User] Could not sync session to Google Sheets:', err.message);
+    // 1. Save to dedicated TelegramAccounts tab (clean table rows: ID, Label, API ID, API Hash, Phone, Username, Session, Active)
+    let dedicatedSaved = false;
+    if (typeof sheetsAdapter.saveTelegramAccountsToSheet === 'function') {
+      try {
+        const r = await sheetsAdapter.saveTelegramAccountsToSheet(next);
+        if (r && r.success) dedicatedSaved = true;
+      } catch (_) {}
+    }
+    // 2. Fallback backup to Telegram tab if Apps Script hasn't been re-deployed with TelegramAccounts yet
+    if (!dedicatedSaved) {
+      try {
+        const toSync = weddingObj || (await sheetsAdapter.fetchWeddingFromSheet()) || {};
+        toSync.telegram = {
+          ...(toSync.telegram || {}),
+          userSessionsJson: JSON.stringify(next)
+        };
+        await sheetsAdapter.saveWeddingToSheet(toSync);
+      } catch (err) {
+        console.warn('[TG-User] Could not sync session to Google Sheets:', err.message);
+      }
     }
   }
   return next;
@@ -632,6 +660,7 @@ async function sendPhotoDirect({ target, imageBuffer, caption = '', filename = '
 
 module.exports = {
   attachDB,
+  hydrateFromSheet,
   getStatus,
   setActiveAccount,
   saveCredentials,
