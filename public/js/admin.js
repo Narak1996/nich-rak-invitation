@@ -1806,6 +1806,11 @@ function renderUsers(users, isSuperAdmin) {
   try {
     if (!isSuperAdmin) {
       if (currentUser) {
+        const linkedAcc = (tgUserLoginFlow.accounts || []).find(a => a.connected && a.ownerUserId === currentUser.id);
+        const tgBadge = linkedAcc
+          ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">🟢 ${escapeHTML(linkedAcc.username ? '@' + linkedAcc.username : (linkedAcc.phone || linkedAcc.label))}</span>`
+          : '<span class="text-[11px] text-gray-400">⚪ មិនទាន់ភ្ជាប់</span>';
+        const safeSelfName = escapeHTML(currentUser.displayName || currentUser.username || '').replace(/'/g, "\\'");
         const tr = document.createElement('tr');
         tr.innerHTML = `
           <td class="p-3">
@@ -1820,16 +1825,22 @@ function renderUsers(users, isSuperAdmin) {
           <td class="p-3">
             <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 text-blue-800 uppercase">${escapeHTML(currentUser.role)}</span>
           </td>
-          <td class="p-3 text-[#7A6F68]">-</td>
+          <td class="p-3">${tgBadge}</td>
           <td class="p-3 text-[#7A6F68]">បច្ចុប្បន្ន (Active Now)</td>
           <td class="p-3 text-right">
-            <button onclick="openChangePasswordModal('${currentUser.id}', true)" class="px-2.5 py-1 text-xs font-semibold text-amber-700 bg-amber-50 hover:bg-amber-100 rounded-lg border border-amber-200 transition cursor-pointer">
-              🔑 ប្តូរពាក្យសម្ងាត់
-            </button>
+            <div class="flex items-center justify-end gap-1.5">
+              <button type="button" onclick="connectTelegramForUser('${currentUser.id}', '${safeSelfName}')" class="px-2.5 py-1 text-xs font-semibold text-sky-700 bg-sky-50 hover:bg-sky-100 rounded-lg border border-sky-200 transition cursor-pointer">
+                📱 ភ្ជាប់ Telegram
+              </button>
+              <button onclick="openChangePasswordModal('${currentUser.id}', true)" class="px-2.5 py-1 text-xs font-semibold text-amber-700 bg-amber-50 hover:bg-amber-100 rounded-lg border border-amber-200 transition cursor-pointer">
+                🔑 ប្តូរពាក្យសម្ងាត់
+              </button>
+            </div>
           </td>
         `;
         tbody.appendChild(tr);
       }
+      populateTelegramOwnerUserSelect([currentUser].filter(Boolean));
       return;
     }
 
@@ -1838,13 +1849,20 @@ function renderUsers(users, isSuperAdmin) {
       return;
     }
 
+    populateTelegramOwnerUserSelect(users);
+
     users.forEach(u => {
       const isMe = currentUser && currentUser.id === u.id;
       const roleBadge = u.role === 'superadmin' 
         ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-purple-100 text-purple-800">👑 Super Admin</span>'
         : '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 text-blue-800">✏️ Editor</span>';
 
-      const createdStr = u.createdAt ? new Date(u.createdAt).toLocaleDateString('km-KH', { year: 'numeric', month: 'short', day: 'numeric' }) : '-';
+      const linkedAcc = (tgUserLoginFlow.accounts || []).find(a => a.connected && a.ownerUserId === u.id);
+      const tgBadge = linkedAcc
+        ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">🟢 ${escapeHTML(linkedAcc.username ? '@' + linkedAcc.username : (linkedAcc.phone || linkedAcc.label))}</span>`
+        : '<span class="text-[11px] text-gray-400">⚪ មិនទាន់ភ្ជាប់</span>';
+      const safeUserName = escapeHTML(u.displayName || u.username || '').replace(/'/g, "\\'");
+
       const lastLoginStr = u.lastLogin ? new Date(u.lastLogin).toLocaleString('km-KH', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : 'មិនទាន់ចូល (Never)';
 
       const tr = document.createElement('tr');
@@ -1865,10 +1883,13 @@ function renderUsers(users, isSuperAdmin) {
           </div>
         </td>
         <td class="p-3">${roleBadge}</td>
-        <td class="p-3 text-[#7A6F68]">${createdStr}</td>
+        <td class="p-3">${tgBadge}</td>
         <td class="p-3 text-[#7A6F68]">${lastLoginStr}</td>
         <td class="p-3 text-right">
           <div class="flex items-center justify-end gap-1.5">
+            <button type="button" onclick="connectTelegramForUser('${u.id}', '${safeUserName}')" class="px-2.5 py-1 text-xs font-semibold text-sky-700 bg-sky-50 hover:bg-sky-100 rounded-lg border border-sky-200 transition cursor-pointer" title="ភ្ជាប់គណនី Telegram ផ្ទាល់ខ្លួន">
+              📱 ភ្ជាប់ Telegram
+            </button>
             <button onclick="openChangePasswordModal('${u.id}', ${isMe})" class="px-2.5 py-1 text-xs font-semibold text-amber-700 bg-amber-50 hover:bg-amber-100 rounded-lg border border-amber-200 transition cursor-pointer" title="ប្តូរពាក្យសម្ងាត់">
               🔑 ប្តូរពាក្យសម្ងាត់
             </button>
@@ -3046,12 +3067,42 @@ function getSelectedTelegramAccountId() {
 window.openTelegramAccountsSettings = function() {
   const modal = document.getElementById('modal-tg-card');
   if (modal) modal.classList.remove('active');
-  const dbTab = document.querySelector('[data-target="tab-database"]');
-  if (dbTab) dbTab.click();
+  const usersTab = document.querySelector('[data-target="tab-users"]');
+  if (usersTab) usersTab.click();
   setTimeout(() => {
     const card = document.getElementById('tg-personal-accounts-card');
     if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }, 150);
+  }, 180);
+};
+
+function populateTelegramOwnerUserSelect(users) {
+  const sel = document.getElementById('tg-user-owner-select');
+  if (!sel || !Array.isArray(users)) return;
+  const prev = sel.value;
+  sel.innerHTML = '<option value="">-- ជ្រើសរើស User (ឬទុកទទេ) --</option>';
+  users.forEach(u => {
+    if (!u || !u.id) return;
+    const opt = document.createElement('option');
+    opt.value = u.id;
+    opt.textContent = `${u.displayName || u.username} (@${u.username})`;
+    if (prev && prev === u.id) opt.selected = true;
+    sel.appendChild(opt);
+  });
+}
+
+window.connectTelegramForUser = function(userId, displayName) {
+  const ownerSel = document.getElementById('tg-user-owner-select');
+  const labelEl = document.getElementById('tg-user-label');
+  const phoneEl = document.getElementById('tg-user-phone');
+  if (ownerSel) ownerSel.value = userId || '';
+  if (labelEl) labelEl.value = displayName || '';
+  const existing = (tgUserLoginFlow.accounts || []).find(a => a.ownerUserId === userId);
+  tgUserLoginFlow.accountId = existing ? existing.id : '';
+  if (phoneEl) phoneEl.value = existing ? (existing.phone || '') : '';
+  setTgUserInlineMsg(`📱 កំពុងរៀបចំភ្ជាប់ Telegram ជាមួយ User៖ ${displayName || userId}`, 'info');
+  const card = document.getElementById('tg-personal-accounts-card');
+  if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (phoneEl) setTimeout(() => phoneEl.focus(), 250);
 };
 
 window.loadTelegramUserStatus = async function() {
@@ -3109,6 +3160,10 @@ window.loadTelegramUserStatus = async function() {
     }
 
     if (connectedAccounts.length > 0) {
+      // If currently logged-in Admin User has their own linked Telegram account, default to it in TG Card modal!
+      const myLinkedAcc = currentUser ? connectedAccounts.find(a => a.ownerUserId === currentUser.id) : null;
+      const defaultSelectedId = (myLinkedAcc && myLinkedAcc.id) || tgUserLoginFlow.activeAccountId;
+
       if (selectEl) {
         selectEl.innerHTML = '';
         connectedAccounts.forEach((acc, i) => {
@@ -3117,7 +3172,7 @@ window.loadTelegramUserStatus = async function() {
           const handle = acc.username ? `@${acc.username}` : (acc.phone || '');
           const namePart = acc.label || acc.firstName || `Account ${i + 1}`;
           opt.textContent = handle && !namePart.includes(handle) ? `👤 ${namePart} (${handle})` : `👤 ${namePart}`;
-          if (acc.id === tgUserLoginFlow.activeAccountId) opt.selected = true;
+          if (acc.id === defaultSelectedId) opt.selected = true;
           selectEl.appendChild(opt);
         });
       }
@@ -3199,6 +3254,7 @@ window.toggleTelegramUserLoginPanel = function(forceShow = null) {
 };
 
 window.saveTelegramUserConfig = async function() {
+  const ownerUserId = (document.getElementById('tg-user-owner-select')?.value || '').trim();
   const label = (document.getElementById('tg-user-label')?.value || '').trim();
   const apiId = (document.getElementById('tg-user-api-id')?.value || '').trim();
   const apiHash = (document.getElementById('tg-user-api-hash')?.value || '').trim();
@@ -3216,7 +3272,7 @@ window.saveTelegramUserConfig = async function() {
     const res = await fetch('/api/telegram-user/save-config', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ accountId: tgUserLoginFlow.accountId || undefined, label, apiId, apiHash, phone })
+      body: JSON.stringify({ accountId: tgUserLoginFlow.accountId || undefined, ownerUserId: ownerUserId || undefined, label, apiId, apiHash, phone })
     });
     const data = await res.json();
     if (res.ok && data.success) {
@@ -3285,6 +3341,7 @@ window.testSendTelegramSelf = async function() {
 };
 
 window.startTelegramUserLogin = async function() {
+  const ownerUserId = (document.getElementById('tg-user-owner-select')?.value || '').trim();
   const label = (document.getElementById('tg-user-label')?.value || '').trim();
   const apiId = (document.getElementById('tg-user-api-id')?.value || '').trim();
   const apiHash = (document.getElementById('tg-user-api-hash')?.value || '').trim();
@@ -3302,7 +3359,7 @@ window.startTelegramUserLogin = async function() {
     const res = await fetch('/api/telegram-user/start-login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ accountId: tgUserLoginFlow.accountId || undefined, label, apiId, apiHash, phone })
+      body: JSON.stringify({ accountId: tgUserLoginFlow.accountId || undefined, ownerUserId: ownerUserId || undefined, label, apiId, apiHash, phone })
     });
     const data = await res.json();
     if (res.ok && data.success) {
@@ -3327,6 +3384,7 @@ window.startTelegramUserLogin = async function() {
 };
 
 window.completeTelegramUserLogin = async function() {
+  const ownerUserId = (document.getElementById('tg-user-owner-select')?.value || '').trim();
   const label = (document.getElementById('tg-user-label')?.value || '').trim();
   const apiId = (document.getElementById('tg-user-api-id')?.value || '').trim();
   const apiHash = (document.getElementById('tg-user-api-hash')?.value || '').trim();
@@ -3346,6 +3404,7 @@ window.completeTelegramUserLogin = async function() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         accountId: tgUserLoginFlow.accountId || undefined,
+        ownerUserId: ownerUserId || undefined,
         label,
         apiId,
         apiHash,
@@ -3358,7 +3417,7 @@ window.completeTelegramUserLogin = async function() {
     });
     const data = await res.json();
     if (res.ok && data.success) {
-      setTgUserInlineMsg('🎉 ភ្ជាប់គណនី Telegram ជោគជ័យ! អ្នកអាចបន្ថែមគណនីទី២ ឬទៅបញ្ជីភ្ញៀវដើម្បីផ្ញើធៀបបានហើយ។', 'success');
+      setTgUserInlineMsg('🎉 ភ្ជាប់គណនី Telegram ជោគជ័យ! អ្នកអាចភ្ជាប់គណនីទី២ ឬទៅបញ្ជីភ្ញៀវដើម្បីផ្ញើធៀបបានហើយ។', 'success');
       showToast(`🎉 ភ្ជាប់គណនី Telegram (${data.user?.username ? '@' + data.user.username : phone}) ជោគជ័យ!`);
       tgUserLoginFlow.accountId = '';
       tgUserLoginFlow.phoneCodeHash = '';
@@ -3370,6 +3429,7 @@ window.completeTelegramUserLogin = async function() {
       const otpStep = document.getElementById('tg-user-otp-step');
       if (otpStep) otpStep.classList.add('hidden');
       await window.loadTelegramUserStatus();
+      if (typeof loadUsers === 'function') loadUsers();
     } else if (data.needPassword) {
       if (data.tempSession) tgUserLoginFlow.tempSession = data.tempSession;
       const pwdEl = document.getElementById('tg-user-2fa-pwd');
@@ -3903,7 +3963,7 @@ function initTabs() {
         loadGuestResponses();
       }
       if (target === 'tab-users') {
-        loadUsers();
+        loadTelegramUserStatus().then(() => loadUsers());
       }
       if (target === 'tab-wishes') {
         loadWishes();

@@ -2077,8 +2077,8 @@ app.post('/api/telegram-user/select-account', requireAdmin, async (req, res) => 
 
 app.post('/api/telegram-user/save-config', requireAdmin, async (req, res) => {
   try {
-    const { accountId, label, apiId, apiHash, phone, stringSession } = req.body || {};
-    const result = await telegramUser.saveCredentials({ accountId, label, apiId, apiHash, phone, stringSession });
+    const { accountId, ownerUserId, label, apiId, apiHash, phone, stringSession } = req.body || {};
+    const result = await telegramUser.saveCredentials({ accountId, ownerUserId, label, apiId, apiHash, phone, stringSession });
     res.status(result.success ? 200 : 400).json(result);
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
@@ -2087,8 +2087,8 @@ app.post('/api/telegram-user/save-config', requireAdmin, async (req, res) => {
 
 app.post('/api/telegram-user/start-login', requireAdmin, async (req, res) => {
   try {
-    const { accountId, label, apiId, apiHash, phone } = req.body || {};
-    const result = await telegramUser.startLogin({ accountId, label, apiId, apiHash, phone });
+    const { accountId, ownerUserId, label, apiId, apiHash, phone } = req.body || {};
+    const result = await telegramUser.startLogin({ accountId, ownerUserId, label, apiId, apiHash, phone });
     res.status(result.success ? 200 : 400).json(result);
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
@@ -2097,8 +2097,8 @@ app.post('/api/telegram-user/start-login', requireAdmin, async (req, res) => {
 
 app.post('/api/telegram-user/complete-login', requireAdmin, async (req, res) => {
   try {
-    const { accountId, label, apiId, apiHash, phone, phoneCodeHash, code, password, tempSession } = req.body || {};
-    const result = await telegramUser.completeLogin({ accountId, label, apiId, apiHash, phone, phoneCodeHash, code, password, tempSession });
+    const { accountId, ownerUserId, label, apiId, apiHash, phone, phoneCodeHash, code, password, tempSession } = req.body || {};
+    const result = await telegramUser.completeLogin({ accountId, ownerUserId, label, apiId, apiHash, phone, phoneCodeHash, code, password, tempSession });
     res.status(result.success ? 200 : 400).json(result);
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });

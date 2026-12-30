@@ -990,12 +990,12 @@
     </section>
 
     <!-- ================= TAB 7: USER MANAGEMENT & SECURITY ================= -->
-    <section id="tab-users" class="tab-content hidden">
+    <section id="tab-users" class="tab-content hidden space-y-6">
       <div class="bg-white p-6 rounded-3xl border border-[#E5D5BC] shadow-xs">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
           <div>
-            <h2 class="font-khmer-title text-lg text-[#4E3227]">គ្រប់គ្រងអ្នកប្រើប្រាស់ & សុវត្ថិភាព (User Management)</h2>
-            <p class="text-xs text-[#7A6F68]">គ្រប់គ្រងគណនី Admin, ប្តូរពាក្យសម្ងាត់ និងកំណត់សិទ្ធិ (Role-Based Access)</p>
+            <h2 class="font-khmer-title text-lg text-[#4E3227]">គ្រប់គ្រងអ្នកប្រើប្រាស់ & ភ្ជាប់ Telegram (Users & Telegram)</h2>
+            <p class="text-xs text-[#7A6F68]">បង្កើតគណនី Admin ហើយភ្ជាប់គណនី Telegram ផ្ទាល់ខ្លួនរបស់អ្នកប្រើប្រាស់នីមួយៗ (អាចភ្ជាប់ ២+ គណនី)</p>
           </div>
           <div class="flex items-center gap-2">
             <button type="button" onclick="loadUsers()" class="px-3 py-2 bg-[#FAF7F2] hover:bg-[#E5D5BC]/50 text-[#4E3227] border border-[#E5D5BC] text-xs font-bold rounded-xl transition flex items-center gap-1.5 cursor-pointer" title="ផ្ទុកបញ្ជីឡើងវិញ (Refresh)">
@@ -1014,7 +1014,7 @@
               <tr>
                 <th class="p-3">គណនី / ឈ្មោះ (User & Name)</th>
                 <th class="p-3">តួនាទី (Role)</th>
-                <th class="p-3">ថ្ងៃបង្កើត (Created Date)</th>
+                <th class="p-3">Telegram ផ្ទាល់ខ្លួន</th>
                 <th class="p-3">ចូលចុងក្រោយ (Last Login)</th>
                 <th class="p-3 text-right">សកម្មភាព (Actions)</th>
               </tr>
@@ -1033,6 +1033,74 @@
               </tr>
             </tbody>
           </table>
+        </div>
+      </div>
+
+      <!-- ================= PERSONAL TELEGRAM ACCOUNTS (LINKED TO ADMIN USERS) ================= -->
+      <div id="tg-personal-accounts-card" class="p-6 rounded-3xl border border-[#C5A059]/60 bg-gradient-to-br from-[#FAF7F2] via-white to-[#FAF6ED]/50 shadow-xs space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#E5D5BC]">
+          <div class="flex items-start sm:items-center gap-3 min-w-0 flex-1">
+            <div class="w-11 h-11 rounded-2xl bg-[#8B241A] text-white flex items-center justify-center text-xl shadow-xs shrink-0">
+              📱
+            </div>
+            <div class="min-w-0">
+              <h3 class="font-khmer-title text-base font-bold text-[#4E3227]">ភ្ជាប់គណនី Telegram ផ្ទាល់ខ្លួនជាមួយ User (Connect Telegram to User)</h3>
+              <p class="text-xs text-[#7A6F68]">ជ្រើសរើស User ខាងលើ ឬចុច «📱 ភ្ជាប់ Telegram» លើ User នីមួយៗ ដើម្បីភ្ជាប់គណនី Telegram (អាចភ្ជាប់ ២+ គណនី និងរក្សាទុកក្នុង Google Sheet Tab <code>TelegramAccounts</code>)</p>
+            </div>
+          </div>
+          <span id="tg-user-status-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap">⚪ កំពុងពិនិត្យ...</span>
+        </div>
+
+        <!-- Connected Accounts List -->
+        <div id="tg-accounts-manage-list" class="space-y-2"></div>
+
+        <!-- Add / Connect New Personal Telegram Account Form -->
+        <div id="tg-user-login-panel" class="p-4 rounded-2xl bg-white border border-[#E5D5BC] space-y-3 text-xs">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <h4 class="font-bold text-[#4E3227]">➕ ភ្ជាប់គណនី Telegram ជាមួយ User (Connect Telegram Account)</h4>
+            <a href="https://my.telegram.org/apps" target="_blank" rel="noopener" class="text-[11px] text-sky-600 underline font-semibold">យក API ID &amp; API Hash ពី my.telegram.org/apps ↗</a>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-bold text-[#4E3227] mb-1">ភ្ជាប់ជាមួយគណនី Admin User</label>
+              <select id="tg-user-owner-select" class="w-full px-3 py-2 text-xs rounded-xl border border-[#E5D5BC] bg-[#FAF7F2] focus:bg-white focus:outline-none">
+                <option value="">-- ជ្រើសរើស User (ឬទុកទទេ) --</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-[#4E3227] mb-1">ឈ្មោះសម្គាល់គណនី (Account Label)</label>
+              <input type="text" id="tg-user-label" placeholder="ឧ. គណនីកូនប្រុស ឬ គណនីកូនស្រី" class="w-full px-3 py-2 text-xs rounded-xl border border-[#E5D5BC] bg-[#FAF7F2] focus:bg-white focus:outline-none">
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <input type="text" id="tg-user-api-id" placeholder="API ID (ឧ. 12345678)" class="px-3 py-2 text-xs rounded-xl border border-[#E5D5BC] bg-[#FAF7F2] focus:bg-white focus:outline-none">
+            <input type="password" id="tg-user-api-hash" placeholder="API Hash" class="px-3 py-2 text-xs rounded-xl border border-[#E5D5BC] bg-[#FAF7F2] focus:bg-white focus:outline-none">
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <input type="text" id="tg-user-phone" placeholder="លេខទូរសព្ទ Telegram (+855...)" class="flex-1 min-w-[180px] px-3 py-2 text-xs rounded-xl border border-[#E5D5BC] bg-[#FAF7F2] focus:bg-white focus:outline-none">
+            <button type="button" id="btn-tg-save-cfg" onclick="saveTelegramUserConfig()" class="px-3.5 py-2 bg-[#4E3227] hover:bg-[#6E4939] text-white text-xs font-bold rounded-xl cursor-pointer whitespace-nowrap">
+              💾 រក្សាទុកការកំណត់
+            </button>
+            <button type="button" id="btn-tg-send-otp" onclick="startTelegramUserLogin()" class="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-xl cursor-pointer whitespace-nowrap">
+              📩 ផ្ញើ OTP
+            </button>
+          </div>
+
+          <!-- Step 2: OTP & 2FA Password -->
+          <div id="tg-user-otp-step" class="hidden space-y-2.5 pt-3 border-t border-[#E5D5BC]">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <input type="text" id="tg-user-otp-code" placeholder="បញ្ចូលកូដ OTP ពី Telegram" class="px-3 py-2 text-xs rounded-xl border border-sky-300 bg-sky-50/40 focus:bg-white focus:outline-none">
+              <input type="password" id="tg-user-2fa-pwd" placeholder="ពាក្យសម្ងាត់ 2FA (បើគណនីមាន Two-Step Verification)" class="px-3 py-2 text-xs rounded-xl border border-amber-300 bg-amber-50/40 focus:bg-white focus:outline-none">
+            </div>
+            <div class="flex justify-end gap-2">
+              <button type="button" id="btn-tg-verify-otp" onclick="completeTelegramUserLogin()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl cursor-pointer whitespace-nowrap">
+                ✓ បញ្ជាក់ &amp; ភ្ជាប់គណនី
+              </button>
+            </div>
+          </div>
+
+          <!-- Inline Status / Error Feedback -->
+          <p id="tg-user-inline-msg" class="hidden text-xs font-semibold leading-snug px-3 py-2 rounded-xl"></p>
         </div>
       </div>
     </section>
@@ -1192,63 +1260,6 @@
           </p>
         </div>
 
-
-        <!-- ================= PERSONAL TELEGRAM ACCOUNTS (DIRECT SEND) CARD ================= -->
-        <div id="tg-personal-accounts-card" class="mb-6 p-6 rounded-3xl border border-[#C5A059]/60 bg-gradient-to-br from-[#FAF7F2] via-white to-[#FAF6ED]/50 shadow-xs space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#E5D5BC]">
-            <div class="flex items-start sm:items-center gap-3 min-w-0 flex-1">
-              <div class="w-11 h-11 rounded-2xl bg-[#8B241A] text-white flex items-center justify-center text-xl shadow-xs shrink-0">
-                📱
-              </div>
-              <div class="min-w-0">
-                <h3 class="font-khmer-title text-base font-bold text-[#4E3227]">គណនី Telegram ផ្ទាល់ខ្លួនសម្រាប់ផ្ញើធៀបផ្ទាល់ (Personal Telegram Accounts)</h3>
-                <p class="text-xs text-[#7A6F68]">ភ្ជាប់គណនី Telegram ១ ឬ ២+ (ឧ. គណនីកូនប្រុស &amp; កូនស្រី) ដើម្បីផ្ញើកាត QR + សារផ្ទាល់ទៅ @username របស់ភ្ញៀវ (រក្សាទុកស្វ័យប្រវត្តិក្នុង Google Sheet)</p>
-              </div>
-            </div>
-            <span id="tg-user-status-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap">⚪ កំពុងពិនិត្យ...</span>
-          </div>
-
-          <!-- Connected Accounts List -->
-          <div id="tg-accounts-manage-list" class="space-y-2"></div>
-
-          <!-- Add / Connect New Personal Telegram Account Form -->
-          <div id="tg-user-login-panel" class="p-4 rounded-2xl bg-white border border-[#E5D5BC] space-y-3 text-xs">
-            <div class="flex items-center justify-between gap-2 flex-wrap">
-              <h4 class="font-bold text-[#4E3227]">➕ ភ្ជាប់គណនី Telegram ថ្មី (Connect Account)</h4>
-              <a href="https://my.telegram.org/apps" target="_blank" rel="noopener" class="text-[11px] text-sky-600 underline font-semibold">យក API ID &amp; API Hash ពី my.telegram.org/apps ↗</a>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              <input type="text" id="tg-user-label" placeholder="ឈ្មោះសម្គាល់ (ឧ. គណនីកូនប្រុស)" class="px-3 py-2 text-xs rounded-xl border border-[#E5D5BC] bg-[#FAF7F2] focus:bg-white focus:outline-none">
-              <input type="text" id="tg-user-api-id" placeholder="API ID (ឧ. 12345678)" class="px-3 py-2 text-xs rounded-xl border border-[#E5D5BC] bg-[#FAF7F2] focus:bg-white focus:outline-none">
-              <input type="password" id="tg-user-api-hash" placeholder="API Hash" class="px-3 py-2 text-xs rounded-xl border border-[#E5D5BC] bg-[#FAF7F2] focus:bg-white focus:outline-none">
-            </div>
-            <div class="flex flex-wrap gap-2">
-              <input type="text" id="tg-user-phone" placeholder="លេខទូរសព្ទ Telegram (+855...)" class="flex-1 min-w-[180px] px-3 py-2 text-xs rounded-xl border border-[#E5D5BC] bg-[#FAF7F2] focus:bg-white focus:outline-none">
-              <button type="button" id="btn-tg-save-cfg" onclick="saveTelegramUserConfig()" class="px-3.5 py-2 bg-[#4E3227] hover:bg-[#6E4939] text-white text-xs font-bold rounded-xl cursor-pointer whitespace-nowrap">
-                💾 រក្សាទុកការកំណត់
-              </button>
-              <button type="button" id="btn-tg-send-otp" onclick="startTelegramUserLogin()" class="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-xl cursor-pointer whitespace-nowrap">
-                📩 ផ្ញើ OTP
-              </button>
-            </div>
-
-            <!-- Step 2: OTP & 2FA Password -->
-            <div id="tg-user-otp-step" class="hidden space-y-2.5 pt-3 border-t border-[#E5D5BC]">
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <input type="text" id="tg-user-otp-code" placeholder="បញ្ចូលកូដ OTP ពី Telegram" class="px-3 py-2 text-xs rounded-xl border border-sky-300 bg-sky-50/40 focus:bg-white focus:outline-none">
-                <input type="password" id="tg-user-2fa-pwd" placeholder="ពាក្យសម្ងាត់ 2FA (បើគណនីមាន Two-Step Verification)" class="px-3 py-2 text-xs rounded-xl border border-amber-300 bg-amber-50/40 focus:bg-white focus:outline-none">
-              </div>
-              <div class="flex justify-end gap-2">
-                <button type="button" id="btn-tg-verify-otp" onclick="completeTelegramUserLogin()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl cursor-pointer whitespace-nowrap">
-                  ✓ បញ្ជាក់ &amp; ភ្ជាប់គណនី
-                </button>
-              </div>
-            </div>
-
-            <!-- Inline Status / Error Feedback -->
-            <p id="tg-user-inline-msg" class="hidden text-xs font-semibold leading-snug px-3 py-2 rounded-xl"></p>
-          </div>
-        </div>
 
         <!-- ================= TELEGRAM LIVE NOTIFICATIONS CARD ================= -->
         <div class="mb-6 p-6 rounded-3xl border border-sky-200 bg-gradient-to-br from-sky-50/70 via-white to-sky-50/30 shadow-xs">
@@ -1812,6 +1823,6 @@
   <div id="toast-notice" class="toast-notice"></div>
 
   <!-- Admin JS Script -->
-  <script src="/js/admin.js?v=20261230_tg_config_tab_v18" defer></script>
+  <script src="/js/admin.js?v=20261230_tg_user_link_v19" defer></script>
 </body>
 </html>

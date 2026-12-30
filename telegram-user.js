@@ -226,6 +226,7 @@ function getStatus() {
   const store = loadStore();
   const safeAccounts = store.accounts.map((a, idx) => ({
     id: a.id,
+    ownerUserId: a.ownerUserId || '',
     label: a.label || (a.username ? `@${a.username}` : (a.firstName || a.phone || `Account ${idx + 1}`)),
     apiId: a.apiId || '',
     hasApiHash: Boolean(a.apiHash),
@@ -265,10 +266,14 @@ async function setActiveAccount(accountId) {
 async function upsertAccount(updates) {
   const store = loadStore();
   const cleanPhone = updates.phone ? String(updates.phone).trim().replace(/\s+/g, '') : '';
+  const cleanOwner = updates.ownerUserId ? String(updates.ownerUserId).trim() : '';
   let target = null;
 
   if (updates.accountId) {
     target = store.accounts.find(a => a.id === updates.accountId);
+  }
+  if (!target && cleanOwner) {
+    target = store.accounts.find(a => a.ownerUserId && String(a.ownerUserId) === cleanOwner);
   }
   if (!target && cleanPhone) {
     target = store.accounts.find(a => a.phone && a.phone.replace(/^\+/, '') === cleanPhone.replace(/^\+/, ''));
@@ -277,6 +282,7 @@ async function upsertAccount(updates) {
   if (!target) {
     target = {
       id: updates.accountId || ('acc-' + Date.now()),
+      ownerUserId: cleanOwner,
       label: '',
       apiId: 0,
       apiHash: '',
@@ -286,6 +292,10 @@ async function upsertAccount(updates) {
       stringSession: ''
     };
     store.accounts.push(target);
+  }
+
+  if (cleanOwner) {
+    target.ownerUserId = cleanOwner;
   }
 
   if (updates.label !== undefined && String(updates.label).trim()) {
@@ -315,8 +325,8 @@ async function upsertAccount(updates) {
   return target;
 }
 
-async function saveCredentials({ accountId, label, apiId, apiHash, phone, stringSession }) {
-  const saved = await upsertAccount({ accountId, label, apiId, apiHash, phone, stringSession });
+async function saveCredentials({ accountId, ownerUserId, label, apiId, apiHash, phone, stringSession }) {
+  const saved = await upsertAccount({ accountId, ownerUserId, label, apiId, apiHash, phone, stringSession });
 
   if (saved.apiId && saved.apiHash && saved.stringSession && stringSession) {
     const client = createClient(saved.stringSession, saved.apiId, saved.apiHash);
@@ -379,7 +389,7 @@ function cleanTarget(raw) {
 }
 
 // Step 1 of Personal Telegram Login: Send OTP code to phone
-async function startLogin({ accountId, label, apiId, apiHash, phone }) {
+async function startLogin({ accountId, ownerUserId, label, apiId, apiHash, phone }) {
   const store = loadStore();
   const existing = accountId ? findAccount(store, accountId) : null;
   const fallback = findAccount(store, null);
@@ -403,6 +413,7 @@ async function startLogin({ accountId, label, apiId, apiHash, phone }) {
     const tempSession = client.session.save();
     const acc = await upsertAccount({
       accountId: accountId || undefined,
+      ownerUserId: ownerUserId || undefined,
       label: label || undefined,
       apiId: finalApiId,
       apiHash: finalApiHash,
@@ -451,7 +462,7 @@ function takePendingClient(key) {
 }
 
 // Step 2 of Personal Telegram Login: Verify OTP (and optional 2FA password)
-async function completeLogin({ accountId, label, apiId, apiHash, phone, phoneCodeHash, code, password, tempSession }) {
+async function completeLogin({ accountId, ownerUserId, label, apiId, apiHash, phone, phoneCodeHash, code, password, tempSession }) {
   const store = loadStore();
   const existing = accountId ? findAccount(store, accountId) : findAccount(store, null);
   const finalApiId = Number(apiId || (existing && existing.apiId) || 0);
@@ -525,6 +536,7 @@ async function completeLogin({ accountId, label, apiId, apiHash, phone, phoneCod
     const finalSession = client.session.save();
     const acc = await upsertAccount({
       accountId: accountId || undefined,
+      ownerUserId: ownerUserId || undefined,
       label: label || (me && me.firstName) || undefined,
       apiId: finalApiId,
       apiHash: finalApiHash,

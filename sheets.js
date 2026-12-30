@@ -1034,7 +1034,7 @@ const KV_HEADERS = ['Key', 'Label', 'Value', 'Type', 'Updated At'];
 const HEADERS = {
   GUESTS: ['ID', 'Name (KH)', 'Name (EN)', 'Slug', 'Side', 'Category', 'Phone', 'Pax Allowed', 'Status', 'Attendees', 'Wishes', 'Updated At', 'Telegram Username'],
   GUEST_RESPONSES: ['ID', 'Guest ID', 'Guest Name (KH)', 'Guest Name (EN)', 'Side', 'Status', 'Status Label', 'Attendees', 'Responded At'],
-  TELEGRAM_ACCOUNTS: ['ID', 'Label', 'API ID', 'API Hash', 'Phone', 'Username', 'First Name', 'Session', 'Active', 'Updated At'],
+  TELEGRAM_ACCOUNTS: ['ID', 'Label', 'API ID', 'API Hash', 'Phone', 'Username', 'First Name', 'Session', 'Active', 'Updated At', 'Owner User ID'],
   WISHES: ['ID', 'Guest Name', 'Relationship', 'Message', 'Status', 'Created At'],
   USERS: ['ID', 'Username', 'Display Name', 'Role', 'Password Hash', 'Salt', 'Created At', 'Last Login'],
   THEME: KV_HEADERS,
@@ -1651,7 +1651,8 @@ function getAllTelegramAccounts() {
       phone: String(r[4] || ''),
       username: String(r[5] || ''),
       firstName: String(r[6] || ''),
-      stringSession: String(r[7] || '')
+      stringSession: String(r[7] || ''),
+      ownerUserId: String(r[10] || '')
     };
   });
   return { accounts, activeAccountId };
@@ -1675,7 +1676,8 @@ function saveAllTelegramAccounts(accounts, activeAccountId) {
       a.firstName || '',
       a.stringSession || '',
       String(a.id === activeAccountId),
-      now
+      now,
+      a.ownerUserId || ''
     ]);
     sheet.getRange(2, 1, rows.length, HEADERS.TELEGRAM_ACCOUNTS.length).setValues(rows);
   }
@@ -1854,7 +1856,8 @@ function getAllTelegramAccounts() {
       phone: String(r[4] || ''),
       username: String(r[5] || ''),
       firstName: String(r[6] || ''),
-      stringSession: String(r[7] || '')
+      stringSession: String(r[7] || ''),
+      ownerUserId: String(r[10] || '')
     };
   });
   return { accounts, activeAccountId };
@@ -1878,7 +1881,8 @@ function saveAllTelegramAccounts(accounts, activeAccountId) {
       a.firstName || '',
       a.stringSession || '',
       String(a.id === activeAccountId),
-      now
+      now,
+      a.ownerUserId || ''
     ]);
     sheet.getRange(2, 1, rows.length, HEADERS.TELEGRAM_ACCOUNTS.length).setValues(rows);
   }
