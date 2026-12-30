@@ -3334,6 +3334,200 @@ window.sendTelegramCardBoth = async function() {
 
 window.shareTelegramCard = window.sendTelegramCardBoth;
 
+// ================= GUEST RESPONSES TAB & REPORT =================
+let guestResponsesList = [];
+
+window.loadGuestResponses = async function(sync = false) {
+  const tbody = document.getElementById('responses-table-body');
+  if (tbody) {
+    tbody.innerHTML = '<tr><td colspan="7" class="p-8 text-center text-[#7A6F68]">កំពុងផ្ទុករបាយការណ៍ការឆ្លើយតប...</td></tr>';
+  }
+  try {
+    const url = sync ? `/api/responses?sync=true&_t=${Date.now()}` : `/api/responses?_t=${Date.now()}`;
+    const res = await fetch(url, { cache: 'no-store' });
+    const data = await res.json();
+    guestResponsesList = Array.isArray(data.responses) ? data.responses : [];
+    const s = data.summary || {};
+
+    const setEl = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
+    setEl('resp-stat-total', s.total || 0);
+    setEl('resp-stat-sides', `ខាងប្រុស ${s.groomCount || 0} • ខាងស្រី ${s.brideCount || 0}`);
+    setEl('resp-stat-confirmed', s.confirmed || 0);
+    setEl('resp-stat-confirmed-pax', `${s.confirmedPax || 0} នាក់`);
+    setEl('resp-stat-pp', s.phnomPenh || 0);
+    setEl('resp-stat-pp-pax', `${s.phnomPenhPax || 0} នាក់`);
+    setEl('resp-stat-declined', s.declined || 0);
+    setEl('resp-stat-total-pax', `ភ្ញៀវចូលរួមសរុប៖ ${s.totalPax || 0} នាក់`);
+
+    window.renderGuestResponses();
+  } catch (err) {
+    console.error('Failed to load guest responses:', err);
+    if (tbody) {
+      tbody.innerHTML = '<tr><td colspan="7" class="p-6 text-center text-rose-600">មិនអាចផ្ទុករបាយការណ៍បានទេ</td></tr>';
+    }
+  }
+};
+
+function getFilteredGuestResponses() {
+  const q = (document.getElementById('resp-filter-search')?.value || '').trim().toLowerCase();
+  const st = document.getElementById('resp-filter-status')?.value || 'all';
+  const side = document.getElementById('resp-filter-side')?.value || 'all';
+
+  return guestResponsesList.filter(r => {
+    if (st !== 'all' && r.status !== st) return false;
+    if (side !== 'all' && (r.side || 'groom') !== side) return false;
+    if (q) {
+      const hay = `${r.name || ''} ${r.name_en || ''}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+window.renderGuestResponses = function() {
+  const tbody = document.getElementById('responses-table-body');
+  if (!tbody) return;
+  const rows = getFilteredGuestResponses();
+  if (rows.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="7" class="p-8 text-center text-[#7A6F68]">មិនទាន់មានការឆ្លើយតបពីភ្ញៀវនៅឡើយទេ</td></tr>';
+    return;
+  }
+
+  const badges = {
+    confirmed: '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-green-100 text-green-800">✓ ចូលរួម</span>',
+    phnom_penh: '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900">🎁 កាត់ចំណងដៃនៅភ្នំពេញ</span>',
+    declined: '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-red-100 text-red-800">✕ មិនបានចូលរួម</span>'
+  };
+
+  tbody.innerHTML = '';
+  rows.forEach((r, idx) => {
+    const tr = document.createElement('tr');
+    tr.className = 'hover:bg-gray-50/80 transition';
+    const timeStr = r.respondedAt ? new Date(r.respondedAt).toLocaleString('km-KH') : '—';
+    const safeId = String(r.guestId || r.id || '').replace(/'/g, "\\'");
+    tr.innerHTML = `
+      <td class="p-3 text-center text-[#7A6F68] font-mono">${idx + 1}</td>
+      <td class="p-3 font-bold text-[#4E3227]">${escapeHTML(r.name || '')}</td>
+      <td class="p-3">
+        <span class="px-2 py-0.5 rounded-md text-[11px] ${r.side === 'bride' ? 'bg-pink-50 text-pink-700' : 'bg-blue-50 text-blue-700'} font-medium">
+          ${r.side === 'bride' ? 'ខាងស្រី' : 'ខាងប្រុស'}
+        </span>
+      </td>
+      <td class="p-3">${badges[r.status] || escapeHTML(r.status || '')}</td>
+      <td class="p-3 text-center font-bold text-[#4E3227]">${r.status === 'declined' ? 0 : (r.attendees || 1)}</td>
+      <td class="p-3 text-[#7A6F68]">${escapeHTML(timeStr)}</td>
+      <td class="p-3 text-right">
+        <button type="button" onclick="deleteGuestResponse('${safeId}')" class="p-1 text-gray-400 hover:text-red-600 cursor-pointer" title="លុបការឆ្លើយតប">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+        </button>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+};
+
+window.deleteGuestResponse = async function(id) {
+  if (!id || !confirm('តើអ្នកចង់លុបការឆ្លើយតបនេះមែនទេ?')) return;
+  try {
+    const res = await fetch(`/api/responses/${encodeURIComponent(id)}`, { method: 'DELETE' });
+    if (res.ok) {
+      showToast('✓ បានលុបការឆ្លើយតបជោគជ័យ!');
+      await window.loadGuestResponses();
+      if (typeof loadGuests === 'function') loadGuests();
+    }
+  } catch (_) {
+    showToast('⚠️ មានបញ្ហាក្នុងការលុប', 'error');
+  }
+};
+
+window.exportGuestResponsesCSV = function() {
+  const rows = getFilteredGuestResponses();
+  if (rows.length === 0) {
+    showToast('មិនមានទិន្នន័យសម្រាប់ទាញយកទេ');
+    return;
+  }
+  const statusMap = {
+    confirmed: 'ចូលរួម',
+    phnom_penh: 'កាត់ចំណងដៃនៅភ្នំពេញ',
+    declined: 'មិនបានចូលរួម'
+  };
+  const header = ['No', 'Guest Name', 'Side', 'Response', 'Pax', 'Responded At'];
+  const csvLines = [header.join(',')];
+  rows.forEach((r, i) => {
+    const vals = [
+      i + 1,
+      r.name || '',
+      r.side === 'bride' ? 'ខាងស្រី' : 'ខាងប្រុស',
+      statusMap[r.status] || r.status || '',
+      r.status === 'declined' ? 0 : (r.attendees || 1),
+      r.respondedAt ? new Date(r.respondedAt).toLocaleString('km-KH') : ''
+    ].map(v => `"${String(v).replace(/"/g, '""')}"`);
+    csvLines.push(vals.join(','));
+  });
+  const blob = new Blob(['\uFEFF' + csvLines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `guest-response-report-${new Date().toISOString().slice(0, 10)}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  showToast('✓ បានទាញយករបាយការណ៍ CSV ជោគជ័យ!');
+};
+
+window.printGuestResponsesReport = function() {
+  const rows = getFilteredGuestResponses();
+  const statusMap = {
+    confirmed: '✓ ចូលរួម',
+    phnom_penh: '🎁 កាត់ចំណងដៃនៅភ្នំពេញ',
+    declined: '✕ មិនបានចូលរួម'
+  };
+  const confCount = rows.filter(r => r.status === 'confirmed').length;
+  const confPax = rows.filter(r => r.status === 'confirmed').reduce((s, r) => s + (parseInt(r.attendees, 10) || 0), 0);
+  const ppCount = rows.filter(r => r.status === 'phnom_penh').length;
+  const ppPax = rows.filter(r => r.status === 'phnom_penh').reduce((s, r) => s + (parseInt(r.attendees, 10) || 0), 0);
+  const decCount = rows.filter(r => r.status === 'declined').length;
+
+  const w = window.open('', '_blank', 'width=900,height=700');
+  if (!w) return;
+  const tableRows = rows.map((r, i) => `
+    <tr>
+      <td style="text-align:center">${i + 1}</td>
+      <td><strong>${escapeHTML(r.name || '')}</strong></td>
+      <td>${r.side === 'bride' ? 'ខាងស្រី' : 'ខាងប្រុស'}</td>
+      <td>${statusMap[r.status] || escapeHTML(r.status || '')}</td>
+      <td style="text-align:center">${r.status === 'declined' ? 0 : (r.attendees || 1)}</td>
+      <td>${r.respondedAt ? escapeHTML(new Date(r.respondedAt).toLocaleString('km-KH')) : '—'}</td>
+    </tr>
+  `).join('');
+  w.document.write(`<!DOCTYPE html>
+    <html lang="km"><head><meta charset="UTF-8"><title>របាយការណ៍ការឆ្លើយតបភ្ញៀវ (Guest Response Report)</title>
+    <style>
+      body { font-family: 'Kantumruy Pro', Arial, sans-serif; padding: 24px; color: #2b1a14; }
+      h1 { margin: 0 0 6px; font-size: 20px; color: #8B241A; }
+      .meta { font-size: 12px; color: #666; margin-bottom: 16px; }
+      .summary { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; }
+      .box { padding: 10px 14px; border: 1px solid #d6c5ae; border-radius: 10px; background: #faf7f2; font-size: 12px; }
+      table { width: 100%; border-collapse: collapse; font-size: 12px; }
+      th, td { border: 1px solid #d6c5ae; padding: 7px 10px; text-align: left; }
+      th { background: #f3ece0; }
+    </style></head><body>
+      <h1>របាយការណ៍ការឆ្លើយតបភ្ញៀវ (Guest Response Report)</h1>
+      <div class="meta">ថ្ងៃបោះពុម្ព៖ ${new Date().toLocaleString('km-KH')} • សរុប៖ ${rows.length} ការឆ្លើយតប</div>
+      <div class="summary">
+        <div class="box"><strong>✓ ចូលរួម៖</strong> ${confCount} (${confPax} នាក់)</div>
+        <div class="box"><strong>🎁 កាត់ចំណងដៃនៅភ្នំពេញ៖</strong> ${ppCount} (${ppPax} នាក់)</div>
+        <div class="box"><strong>✕ មិនបានចូលរួម៖</strong> ${decCount}</div>
+        <div class="box"><strong>សរុបអ្នកចូលរួម៖</strong> ${confPax + ppPax} នាក់</div>
+      </div>
+      <table>
+        <thead><tr><th>#</th><th>ឈ្មោះភ្ញៀវ</th><th>ខាង</th><th>ការឆ្លើយតប</th><th>ចំនួន</th><th>ពេលវេលា</th></tr></thead>
+        <tbody>${tableRows}</tbody>
+      </table>
+      <script>window.onload = function(){ window.print(); };<\/script>
+    </body></html>`);
+  w.document.close();
+};
+
 window.openChangePasswordModal = function(userId, isSelf) {
   const form = document.getElementById('form-change-password');
   if (form) form.reset();
@@ -3557,6 +3751,9 @@ function initTabs() {
         } else {
           loadGuests();
         }
+      }
+      if (target === 'tab-responses') {
+        loadGuestResponses();
       }
       if (target === 'tab-users') {
         loadUsers();

@@ -860,6 +860,57 @@ app.get('/api/guest/:slug', (req, res) => {
   res.json(guest);
 });
 
+// Public: Search Guest Names for RSVP Autocomplete (returns only safe public display fields)
+app.get('/api/guests/search', async (req, res) => {
+  if (!db.isDBConnected() && sheets.isConfigured()) {
+    try { await db.refreshFromSheets(false); } catch (_) {}
+  }
+  const q = String(req.query.q || '').trim().toLowerCase();
+  const guests = readJSON(GUESTS_FILE, []);
+  const matches = guests
+    .filter(g => {
+      if (!g || !g.name) return false;
+      if (!q) return true;
+      const nKh = String(g.name || '').toLowerCase();
+      const nEn = String(g.name_en || '').toLowerCase();
+      return nKh.includes(q) || nEn.includes(q);
+    })
+    .slice(0, 15)
+    .map(g => ({
+      id: g.id,
+      slug: g.slug,
+      name: g.name,
+      name_en: g.name_en || '',
+      side: g.side || 'groom',
+      pax_allowed: parseInt(g.pax_allowed, 10) || 2
+    }));
+  res.json(matches);
+});
+
+// Helper for Guest Responses log (persists locally + /tmp on Vercel, hydrated from Guests/Sheets on cold start)
+const RESPONSES_FILE = path.join(DATA_DIR, 'responses.json');
+const TMP_RESPONSES_FILE = fs.existsSync('/tmp') ? path.join('/tmp', 'responses.json') : RESPONSES_FILE;
+
+function readResponsesLog() {
+  for (const fp of [TMP_RESPONSES_FILE, RESPONSES_FILE]) {
+    try {
+      if (fs.existsSync(fp)) {
+        const parsed = JSON.parse(fs.readFileSync(fp, 'utf8'));
+        if (Array.isArray(parsed)) return parsed;
+      }
+    } catch (_) {}
+  }
+  return [];
+}
+
+function writeResponsesLog(list) {
+  for (const fp of [TMP_RESPONSES_FILE, RESPONSES_FILE]) {
+    try {
+      fs.writeFileSync(fp, JSON.stringify(list, null, 2), 'utf8');
+    } catch (_) {}
+  }
+}
+
 // Public: Submit RSVP
 app.post('/api/rsvp', async (req, res) => {
   const { guestId, slug, name, phone, status, attendees, side, wishes } = req.body;
@@ -907,6 +958,30 @@ app.post('/api/rsvp', async (req, res) => {
   }
 
   writeJSON(GUESTS_FILE, guests);
+
+  // Save dedicated Guest Response record
+  const responsesLog = readResponsesLog();
+  const responseRecord = {
+    id: 'r-' + Date.now(),
+    guestId: found.id,
+    slug: found.slug,
+    name: found.name,
+    name_en: found.name_en || '',
+    side: found.side || 'groom',
+    category: found.category || 'General',
+    status: found.status,
+    attendees: found.status === 'declined' ? 0 : (parseInt(found.attendees, 10) || 1),
+    respondedAt: now
+  };
+  // Replace previous response for the same guest so latest response is authoritative
+  const existingIdx = responsesLog.findIndex(
+    r => (r.guestId && r.guestId === found.id) || (r.name && r.name.toLowerCase() === found.name.toLowerCase())
+  );
+  if (existingIdx !== -1) {
+    responsesLog.splice(existingIdx, 1);
+  }
+  responsesLog.unshift(responseRecord);
+  writeResponsesLog(responsesLog);
 
   // If wishes were provided, add to public wishes guestbook
   if (wishes && wishes.trim()) {
@@ -1050,6 +1125,83 @@ app.get('/api/admin/image-proxy', requireAdmin, async (req, res) => {
   } catch (err) {
     res.status(502).send('Failed to fetch image');
   }
+});
+
+// Admin: Get Guest Responses & Summary Report
+app.get('/api/responses', requireAdmin, async (req, res) => {
+  if (req.query && req.query.sync === 'true' && sheets.isConfigured()) {
+    try { await db.refreshFromSheets(true); } catch (_) {}
+  }
+  const guests = readJSON(GUESTS_FILE, []);
+  const log = readResponsesLog();
+
+  // Merge explicit responses log with all responded guests (so responses survive Vercel cold starts via Google Sheets)
+  const map = new Map();
+  guests.forEach(g => {
+    if (!g || !['confirmed', 'phnom_penh', 'declined'].includes(g.status)) return;
+    const key = g.id || String(g.name || '').toLowerCase();
+    map.set(key, {
+      id: g.id || ('r-' + key),
+      guestId: g.id || '',
+      slug: g.slug || '',
+      name: g.name || 'ភ្ញៀវកិត្តិយស',
+      name_en: g.name_en || '',
+      side: g.side || 'groom',
+      category: g.category || 'General',
+      status: g.status,
+      attendees: g.status === 'declined' ? 0 : (parseInt(g.attendees, 10) || 1),
+      respondedAt: g.updatedAt || ''
+    });
+  });
+
+  log.forEach(r => {
+    if (!r || !r.name) return;
+    const key = r.guestId || String(r.name).toLowerCase();
+    const existing = map.get(key);
+    if (!existing || (r.respondedAt && (!existing.respondedAt || r.respondedAt >= existing.respondedAt))) {
+      map.set(key, r);
+    }
+  });
+
+  const responses = Array.from(map.values()).sort((a, b) => {
+    const ta = a.respondedAt ? new Date(a.respondedAt).getTime() : 0;
+    const tb = b.respondedAt ? new Date(b.respondedAt).getTime() : 0;
+    return tb - ta;
+  });
+
+  const summary = {
+    total: responses.length,
+    confirmed: responses.filter(r => r.status === 'confirmed').length,
+    confirmedPax: responses.filter(r => r.status === 'confirmed').reduce((s, r) => s + (parseInt(r.attendees, 10) || 0), 0),
+    phnomPenh: responses.filter(r => r.status === 'phnom_penh').length,
+    phnomPenhPax: responses.filter(r => r.status === 'phnom_penh').reduce((s, r) => s + (parseInt(r.attendees, 10) || 0), 0),
+    declined: responses.filter(r => r.status === 'declined').length,
+    totalPax: responses.filter(r => r.status !== 'declined').reduce((s, r) => s + (parseInt(r.attendees, 10) || 0), 0),
+    groomCount: responses.filter(r => r.side === 'groom').length,
+    brideCount: responses.filter(r => r.side === 'bride').length
+  };
+
+  res.json({ responses, summary });
+});
+
+// Admin: Delete a Guest Response (resets guest status to pending)
+app.delete('/api/responses/:id', requireAdmin, async (req, res) => {
+  const id = req.params.id;
+  const log = readResponsesLog().filter(r => r.id !== id && r.guestId !== id);
+  writeResponsesLog(log);
+
+  const guests = readJSON(GUESTS_FILE, []);
+  const g = guests.find(item => item.id === id);
+  if (g) {
+    g.status = 'pending';
+    g.attendees = 0;
+    g.updatedAt = new Date().toISOString();
+    writeJSON(GUESTS_FILE, guests);
+    if (sheets.isConfigured()) {
+      try { await sheets.updateGuest(g); } catch (_) {}
+    }
+  }
+  res.json({ success: true });
 });
 
 // Admin: Get all guests

@@ -75,7 +75,7 @@
   </style>
 
   <!-- Custom Stylesheet -->
-  <link id="main-stylesheet" rel="stylesheet" href="/css/style.css?v=20261230_rsvp_hide_v40">
+  <link id="main-stylesheet" rel="stylesheet" href="/css/style.css?v=20261230_rsvp_autocomplete_v41">
 
   <script>
     if ('scrollRestoration' in history) {
@@ -853,9 +853,10 @@
       <form id="rsvp-form" novalidate class="space-y-3 w-full">
         <input type="hidden" id="rsvp-status" value="confirmed">
 
-        <div>
+        <div class="relative">
           <label class="block text-xs font-bold text-[#8B241A] mb-1 font-khmer-title" data-kh="ឈ្មោះភ្ញៀវកិត្តិយស *" data-en="Guest Name *">ឈ្មោះភ្ញៀវកិត្តិយស *</label>
-          <input type="text" id="rsvp-name" required class="khmer-input w-full px-3.5 py-2 text-sm" placeholder="ឧ. លោក សុខ ដារ៉ា" aria-describedby="rsvp-name-error">
+          <input type="text" id="rsvp-name" required autocomplete="off" class="khmer-input w-full px-3.5 py-2 text-sm" placeholder="វាយឈ្មោះដើម្បីស្វែងរក..." aria-describedby="rsvp-name-error" aria-autocomplete="list" aria-controls="rsvp-name-suggestions">
+          <div id="rsvp-name-suggestions" class="rsvp-suggestions-list hidden" role="listbox"></div>
           <p id="rsvp-name-error" class="field-error-msg hidden" role="alert"></p>
         </div>
 
@@ -921,6 +922,6 @@
   </div>
 
   <!-- Main Invitation Logic -->
-  <script src="/js/invitation.js?v=20261230_khmer_rsvp_v42" defer></script>
+  <script src="/js/invitation.js?v=20261230_rsvp_autocomplete_v43" defer></script>
 </body>
 </html>

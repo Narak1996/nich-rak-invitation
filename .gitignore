@@ -6,4 +6,5 @@ tools/
 tunnel.js
 data/sessions.json
 data/telegram-user-session.json
+data/responses.json
 .idea/

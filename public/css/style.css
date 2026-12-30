@@ -5111,10 +5111,63 @@ body.fancybox-active #floating-rsvp-shell,
   opacity: 1;
   visibility: visible;
   transform: translate3d(0, 0, 0) scale(1);
-  max-height: 520px;
+  max-height: 540px;
+  overflow: visible;
   padding: 16px 18px;
   margin-top: 8px;
   border-width: 1.5px;
+}
+
+.rsvp-suggestions-list {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 60;
+  max-height: 185px;
+  overflow-y: auto;
+  border-radius: 14px;
+  background: #FFFDF8;
+  border: 1.5px solid rgba(139, 36, 26, 0.45);
+  box-shadow: 0 12px 28px rgba(59, 23, 18, 0.22);
+  padding: 4px;
+}
+
+.rsvp-suggestion-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  text-align: left;
+  font-family: 'Kantumruy Pro', 'Battambang', sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #3B1712;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.rsvp-suggestion-item:hover,
+.rsvp-suggestion-item:focus {
+  background: rgba(139, 36, 26, 0.1);
+  color: #8B241A;
+  outline: none;
+}
+
+.rsvp-suggestion-side {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 9999px;
+  background: rgba(200, 165, 126, 0.25);
+  color: #7A4B1E;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .rsvp-status-pill {

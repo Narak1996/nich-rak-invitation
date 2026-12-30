@@ -1964,7 +1964,25 @@ function initEventListeners() {
   }
   const rsvpNameInput = document.getElementById('rsvp-name');
   if (rsvpNameInput) {
-    rsvpNameInput.addEventListener('input', () => clearFieldError('rsvp-name', 'rsvp-name-error'));
+    let rsvpSearchTimer = null;
+    rsvpNameInput.addEventListener('input', () => {
+      clearFieldError('rsvp-name', 'rsvp-name-error');
+      if (selectedAutocompleteGuest && selectedAutocompleteGuest.name !== rsvpNameInput.value.trim()) {
+        selectedAutocompleteGuest = null;
+      }
+      clearTimeout(rsvpSearchTimer);
+      const q = rsvpNameInput.value.trim();
+      rsvpSearchTimer = setTimeout(() => fetchAndRenderGuestSuggestions(q), 130);
+    });
+    rsvpNameInput.addEventListener('focus', () => {
+      const q = rsvpNameInput.value.trim();
+      if (q.length > 0) {
+        fetchAndRenderGuestSuggestions(q);
+      }
+    });
+    rsvpNameInput.addEventListener('blur', () => {
+      setTimeout(hideGuestSuggestions, 180);
+    });
   }
 
   // Close floating RSVP drawer when clicking outside the floating shell
@@ -2512,7 +2530,66 @@ function updateRSVPStatusLabel(status) {
 
 let activeFloatingRsvpStatus = null;
 
+let selectedAutocompleteGuest = null;
+
+function hideGuestSuggestions() {
+  const box = document.getElementById('rsvp-name-suggestions');
+  if (box) {
+    box.classList.add('hidden');
+    box.innerHTML = '';
+  }
+}
+
+async function fetchAndRenderGuestSuggestions(query) {
+  const box = document.getElementById('rsvp-name-suggestions');
+  if (!box) return;
+  const q = String(query || '').trim();
+  if (!q) {
+    hideGuestSuggestions();
+    return;
+  }
+  try {
+    const res = await fetch(`/api/guests/search?q=${encodeURIComponent(q)}`);
+    if (!res.ok) return;
+    const list = await res.json();
+    if (!Array.isArray(list) || list.length === 0) {
+      hideGuestSuggestions();
+      return;
+    }
+    box.innerHTML = '';
+    list.forEach(g => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'rsvp-suggestion-item';
+      btn.setAttribute('role', 'option');
+      const sideText = g.side === 'bride' ? 'ខាងស្រី' : 'ខាងប្រុស';
+      btn.innerHTML = `<span class="truncate">${escapeHTML(g.name)}</span><span class="rsvp-suggestion-side">${sideText}</span>`;
+      btn.addEventListener('mousedown', (ev) => {
+        ev.preventDefault();
+        const nameEl = document.getElementById('rsvp-name');
+        if (nameEl) nameEl.value = g.name;
+        selectedAutocompleteGuest = g;
+        clearFieldError('rsvp-name', 'rsvp-name-error');
+        const statusVal = document.getElementById('rsvp-status')?.value || 'confirmed';
+        const attEl = document.getElementById('rsvp-attendees');
+        if (attEl && statusVal !== 'declined' && g.pax_allowed) {
+          const paxStr = String(g.pax_allowed);
+          if (Array.from(attEl.options).some(o => o.value === paxStr)) {
+            attEl.value = paxStr;
+          }
+        }
+        hideGuestSuggestions();
+      });
+      box.appendChild(btn);
+    });
+    box.classList.remove('hidden');
+  } catch (_) {
+    hideGuestSuggestions();
+  }
+}
+
 window.closeFloatingRSVP = function closeFloatingRSVP() {
+  hideGuestSuggestions();
   const drawer = document.getElementById('floating-rsvp-drawer');
   if (drawer) {
     drawer.classList.remove('is-open');
@@ -2595,17 +2672,23 @@ async function handleRSVPSubmit(e) {
   const wishesEl = document.getElementById('rsvp-wishes');
   const wishes = wishesEl ? wishesEl.value.trim() : '';
 
-  const isGeneral = !currentGuest || currentGuest.isGeneralGuest;
+  const matchedGuest = (selectedAutocompleteGuest && selectedAutocompleteGuest.name === name)
+    ? selectedAutocompleteGuest
+    : null;
+  const isGeneral = !matchedGuest && (!currentGuest || currentGuest.isGeneralGuest);
+  const resolvedGuestId = matchedGuest ? matchedGuest.id : (isGeneral ? null : currentGuest.id);
+  const resolvedSlug = matchedGuest ? matchedGuest.slug : (isGeneral ? null : currentGuest.slug);
+  const resolvedSide = matchedGuest ? matchedGuest.side : side;
 
   try {
     const payload = {
-      guestId: isGeneral ? null : currentGuest.id,
-      slug: isGeneral ? null : currentGuest.slug,
+      guestId: resolvedGuestId,
+      slug: resolvedSlug,
       name,
       phone,
       status,
       attendees,
-      side,
+      side: resolvedSide,
       wishes
     };
 
