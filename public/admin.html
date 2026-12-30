@@ -1451,12 +1451,17 @@
               <span>ចែករំលែកទៅ Telegram (Share Card &amp; Text)</span>
             </button>
 
+            <button type="button" onclick="copyTelegramCardImageAndText()" class="w-full py-2.5 px-4 bg-[#8B241A] hover:bg-[#6E1912] text-white text-xs font-bold rounded-xl transition shadow-sm flex items-center justify-center gap-2 cursor-pointer">
+              <span>🖼️📋</span>
+              <span>ចម្លងរូបភាព + សារ (Copy Image &amp; Text)</span>
+            </button>
+
             <div class="grid grid-cols-2 gap-2">
               <button type="button" onclick="copyTelegramCardImage()" class="py-2 px-3 bg-[#FAF7F2] hover:bg-[#E5D5BC]/50 text-[#4E3227] border border-[#E5D5BC] text-xs font-bold rounded-xl transition cursor-pointer">
-                🖼️ ចម្លងរូបភាព (Copy Image)
+                🖼️ ចម្លងរូបភាព (Image)
               </button>
               <button type="button" onclick="copyTelegramCardCaption()" class="py-2 px-3 bg-[#FAF7F2] hover:bg-[#E5D5BC]/50 text-[#4E3227] border border-[#E5D5BC] text-xs font-bold rounded-xl transition cursor-pointer">
-                📋 ចម្លងសារ (Copy Text)
+                📋 ចម្លងសារ (Text)
               </button>
             </div>
 
@@ -1645,6 +1650,6 @@
   <div id="toast-notice" class="toast-notice"></div>
 
   <!-- Admin JS Script -->
-  <script src="/js/admin.js?v=20261230_tg_url_limit_v8" defer></script>
+  <script src="/js/admin.js?v=20261230_tg_copy_both_v9" defer></script>
 </body>
 </html>
