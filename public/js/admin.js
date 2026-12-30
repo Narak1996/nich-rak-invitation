@@ -3006,12 +3006,14 @@ window.shareTelegramCard = async function() {
     }
   }
 
-  // 2. Desktop (or mobile fallback): Open Telegram SYNCHRONOUSLY inside click gesture so popup blocker never blocks it
-  const opened = window.open(tgUrl, '_blank', 'noopener,noreferrer');
-  if (!opened) {
-    // Fallback if popup was still blocked
-    window.location.href = tgUrl;
-  }
+  // 2. Desktop (or mobile fallback): Open Telegram in a NEW tab only (never replace current Admin tab!)
+  const a = document.createElement('a');
+  a.href = tgUrl;
+  a.target = '_blank';
+  a.rel = 'noopener noreferrer';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
 
   // Copy QR card image to clipboard (for instant Ctrl+V paste in Telegram) or download PNG
   if (blob && navigator.clipboard && window.ClipboardItem) {
