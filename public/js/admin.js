@@ -1406,6 +1406,32 @@ window.reverseGalleryOrder = async function() {
   await saveGalleryOrder('បានត្រឡប់លំដាប់រូបថតទាំងអស់ជោគជ័យ!');
 };
 
+// Randomize (shuffle) the entire gallery order using Fisher-Yates
+window.shuffleGalleryOrder = async function() {
+  if (!weddingData || !weddingData.gallery || weddingData.gallery.length <= 1) {
+    showToast('ត្រូវមានរូបថតយ៉ាងតិច ២ សន្លឹកដើម្បីប្តូរលំដាប់ចៃដន្យ (Need at least 2 photos)');
+    return;
+  }
+  if (!confirm('តើអ្នកពិតជាចង់ប្តូរទីតាំងលំដាប់រូបថតដោយចៃដន្យមែនទេ? (Randomize order of all photos?)')) return;
+
+  const list = weddingData.gallery;
+  const beforeIds = list.map((item, idx) => `${item.id || ''}|${item.url || ''}|${idx}`).join(',');
+
+  for (let i = list.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [list[i], list[j]] = [list[j], list[i]];
+  }
+
+  // Ensure order visibly changes when length >= 2
+  const afterIds = list.map((item, idx) => `${item.id || ''}|${item.url || ''}|${idx}`).join(',');
+  if (beforeIds === afterIds && list.length >= 2) {
+    [list[0], list[list.length - 1]] = [list[list.length - 1], list[0]];
+  }
+
+  renderAdminGallery();
+  await saveGalleryOrder('បានប្តូរទីតាំងលំដាប់រូបថតដោយចៃដន្យជោគជ័យ! (Randomized photo order)');
+};
+
 // Remove duplicate photos from gallery (by URL)
 window.removeDuplicateGalleryPhotos = async function() {
   if (!weddingData || !weddingData.gallery || weddingData.gallery.length <= 1) {
