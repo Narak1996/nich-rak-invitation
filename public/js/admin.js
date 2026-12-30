@@ -2796,50 +2796,17 @@ async function generateTelegramInviteCard(guestUrl, guestName) {
   const qrPad = 18;
   ctx.drawImage(qrImg, qrCardX + qrPad, qrCardY + qrPad, qrCardSize - qrPad * 2, qrCardSize - qrPad * 2);
 
-  cursorY = qrCardY + qrCardSize + 28;
+  cursorY = qrCardY + qrCardSize + 36;
 
   // 7. Wedding Date & Venue Lines (matching Cover Footer)
   ctx.fillStyle = '#3B1712';
-  ctx.font = '700 17px "Kantumruy Pro", sans-serif';
+  ctx.font = '700 18px "Kantumruy Pro", sans-serif';
   ctx.fillText(`${dateKh} • ម៉ោង ៤:០០ ល្ងាច`, W / 2, cursorY);
 
   ctx.fillStyle = '#5A2B1D';
-  ctx.font = '500 14px "Kantumruy Pro", sans-serif';
+  ctx.font = '500 14.5px "Kantumruy Pro", sans-serif';
   const venueLine = venueAddr ? `នៅ${venueName} • ${venueAddr}` : `នៅ${venueName}`;
-  ctx.fillText(venueLine, W / 2, cursorY + 26, 510);
-
-  // 8. Ceremonial Burgundy Foil Scan Pill inside the Cover Frame
-  const pillW = 496;
-  const pillH = 74;
-  const pillX = (W - pillW) / 2;
-  const pillY = Math.min(cursorY + 48, H - 186);
-
-  const grad = ctx.createLinearGradient(pillX, pillY, pillX + pillW, pillY + pillH);
-  grad.addColorStop(0, '#9E2A1E');
-  grad.addColorStop(0.5, '#8B241A');
-  grad.addColorStop(1, '#6E1912');
-
-  ctx.save();
-  ctx.shadowColor = 'rgba(59, 23, 18, 0.22)';
-  ctx.shadowBlur = 12;
-  ctx.shadowOffsetY = 4;
-  ctx.fillStyle = grad;
-  drawRoundedRectPath(ctx, pillX, pillY, pillW, pillH, 16);
-  ctx.fill();
-  ctx.restore();
-
-  ctx.strokeStyle = '#DFC08A';
-  ctx.lineWidth = 1.6;
-  drawRoundedRectPath(ctx, pillX + 2, pillY + 2, pillW - 4, pillH - 4, 14);
-  ctx.stroke();
-
-  ctx.fillStyle = '#FAF6ED';
-  ctx.font = '700 16.5px "Kantumruy Pro", sans-serif';
-  ctx.fillText('📷  សូមស្កេន QR ដើម្បីបើកធៀបការឌីជីថល', W / 2, pillY + 27);
-
-  ctx.fillStyle = '#F2DCAC';
-  ctx.font = '500 13px "Kantumruy Pro", sans-serif';
-  ctx.fillText('រូបថត  •  កម្មវិធី  •  ផែនទី  •  ផ្ញើសារជូនពរ', W / 2, pillY + 53);
+  ctx.fillText(venueLine, W / 2, cursorY + 30, 510);
 
   const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
   const dataUrl = canvas.toDataURL('image/png');
