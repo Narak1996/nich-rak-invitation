@@ -1881,6 +1881,20 @@ app.get('/api/telegram-user/status', requireAdmin, (req, res) => {
   res.json(telegramUser.getStatus());
 });
 
+app.get('/api/telegram-user/session-export', requireAdmin, (req, res) => {
+  res.json(telegramUser.getSessionExport());
+});
+
+app.post('/api/telegram-user/save-config', requireAdmin, async (req, res) => {
+  try {
+    const { apiId, apiHash, phone, stringSession } = req.body || {};
+    const result = await telegramUser.saveCredentials({ apiId, apiHash, phone, stringSession });
+    res.status(result.success ? 200 : 400).json(result);
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
 app.post('/api/telegram-user/start-login', requireAdmin, async (req, res) => {
   try {
     const { apiId, apiHash, phone } = req.body || {};

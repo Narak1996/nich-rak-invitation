@@ -1437,12 +1437,18 @@
           <div class="p-3 rounded-xl border border-[#E5D5BC] bg-[#FAF7F2] space-y-2.5">
             <div class="flex items-center justify-between gap-2 flex-wrap">
               <span id="tg-user-status-badge" class="text-[11px] font-bold text-[#7A6F68]">⚪ កំពុងពិនិត្យគណនី Telegram...</span>
-              <div class="flex items-center gap-1.5">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <button type="button" id="btn-tg-user-test" onclick="testSendTelegramSelf()" class="hidden px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold cursor-pointer transition" title="សាកល្បងផ្ញើរូបកាត + សារចូល Saved Messages របស់អ្នក">
+                  🧪 សាកល្បងផ្ញើ (Test)
+                </button>
+                <button type="button" id="btn-tg-user-copy-session" onclick="copyTelegramUserSession()" class="hidden px-2 py-1 rounded-lg bg-white hover:bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-bold cursor-pointer transition" title="ចម្លង Session សម្រាប់ដាក់ក្នុង Vercel Env">
+                  📋 Session
+                </button>
                 <button type="button" id="btn-tg-user-toggle-login" onclick="toggleTelegramUserLoginPanel()" class="px-2.5 py-1 rounded-lg bg-[#8B241A] hover:bg-[#6E1912] text-white text-[10px] font-bold cursor-pointer transition">
                   🔐 ភ្ជាប់គណនីផ្ទាល់ខ្លួន
                 </button>
                 <button type="button" id="btn-tg-user-logout" onclick="logoutTelegramUser()" class="hidden px-2 py-1 rounded-lg bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 text-[10px] font-bold cursor-pointer transition">
-                  ផ្តាច់ (Logout)
+                  ផ្តាច់
                 </button>
               </div>
             </div>
@@ -1458,6 +1464,9 @@
               </div>
               <div class="flex gap-2">
                 <input type="text" id="tg-user-phone" placeholder="លេខទូរសព្ទ (+855...)" class="flex-1 px-2.5 py-1.5 text-xs rounded-lg border border-[#E5D5BC] bg-[#FAF7F2]">
+                <button type="button" id="btn-tg-save-cfg" onclick="saveTelegramUserConfig()" class="px-2.5 py-1.5 bg-[#4E3227] hover:bg-[#6E4939] text-white text-[11px] font-bold rounded-lg cursor-pointer whitespace-nowrap" title="រក្សាទុក API ID, API Hash & Phone">
+                  💾 រក្សាទុក
+                </button>
                 <button type="button" id="btn-tg-send-otp" onclick="startTelegramUserLogin()" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold rounded-lg cursor-pointer whitespace-nowrap">
                   📩 ផ្ញើ OTP
                 </button>
@@ -1468,11 +1477,19 @@
                 <div class="flex gap-2">
                   <input type="text" id="tg-user-otp-code" placeholder="បញ្ចូលកូដ OTP ពី Telegram" class="flex-1 px-2.5 py-1.5 text-xs rounded-lg border border-sky-300 bg-sky-50/40">
                   <button type="button" id="btn-tg-verify-otp" onclick="completeTelegramUserLogin()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold rounded-lg cursor-pointer whitespace-nowrap">
-                    ✓ បញ្ជាក់
+                    ✓ បញ្ជាក់ OTP
                   </button>
                 </div>
-                <input type="password" id="tg-user-2fa-pwd" placeholder="ពាក្យសម្ងាត់ 2FA (បើគណនីមាន Two-Step Verification)" class="hidden w-full px-2.5 py-1.5 text-xs rounded-lg border border-amber-300 bg-amber-50/40">
+                <div id="tg-user-2fa-row" class="hidden flex gap-2">
+                  <input type="password" id="tg-user-2fa-pwd" placeholder="ពាក្យសម្ងាត់ 2FA (Two-Step Verification)" class="flex-1 px-2.5 py-1.5 text-xs rounded-lg border border-amber-400 bg-amber-50/50">
+                  <button type="button" id="btn-tg-verify-2fa" onclick="completeTelegramUserLogin()" class="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-bold rounded-lg cursor-pointer whitespace-nowrap">
+                    🔐 បញ្ជាក់ 2FA
+                  </button>
+                </div>
               </div>
+
+              <!-- Inline Status / Error Feedback -->
+              <p id="tg-user-inline-msg" class="hidden text-[11px] font-semibold leading-snug px-2.5 py-1.5 rounded-lg"></p>
             </div>
 
             <!-- Direct Recipient @username / Phone Input -->
@@ -1685,6 +1702,6 @@
   <div id="toast-notice" class="toast-notice"></div>
 
   <!-- Admin JS Script -->
-  <script src="/js/admin.js?v=20261230_tg_mtproto_v13" defer></script>
+  <script src="/js/admin.js?v=20261230_tg_save_test_v14" defer></script>
 </body>
 </html>

@@ -95,9 +95,54 @@ function getStatus() {
     connected: Boolean(cfg.apiId && cfg.apiHash && cfg.stringSession),
     apiId: cfg.apiId || '',
     hasApiHash: Boolean(cfg.apiHash),
+    hasSession: Boolean(cfg.stringSession),
     phone: cfg.phone || '',
     username: cfg.username || '',
     firstName: cfg.firstName || ''
+  };
+}
+
+async function saveCredentials({ apiId, apiHash, phone, stringSession }) {
+  const saved = loadConfig();
+  const updates = {};
+  if (apiId !== undefined && String(apiId).trim()) updates.apiId = Number(apiId);
+  if (apiHash !== undefined && String(apiHash).trim() && !String(apiHash).includes('••')) {
+    updates.apiHash = String(apiHash).trim();
+  }
+  if (phone !== undefined && String(phone).trim()) updates.phone = String(phone).trim().replace(/\s+/g, '');
+  if (stringSession !== undefined && String(stringSession).trim()) {
+    updates.stringSession = String(stringSession).trim();
+  }
+  const merged = await saveConfig(updates);
+
+  // If a session string was saved/provided, verify it quickly with Telegram
+  if (merged.apiId && merged.apiHash && merged.stringSession && updates.stringSession) {
+    const client = createClient(merged.stringSession, merged.apiId, merged.apiHash);
+    try {
+      await client.connect();
+      const me = await client.getMe();
+      if (me) {
+        await saveConfig({
+          username: me.username || '',
+          firstName: me.firstName || '',
+          phone: me.phone ? `+${me.phone}` : merged.phone
+        });
+      }
+    } catch (err) {
+      return { success: false, error: `Session មិនត្រឹមត្រូវ៖ ${err.errorMessage || err.message}` };
+    } finally {
+      try { await client.disconnect(); } catch (_) {}
+    }
+  }
+  return { success: true, status: getStatus() };
+}
+
+function getSessionExport() {
+  const cfg = loadConfig();
+  return {
+    apiId: cfg.apiId || '',
+    apiHash: cfg.apiHash || '',
+    stringSession: cfg.stringSession || ''
   };
 }
 
@@ -273,8 +318,11 @@ async function sendPhotoDirect({ target, imageBuffer, caption = '', filename = '
     }
 
     let entity = null;
-    const isPhone = /^\+?[0-9]{8,15}$/.test(cleaned);
-    if (isPhone) {
+    const isSelf = cleaned.toLowerCase() === 'me' || cleaned.toLowerCase() === 'saved';
+    const isPhone = !isSelf && /^\+?[0-9]{8,15}$/.test(cleaned);
+    if (isSelf) {
+      entity = 'me';
+    } else if (isPhone) {
       const normalizedPhone = cleaned.startsWith('+') ? cleaned : `+${cleaned}`;
       const imported = await client.invoke(new Api.contacts.ImportContacts({
         contacts: [
@@ -304,7 +352,7 @@ async function sendPhotoDirect({ target, imageBuffer, caption = '', filename = '
       forceDocument: false
     });
 
-    return { success: true, target: isPhone ? cleaned : `@${cleaned}` };
+    return { success: true, target: isSelf ? 'Saved Messages' : (isPhone ? cleaned : `@${cleaned}`) };
   } catch (err) {
     const msg = err && (err.errorMessage || err.message || 'Failed to send via Telegram');
     if (String(msg).includes('USERNAME_NOT_OCCUPIED') || String(msg).includes('USERNAME_INVALID')) {
@@ -322,6 +370,8 @@ async function sendPhotoDirect({ target, imageBuffer, caption = '', filename = '
 module.exports = {
   attachDB,
   getStatus,
+  saveCredentials,
+  getSessionExport,
   startLogin,
   completeLogin,
   logout,
