@@ -1125,8 +1125,9 @@ function renderGuestsTable() {
       const guestUrl = `${window.location.origin}/to/${shortKey}`;
       const statusBadges = {
         'confirmed': '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-green-100 text-green-800">✓ ចូលរួម (Confirmed)</span>',
+        'phnom_penh': '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900">🎁 កាត់ចំណងដៃនៅភ្នំពេញ</span>',
         'declined': '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-red-100 text-red-800">✕ មិនចូលរួម (Declined)</span>',
-        'pending': '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">⏳ រង់ចាំ (Pending)</span>'
+        'pending': '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-gray-100 text-gray-700">⏳ រង់ចាំ (Pending)</span>'
       };
 
       const guestNameText = g.name || 'ភ្ញៀវកិត្តិយស';

@@ -75,7 +75,7 @@
   </style>
 
   <!-- Custom Stylesheet -->
-  <link id="main-stylesheet" rel="stylesheet" href="/css/style.css?v=20261230_inline_validate_v37">
+  <link id="main-stylesheet" rel="stylesheet" href="/css/style.css?v=20261230_rsvp_pp_v38">
 
   <script>
     if ('scrollRestoration' in history) {
@@ -772,6 +772,7 @@
           <label class="block text-xs font-bold text-[#8B241A] mb-1 font-khmer-title" data-kh="ស្ថានភាពចូលរួម" data-en="Attendance">ស្ថានភាពចូលរួម</label>
           <select id="rsvp-status" class="khmer-input w-full px-3.5 py-2.5 text-sm">
             <option value="confirmed" data-kh="ចូលរួមដោយរីករាយ" data-en="Joyfully Attend">ចូលរួមដោយរីករាយ</option>
+            <option value="phnom_penh" data-kh="កាត់ចំណងដៃនៅភ្នំពេញ" data-en="Phnom Penh Blessing (កាត់ចំណងដៃនៅភ្នំពេញ)">កាត់ចំណងដៃនៅភ្នំពេញ</option>
             <option value="declined" data-kh="ជូនពរពីចម្ងាយ (មិនអាចចូលរួម)" data-en="Send Blessings from Afar">ជូនពរពីចម្ងាយ (មិនអាចចូលរួម)</option>
           </select>
         </div>
@@ -877,6 +878,10 @@
       <span class="floating-rsvp-icon" aria-hidden="true">✓</span>
       <span data-kh="ចូលរួម" data-en="Attend">ចូលរួម</span>
     </button>
+    <button id="btn-float-pp" type="button" class="floating-rsvp-btn floating-rsvp-pp" data-status="phnom_penh" onclick="quickFloatingRSVP('phnom_penh')">
+      <span class="floating-rsvp-icon" aria-hidden="true">🎁</span>
+      <span data-kh="កាត់ចំណងដៃនៅភ្នំពេញ" data-en="Phnom Penh">កាត់ចំណងដៃនៅភ្នំពេញ</span>
+    </button>
     <button id="btn-float-decline" type="button" class="floating-rsvp-btn floating-rsvp-decline" data-status="declined" onclick="quickFloatingRSVP('declined')">
       <span class="floating-rsvp-icon" aria-hidden="true">✕</span>
       <span data-kh="មិនបានចូលរួម" data-en="Unable to Attend">មិនបានចូលរួម</span>
@@ -927,6 +932,6 @@
   </div>
 
   <!-- Main Invitation Logic -->
-  <script src="/js/invitation.js?v=20261230_inline_validate_v38" defer></script>
+  <script src="/js/invitation.js?v=20261230_rsvp_pp_v39" defer></script>
 </body>
 </html>

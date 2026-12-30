@@ -155,8 +155,12 @@ async function notifyRSVP(guest) {
     return;
   }
 
-  const statusEmoji = guest.status === 'confirmed' ? '✅' : (guest.status === 'declined' ? '❌' : '⏳');
-  const statusTextKh = guest.status === 'confirmed' ? 'បានបញ្ជាក់ចូលរួម (Confirmed)' : (guest.status === 'declined' ? 'មិនអាចចូលរួមបាន (Declined)' : 'រង់ចាំឆ្លើយតប (Pending)');
+  const statusEmoji = guest.status === 'confirmed' ? '✅' : (guest.status === 'phnom_penh' ? '🎁' : (guest.status === 'declined' ? '❌' : '⏳'));
+  const statusTextKh = guest.status === 'confirmed'
+    ? 'បានបញ្ជាក់ចូលរួម (Confirmed)'
+    : (guest.status === 'phnom_penh'
+      ? 'កាត់ចំណងដៃនៅភ្នំពេញ (Phnom Penh)'
+      : (guest.status === 'declined' ? 'មិនអាចចូលរួមបាន (Declined)' : 'រង់ចាំឆ្លើយតប (Pending)'));
 
   const lines = [
     `💌 <b>មានភ្ញៀវឆ្លើយតប RSVP ថ្មី! (New RSVP)</b>`,

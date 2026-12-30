@@ -1112,7 +1112,7 @@ function renderAll() {
     // 4. RSVP Attendance Status
     const rsvpStatusEl = document.getElementById('rsvp-status');
     if (rsvpStatusEl) {
-      if (currentGuest.status === 'confirmed' || currentGuest.status === 'declined') {
+      if (currentGuest.status === 'confirmed' || currentGuest.status === 'phnom_penh' || currentGuest.status === 'declined') {
         rsvpStatusEl.value = currentGuest.status;
         syncFloatingRSVPButtons(currentGuest.status);
       } else {
@@ -2434,18 +2434,20 @@ function addToCalendar() {
 // Sync floating quick-RSVP buttons visual state
 function syncFloatingRSVPButtons(status) {
   const attendBtn = document.getElementById('btn-float-attend');
+  const ppBtn = document.getElementById('btn-float-pp');
   const declineBtn = document.getElementById('btn-float-decline');
   if (attendBtn) attendBtn.classList.toggle('is-selected', status === 'confirmed');
+  if (ppBtn) ppBtn.classList.toggle('is-selected', status === 'phnom_penh');
   if (declineBtn) declineBtn.classList.toggle('is-selected', status === 'declined');
 }
 
-// Keep attendees dropdown sensible when toggling between confirmed / declined
+// Keep attendees dropdown sensible when toggling between confirmed / phnom_penh / declined
 function syncAttendeesWithStatus(status) {
   const attendeesEl = document.getElementById('rsvp-attendees');
   if (!attendeesEl) return;
   if (status === 'declined') {
     attendeesEl.value = '0';
-  } else if (status === 'confirmed' && attendeesEl.value === '0') {
+  } else if ((status === 'confirmed' || status === 'phnom_penh') && attendeesEl.value === '0') {
     const allowed = (currentGuest && parseInt(currentGuest.pax_allowed, 10)) || 2;
     attendeesEl.value = String(allowed);
   }
@@ -2515,10 +2517,10 @@ window.quickFloatingRSVP = async function quickFloatingRSVP(status) {
 
   // Personalized guest (or name already filled): submit RSVP immediately in one tap
   floatingRsvpSubmitting = true;
-  const activeBtn = document.getElementById(status === 'confirmed' ? 'btn-float-attend' : 'btn-float-decline');
-  const otherBtn = document.getElementById(status === 'confirmed' ? 'btn-float-decline' : 'btn-float-attend');
-  if (activeBtn) activeBtn.disabled = true;
-  if (otherBtn) otherBtn.disabled = true;
+  const allFloatBtns = ['btn-float-attend', 'btn-float-pp', 'btn-float-decline']
+    .map(id => document.getElementById(id))
+    .filter(Boolean);
+  allFloatBtns.forEach(b => { b.disabled = true; });
 
   try {
     const phoneEl = document.getElementById('rsvp-phone');
@@ -2548,14 +2550,18 @@ window.quickFloatingRSVP = async function quickFloatingRSVP(status) {
         currentGuest.status = status;
         currentGuest.attendees = parseInt(attendees, 10) || 0;
       }
-      if (status === 'confirmed') {
+      if (status === 'confirmed' || status === 'phnom_penh') {
         if (typeof confetti === 'function') {
           confetti({ particleCount: 70, spread: 65, origin: { y: 0.7 } });
         }
         if (typeof window.burstHearts === 'function') {
           window.burstHearts();
         }
-        showToast(isKh ? '🎉 សូមអរគុណ! បានបញ្ជាក់ការចូលរួមរបស់អ្នកហើយ។' : '🎉 Thank you! Your attendance is confirmed.');
+        if (status === 'phnom_penh') {
+          showToast(isKh ? '🎁 សូមអរគុណ! បានកត់ត្រា "កាត់ចំណងដៃនៅភ្នំពេញ" របស់អ្នកហើយ។' : '🎁 Thank you! Recorded your Phnom Penh blessing.');
+        } else {
+          showToast(isKh ? '🎉 សូមអរគុណ! បានបញ្ជាក់ការចូលរួមរបស់អ្នកហើយ។' : '🎉 Thank you! Your attendance is confirmed.');
+        }
       } else {
         showToast(isKh ? '🙏 សូមអរគុណសម្រាប់ការឆ្លើយតប និងការជូនពរពីចម្ងាយ។' : '🙏 Thank you for letting us know.');
       }
@@ -2566,8 +2572,7 @@ window.quickFloatingRSVP = async function quickFloatingRSVP(status) {
     showToast(isKh ? 'មានបញ្ហាក្នុងការផ្ញើ សូមព្យាយាមម្តងទៀត' : 'Failed to submit RSVP');
   } finally {
     floatingRsvpSubmitting = false;
-    if (activeBtn) activeBtn.disabled = false;
-    if (otherBtn) otherBtn.disabled = false;
+    allFloatBtns.forEach(b => { b.disabled = false; });
   }
 };
 

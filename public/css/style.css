@@ -5122,6 +5122,22 @@ body.fancybox-active #floating-rsvp-actions {
   box-shadow: 0 0 0 2.5px rgba(212, 175, 55, 0.85), 0 6px 16px rgba(20, 77, 50, 0.38);
 }
 
+.floating-rsvp-pp {
+  background: linear-gradient(135deg, #C58B2B 0%, #9A6314 100%);
+  color: #FAF6ED;
+  border-color: #9A6314;
+  box-shadow: 0 4px 12px rgba(154, 99, 20, 0.28);
+}
+
+.floating-rsvp-pp:hover {
+  filter: brightness(1.06);
+  box-shadow: 0 6px 16px rgba(154, 99, 20, 0.36);
+}
+
+.floating-rsvp-pp.is-selected {
+  box-shadow: 0 0 0 2.5px rgba(139, 36, 26, 0.8), 0 6px 16px rgba(154, 99, 20, 0.4);
+}
+
 .floating-rsvp-decline {
   background: #FAF6ED;
   color: #8B241A;
@@ -5159,15 +5175,21 @@ body.fancybox-active #floating-rsvp-actions {
 @media (max-width: 640px) {
   .floating-rsvp-bar {
     top: calc(10px + env(safe-area-inset-top, 0px));
-    left: 10px;
+    left: 8px;
     transform: none;
-    max-width: calc(100vw - 66px);
-    gap: 6px;
-    padding: 4px 6px;
+    max-width: calc(100vw - 60px);
+    gap: 4px;
+    padding: 4px 5px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .floating-rsvp-bar::-webkit-scrollbar {
+    display: none;
   }
   .floating-rsvp-btn {
-    padding: 6px 11px;
-    font-size: 11.5px;
+    padding: 5px 9px;
+    font-size: 10.5px;
+    gap: 4px;
   }
 }
 
