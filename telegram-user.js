@@ -205,6 +205,35 @@ async function startLogin({ apiId, apiHash, phone }) {
   }
 }
 
+// Keep active 2FA-in-progress TelegramClient alive briefly so CheckPassword runs on the exact same connection
+const pending2FAClients = new Map();
+
+function storePendingClient(key, client) {
+  if (!key || !client) return;
+  const old = pending2FAClients.get(key);
+  if (old) {
+    clearTimeout(old.timer);
+    try { old.client.disconnect(); } catch (_) {}
+  }
+  const timer = setTimeout(() => {
+    const entry = pending2FAClients.get(key);
+    if (entry) {
+      pending2FAClients.delete(key);
+      try { entry.client.disconnect(); } catch (_) {}
+    }
+  }, 5 * 60 * 1000);
+  if (timer.unref) timer.unref();
+  pending2FAClients.set(key, { client, timer });
+}
+
+function takePendingClient(key) {
+  const entry = pending2FAClients.get(key);
+  if (!entry) return null;
+  clearTimeout(entry.timer);
+  pending2FAClients.delete(key);
+  return entry.client;
+}
+
 // Step 2 of Personal Telegram Login: Verify OTP (and optional 2FA password)
 async function completeLogin({ apiId, apiHash, phone, phoneCodeHash, code, password, tempSession }) {
   const saved = loadConfig();
@@ -212,32 +241,61 @@ async function completeLogin({ apiId, apiHash, phone, phoneCodeHash, code, passw
   const finalApiHash = String(apiHash || saved.apiHash || '').trim();
   const finalPhone = String(phone || saved.phone || '').trim().replace(/\s+/g, '');
   const cleanCode = String(code || '').trim().replace(/\s+/g, '');
+  const cleanPwd = String(password || '');
+  const hashKey = String(phoneCodeHash || finalPhone);
 
   if (!finalApiId || !finalApiHash || !finalPhone) {
     return { success: false, error: 'Missing API ID, API Hash, or phone' };
   }
-  if (!password && (!phoneCodeHash || !cleanCode)) {
+  if (!cleanPwd && (!phoneCodeHash || !cleanCode)) {
     return { success: false, error: 'សូមបញ្ចូលលេខកូដ OTP ដែល Telegram បានផ្ញើជូន!' };
   }
 
-  const client = createClient(tempSession || '', finalApiId, finalApiHash);
-  try {
-    await client.connect();
+  // Reuse live 2FA-waiting client if available on this instance; otherwise connect using tempSession
+  const existingClient = cleanPwd ? takePendingClient(hashKey) : null;
+  const client = existingClient || createClient(tempSession || '', finalApiId, finalApiHash);
+  let keepAliveFor2FA = false;
 
-    if (password) {
+  try {
+    if (!existingClient) {
+      await client.connect();
+    }
+
+    const doCheckPassword = async () => {
       const pwdInfo = await client.invoke(new Api.account.GetPassword());
-      const pwdCheck = await computeCheck(pwdInfo, String(password));
+      const pwdCheck = await computeCheck(pwdInfo, cleanPwd);
       await client.invoke(new Api.auth.CheckPassword({ password: pwdCheck }));
+    };
+
+    if (existingClient && cleanPwd) {
+      // Same live connection right after SESSION_PASSWORD_NEEDED
+      await doCheckPassword();
     } else {
+      // Run SignIn first; if SESSION_PASSWORD_NEEDED and password is already provided, complete 2FA on this SAME connection!
+      let needs2FA = false;
       try {
-        await client.invoke(new Api.auth.SignIn({
-          phoneNumber: finalPhone,
-          phoneCodeHash: String(phoneCodeHash),
-          phoneCode: cleanCode
-        }));
+        if (phoneCodeHash && cleanCode) {
+          await client.invoke(new Api.auth.SignIn({
+            phoneNumber: finalPhone,
+            phoneCodeHash: String(phoneCodeHash),
+            phoneCode: cleanCode
+          }));
+        } else if (cleanPwd) {
+          needs2FA = true;
+        }
       } catch (signInErr) {
-        const errCode = signInErr && (signInErr.errorMessage || signInErr.message || '');
-        if (String(errCode).includes('SESSION_PASSWORD_NEEDED')) {
+        const errCode = String(signInErr && (signInErr.errorMessage || signInErr.message || ''));
+        if (errCode.includes('SESSION_PASSWORD_NEEDED')) {
+          needs2FA = true;
+        } else {
+          throw signInErr;
+        }
+      }
+
+      if (needs2FA) {
+        if (!cleanPwd) {
+          keepAliveFor2FA = true;
+          storePendingClient(hashKey, client);
           return {
             success: false,
             needPassword: true,
@@ -245,7 +303,7 @@ async function completeLogin({ apiId, apiHash, phone, phoneCodeHash, code, passw
             error: 'គណនីរបស់អ្នកមាន Two-Step Verification (2FA) — សូមបញ្ចូលពាក្យសម្ងាត់ 2FA!'
           };
         }
-        throw signInErr;
+        await doCheckPassword();
       }
     }
 
@@ -270,9 +328,18 @@ async function completeLogin({ apiId, apiHash, phone, phoneCodeHash, code, passw
       sessionString: finalSession
     };
   } catch (err) {
-    return { success: false, error: err.errorMessage || err.message || 'Failed to verify OTP' };
+    const rawErr = String(err && (err.errorMessage || err.message || 'Failed to verify OTP'));
+    if (rawErr.includes('AUTH_KEY_UNREGISTERED') || rawErr.includes('PHONE_CODE_EXPIRED')) {
+      return {
+        success: false,
+        error: 'Session OTP ផុតកំណត់ហើយ — សូមចុច "📩 ផ្ញើ OTP" ម្តងទៀត រួចបញ្ចូលទាំង OTP និង 2FA ព្រមគ្នា!'
+      };
+    }
+    return { success: false, error: rawErr };
   } finally {
-    try { await client.disconnect(); } catch (_) {}
+    if (!keepAliveFor2FA) {
+      try { await client.disconnect(); } catch (_) {}
+    }
   }
 }
 
