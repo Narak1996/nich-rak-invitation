@@ -75,7 +75,7 @@
   </style>
 
   <!-- Custom Stylesheet -->
-  <link id="main-stylesheet" rel="stylesheet" href="/css/style.css?v=20261230_rsvp_pp_v38">
+  <link id="main-stylesheet" rel="stylesheet" href="/css/style.css?v=20261230_rsvp_drawer_v39">
 
   <script>
     if ('scrollRestoration' in history) {
@@ -746,54 +746,6 @@
       </div>
     </section>
 
-    <!-- ================= 7. RSVP FORM ================= -->
-    <section id="rsvp-section" class="khmer-stationery-card px-8 sm:px-11 py-11 reveal-on-scroll">
-      <div class="text-center mb-5">
-        <h3 class="font-khmer-title text-lg sm:text-xl khmer-foil-ink" data-kh="ឆ្លើយតបការចូលរួម" data-en="Confirm Your Attendance">
-          ឆ្លើយតបការចូលរួម
-        </h3>
-        <svg class="khmer-scroll-divider mx-auto my-2.5" viewBox="0 0 260 22" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <path d="M12 11 H98 M162 11 H248" stroke="#8B241A" stroke-width="1.2"/>
-          <path d="M130 4 L135 11 L130 18 L125 11 Z" fill="#8B241A"/>
-        </svg>
-        <p class="text-xs text-[#3B1712] font-khmer-serif" data-kh="សូមមេត្តាឆ្លើយតបមុនថ្ងៃពិធី ដើម្បីភាពងាយស្រួលក្នុងការរៀបចំទទួលបដិសណ្ឋារកិច្ច" data-en="Please kindly RSVP">
-          សូមមេត្តាឆ្លើយតបមុនថ្ងៃពិធី ដើម្បីភាពងាយស្រួលក្នុងការរៀបចំទទួលបដិសណ្ឋារកិច្ច
-        </p>
-      </div>
-
-      <form id="rsvp-form" novalidate class="space-y-3.5 w-full mx-auto">
-        <div>
-          <label class="block text-xs font-bold text-[#8B241A] mb-1 font-khmer-title" data-kh="ឈ្មោះភ្ញៀវកិត្តិយស *" data-en="Guest Name *">ឈ្មោះភ្ញៀវកិត្តិយស *</label>
-          <input type="text" id="rsvp-name" required class="khmer-input w-full px-3.5 py-2.5 text-sm" placeholder="ឧ. លោក សុខ ដារ៉ា" aria-describedby="rsvp-name-error">
-          <p id="rsvp-name-error" class="field-error-msg hidden" role="alert"></p>
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-[#8B241A] mb-1 font-khmer-title" data-kh="ស្ថានភាពចូលរួម" data-en="Attendance">ស្ថានភាពចូលរួម</label>
-          <select id="rsvp-status" class="khmer-input w-full px-3.5 py-2.5 text-sm">
-            <option value="confirmed" data-kh="ចូលរួមដោយរីករាយ" data-en="Joyfully Attend">ចូលរួមដោយរីករាយ</option>
-            <option value="phnom_penh" data-kh="កាត់ចំណងដៃនៅភ្នំពេញ" data-en="Phnom Penh Blessing (កាត់ចំណងដៃនៅភ្នំពេញ)">កាត់ចំណងដៃនៅភ្នំពេញ</option>
-            <option value="declined" data-kh="ជូនពរពីចម្ងាយ (មិនអាចចូលរួម)" data-en="Send Blessings from Afar">ជូនពរពីចម្ងាយ (មិនអាចចូលរួម)</option>
-          </select>
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-[#8B241A] font-khmer-title mb-1" data-kh="ចំនួនអ្នកចូលរួម" data-en="Number of Guests">ចំនួនអ្នកចូលរួម</label>
-          <select id="rsvp-attendees" class="khmer-input w-full px-3.5 py-2.5 text-sm">
-            <option value="1">១ នាក់ (1 person)</option>
-            <option value="2" selected>២ នាក់ (2 persons)</option>
-            <option value="3">៣ នាក់ (3 persons)</option>
-            <option value="4">៤ នាក់ (4 persons)</option>
-            <option value="0">០ នាក់ (Unable to attend)</option>
-          </select>
-        </div>
-
-        <button type="submit" class="khmer-foil-btn w-full py-3 rounded-full text-sm font-bold cursor-pointer">
-          <span data-kh="បញ្ជាក់ការចូលរួម (Submit RSVP)" data-en="Submit RSVP">បញ្ជាក់ការចូលរួម (Submit RSVP)</span>
-        </button>
-      </form>
-    </section>
-
     <!-- ================= 8. WISHES GUESTBOOK ================= -->
     <section id="guestbook-section" class="khmer-stationery-card px-8 sm:px-11 py-11 text-center reveal-on-scroll">
       <h3 class="font-khmer-title text-lg sm:text-xl khmer-foil-ink mb-2" data-kh="សៀវភៅជូនពរឌីជីថល" data-en="Wishes Guestbook">
@@ -872,20 +824,57 @@
     </div><!-- /#invitation-content-stack -->
   </main>
 
-  <!-- ================= FLOATING QUICK RSVP BUTTONS ================= -->
-  <div id="floating-rsvp-actions" class="floating-rsvp-bar" role="group" aria-label="ឆ្លើយតបការចូលរួមរហ័ស">
-    <button id="btn-float-attend" type="button" class="floating-rsvp-btn floating-rsvp-attend" data-status="confirmed" onclick="quickFloatingRSVP('confirmed')">
-      <span class="floating-rsvp-icon" aria-hidden="true">✓</span>
-      <span data-kh="ចូលរួម" data-en="Attend">ចូលរួម</span>
-    </button>
-    <button id="btn-float-pp" type="button" class="floating-rsvp-btn floating-rsvp-pp" data-status="phnom_penh" onclick="quickFloatingRSVP('phnom_penh')">
-      <span class="floating-rsvp-icon" aria-hidden="true">🎁</span>
-      <span data-kh="កាត់ចំណងដៃនៅភ្នំពេញ" data-en="Phnom Penh">កាត់ចំណងដៃនៅភ្នំពេញ</span>
-    </button>
-    <button id="btn-float-decline" type="button" class="floating-rsvp-btn floating-rsvp-decline" data-status="declined" onclick="quickFloatingRSVP('declined')">
-      <span class="floating-rsvp-icon" aria-hidden="true">✕</span>
-      <span data-kh="មិនបានចូលរួម" data-en="Unable to Attend">មិនបានចូលរួម</span>
-    </button>
+  <!-- ================= FLOATING QUICK RSVP BUTTONS & EXPANDABLE FORM BOX ================= -->
+  <div id="floating-rsvp-shell" class="floating-rsvp-shell">
+    <div id="floating-rsvp-actions" class="floating-rsvp-bar" role="group" aria-label="ឆ្លើយតបការចូលរួមរហ័ស">
+      <button id="btn-float-attend" type="button" class="floating-rsvp-btn floating-rsvp-attend" data-status="confirmed" onclick="quickFloatingRSVP('confirmed')">
+        <span class="floating-rsvp-icon" aria-hidden="true">✓</span>
+        <span data-kh="ចូលរួម" data-en="Attend">ចូលរួម</span>
+      </button>
+      <button id="btn-float-pp" type="button" class="floating-rsvp-btn floating-rsvp-pp" data-status="phnom_penh" onclick="quickFloatingRSVP('phnom_penh')">
+        <span class="floating-rsvp-icon" aria-hidden="true">🎁</span>
+        <span data-kh="កាត់ចំណងដៃនៅភ្នំពេញ" data-en="Phnom Penh">កាត់ចំណងដៃនៅភ្នំពេញ</span>
+      </button>
+      <button id="btn-float-decline" type="button" class="floating-rsvp-btn floating-rsvp-decline" data-status="declined" onclick="quickFloatingRSVP('declined')">
+        <span class="floating-rsvp-icon" aria-hidden="true">✕</span>
+        <span data-kh="មិនបានចូលរួម" data-en="Unable to Attend">មិនបានចូលរួម</span>
+      </button>
+    </div>
+
+    <!-- Expandable Floating RSVP Form Box (under buttons) -->
+    <div id="floating-rsvp-drawer" class="floating-rsvp-drawer" aria-hidden="true">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="rsvp-status-label-badge" class="rsvp-status-pill rsvp-status-pill-confirmed">✓ ចូលរួមដោយរីករាយ</span>
+        </div>
+        <button type="button" onclick="closeFloatingRSVP()" class="w-7 h-7 rounded-full flex items-center justify-center text-[#8B241A] hover:bg-[#8B241A]/10 text-sm font-bold cursor-pointer shrink-0 transition" aria-label="បិទ">✕</button>
+      </div>
+
+      <form id="rsvp-form" novalidate class="space-y-3 w-full">
+        <input type="hidden" id="rsvp-status" value="confirmed">
+
+        <div>
+          <label class="block text-xs font-bold text-[#8B241A] mb-1 font-khmer-title" data-kh="ឈ្មោះភ្ញៀវកិត្តិយស *" data-en="Guest Name *">ឈ្មោះភ្ញៀវកិត្តិយស *</label>
+          <input type="text" id="rsvp-name" required class="khmer-input w-full px-3.5 py-2 text-sm" placeholder="ឧ. លោក សុខ ដារ៉ា" aria-describedby="rsvp-name-error">
+          <p id="rsvp-name-error" class="field-error-msg hidden" role="alert"></p>
+        </div>
+
+        <div id="rsvp-attendees-group">
+          <label class="block text-xs font-bold text-[#8B241A] font-khmer-title mb-1" data-kh="ចំនួនអ្នកចូលរួម" data-en="Number of Guests">ចំនួនអ្នកចូលរួម</label>
+          <select id="rsvp-attendees" class="khmer-input w-full px-3.5 py-2 text-sm">
+            <option value="1">១ នាក់ (1 person)</option>
+            <option value="2" selected>២ នាក់ (2 persons)</option>
+            <option value="3">៣ នាក់ (3 persons)</option>
+            <option value="4">៤ នាក់ (4 persons)</option>
+            <option value="0">០ នាក់ (Unable to attend)</option>
+          </select>
+        </div>
+
+        <button type="submit" class="khmer-foil-btn w-full py-2.5 rounded-full text-sm font-bold cursor-pointer">
+          <span data-kh="បញ្ជាក់ការចូលរួម (Submit RSVP)" data-en="Submit RSVP">បញ្ជាក់ការចូលរួម (Submit RSVP)</span>
+        </button>
+      </form>
+    </div>
   </div>
 
   <!-- ================= BOTTOM NAVIGATION DOCK ================= -->
@@ -895,7 +884,7 @@
     <a href="#ceremony-section" class="bottom-nav-item text-[11px] font-bold px-2 py-1.5 rounded-full">កម្មវិធី</a>
     <a href="#venue-section" class="bottom-nav-item text-[11px] font-bold px-2 py-1.5 rounded-full">ទីតាំង</a>
     <a href="#gallery-section" class="bottom-nav-item text-[11px] font-bold px-2 py-1.5 rounded-full">អាល់ប៊ុម</a>
-    <a href="#rsvp-section" class="bottom-nav-item nav-rsvp-btn text-[11px] font-bold px-2.5 py-1.5 rounded-full">RSVP</a>
+    <a href="javascript:void(0)" onclick="quickFloatingRSVP(document.getElementById('rsvp-status')?.value || 'confirmed'); return false;" class="bottom-nav-item nav-rsvp-btn text-[11px] font-bold px-2.5 py-1.5 rounded-full">RSVP</a>
     <a href="#presentation-section" class="bottom-nav-item text-[11px] font-bold px-2 py-1.5 rounded-full">ថ្លែងអំណរគុណ</a>
   </nav>
 
@@ -932,6 +921,6 @@
   </div>
 
   <!-- Main Invitation Logic -->
-  <script src="/js/invitation.js?v=20261230_rsvp_pp_v39" defer></script>
+  <script src="/js/invitation.js?v=20261230_rsvp_drawer_v40" defer></script>
 </body>
 </html>

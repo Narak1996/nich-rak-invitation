@@ -1109,16 +1109,17 @@ function renderAll() {
       rsvpPhoneEl.value = currentGuest.phone;
     }
 
-    // 4. RSVP Attendance Status
+    // 4. RSVP Attendance Status (hidden input + label badge)
     const rsvpStatusEl = document.getElementById('rsvp-status');
     if (rsvpStatusEl) {
       if (currentGuest.status === 'confirmed' || currentGuest.status === 'phnom_penh' || currentGuest.status === 'declined') {
         rsvpStatusEl.value = currentGuest.status;
         syncFloatingRSVPButtons(currentGuest.status);
+        updateRSVPStatusLabel(currentGuest.status);
       } else {
-        // Default to confirmed for quick one-click submission
         rsvpStatusEl.value = 'confirmed';
         syncFloatingRSVPButtons(null);
+        updateRSVPStatusLabel('confirmed');
       }
     }
 
@@ -1966,6 +1967,16 @@ function initEventListeners() {
     rsvpNameInput.addEventListener('input', () => clearFieldError('rsvp-name', 'rsvp-name-error'));
   }
 
+  // Close floating RSVP drawer when clicking outside the floating shell
+  document.addEventListener('click', (e) => {
+    const shell = document.getElementById('floating-rsvp-shell');
+    const drawer = document.getElementById('floating-rsvp-drawer');
+    if (!shell || !drawer || !drawer.classList.contains('is-open')) return;
+    if (!shell.contains(e.target) && !(e.target.closest && e.target.closest('.nav-rsvp-btn'))) {
+      closeFloatingRSVP();
+    }
+  });
+
   // Wish Form submission
   const wishForm = document.getElementById('wish-form');
   if (wishForm) wishForm.addEventListener('submit', handleWishSubmit);
@@ -2480,99 +2491,63 @@ function clearFieldError(inputId, errorId) {
   }
 }
 
-// Floating Quick RSVP Handler ("ចូលរួម" / "មិនបានចូលរួម")
-let floatingRsvpSubmitting = false;
-window.quickFloatingRSVP = async function quickFloatingRSVP(status) {
-  if (floatingRsvpSubmitting) return;
+// Update visible status label pill inside floating RSVP form (replaces dropdown)
+function updateRSVPStatusLabel(status) {
+  const badge = document.getElementById('rsvp-status-label-badge');
+  const attendeesGroup = document.getElementById('rsvp-attendees-group');
   const isKh = currentLang === 'kh';
+  const labels = {
+    confirmed: isKh ? '✓ ចូលរួមដោយរីករាយ' : '✓ Joyfully Attend',
+    phnom_penh: isKh ? '🎁 កាត់ចំណងដៃនៅភ្នំពេញ' : '🎁 Phnom Penh Blessing',
+    declined: isKh ? '✕ មិនបានចូលរួម (ជូនពរពីចម្ងាយ)' : '✕ Unable to Attend'
+  };
+  if (badge) {
+    badge.textContent = labels[status] || labels.confirmed;
+    badge.className = `rsvp-status-pill rsvp-status-pill-${status === 'phnom_penh' || status === 'declined' ? status : 'confirmed'}`;
+  }
+  if (attendeesGroup) {
+    attendeesGroup.classList.toggle('hidden', status === 'declined');
+  }
+}
+
+let activeFloatingRsvpStatus = null;
+
+window.closeFloatingRSVP = function closeFloatingRSVP() {
+  const drawer = document.getElementById('floating-rsvp-drawer');
+  if (drawer) {
+    drawer.classList.remove('is-open');
+    drawer.setAttribute('aria-hidden', 'true');
+  }
+};
+
+// Clicking any top floating RSVP button expands the floating form box directly underneath
+window.quickFloatingRSVP = function quickFloatingRSVP(status) {
+  const drawer = document.getElementById('floating-rsvp-drawer');
   const statusEl = document.getElementById('rsvp-status');
   const nameEl = document.getElementById('rsvp-name');
-  const attendeesEl = document.getElementById('rsvp-attendees');
 
+  // Clicking the same active button while drawer is open collapses it
+  if (drawer && drawer.classList.contains('is-open') && activeFloatingRsvpStatus === status) {
+    window.closeFloatingRSVP();
+    return;
+  }
+
+  activeFloatingRsvpStatus = status;
   if (statusEl) statusEl.value = status;
   syncAttendeesWithStatus(status);
   syncFloatingRSVPButtons(status);
-
-  const guestName = nameEl ? nameEl.value.trim() : '';
-  const isGeneral = !currentGuest || currentGuest.isGeneralGuest;
-
-  // If guest name is empty (general link), scroll to RSVP form and show inline error under input
-  if (!guestName) {
-    setFieldError(
-      'rsvp-name',
-      'rsvp-name-error',
-      isKh ? 'សូមបញ្ចូលឈ្មោះរបស់លោកអ្នក រួចចុចបញ្ជាក់ការចូលរួម!' : 'Please enter your name to confirm your RSVP!'
-    );
-    const rsvpSection = document.getElementById('rsvp-section');
-    if (rsvpSection) {
-      const targetTop = rsvpSection.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop) - 70;
-      smoothScrollToY(targetTop, 720);
-    }
-    setTimeout(() => {
-      if (nameEl) nameEl.focus();
-    }, 450);
-    return;
-  }
+  updateRSVPStatusLabel(status);
   clearFieldError('rsvp-name', 'rsvp-name-error');
 
-  // Personalized guest (or name already filled): submit RSVP immediately in one tap
-  floatingRsvpSubmitting = true;
-  const allFloatBtns = ['btn-float-attend', 'btn-float-pp', 'btn-float-decline']
-    .map(id => document.getElementById(id))
-    .filter(Boolean);
-  allFloatBtns.forEach(b => { b.disabled = true; });
+  if (drawer) {
+    drawer.classList.add('is-open');
+    drawer.setAttribute('aria-hidden', 'false');
+  }
 
-  try {
-    const phoneEl = document.getElementById('rsvp-phone');
-    const phone = phoneEl ? phoneEl.value.trim() : ((currentGuest && currentGuest.phone) || '');
-    const attendees = attendeesEl ? attendeesEl.value : (status === 'declined' ? '0' : '2');
-    const sideEl = document.getElementById('rsvp-side');
-    const side = sideEl ? sideEl.value : ((currentGuest && currentGuest.side) ? currentGuest.side : 'groom');
-
-    const res = await fetch('/api/rsvp', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        guestId: isGeneral ? null : currentGuest.id,
-        slug: isGeneral ? null : currentGuest.slug,
-        name: guestName,
-        phone,
-        status,
-        attendees,
-        side,
-        wishes: ''
-      })
-    });
-
-    const data = await res.json();
-    if (res.ok) {
-      if (currentGuest) {
-        currentGuest.status = status;
-        currentGuest.attendees = parseInt(attendees, 10) || 0;
-      }
-      if (status === 'confirmed' || status === 'phnom_penh') {
-        if (typeof confetti === 'function') {
-          confetti({ particleCount: 70, spread: 65, origin: { y: 0.7 } });
-        }
-        if (typeof window.burstHearts === 'function') {
-          window.burstHearts();
-        }
-        if (status === 'phnom_penh') {
-          showToast(isKh ? '🎁 សូមអរគុណ! បានកត់ត្រា "កាត់ចំណងដៃនៅភ្នំពេញ" របស់អ្នកហើយ។' : '🎁 Thank you! Recorded your Phnom Penh blessing.');
-        } else {
-          showToast(isKh ? '🎉 សូមអរគុណ! បានបញ្ជាក់ការចូលរួមរបស់អ្នកហើយ។' : '🎉 Thank you! Your attendance is confirmed.');
-        }
-      } else {
-        showToast(isKh ? '🙏 សូមអរគុណសម្រាប់ការឆ្លើយតប និងការជូនពរពីចម្ងាយ។' : '🙏 Thank you for letting us know.');
-      }
-    } else {
-      showToast(data.error || 'Submission error');
-    }
-  } catch (err) {
-    showToast(isKh ? 'មានបញ្ហាក្នុងការផ្ញើ សូមព្យាយាមម្តងទៀត' : 'Failed to submit RSVP');
-  } finally {
-    floatingRsvpSubmitting = false;
-    allFloatBtns.forEach(b => { b.disabled = false; });
+  if (nameEl && !nameEl.value.trim()) {
+    setTimeout(() => {
+      try { nameEl.focus(); } catch (_) {}
+    }, 220);
   }
 };
 
@@ -2644,13 +2619,20 @@ async function handleRSVPSubmit(e) {
         currentGuest.attendees = parseInt(attendees, 10) || 0;
       }
       syncFloatingRSVPButtons(status);
-      if (typeof confetti === 'function') {
+      window.closeFloatingRSVP();
+      if (typeof confetti === 'function' && status !== 'declined') {
         confetti({ particleCount: 80, spread: 70, origin: { y: 0.6 } });
       }
-      if (typeof window.burstHearts === 'function') {
+      if (typeof window.burstHearts === 'function' && status !== 'declined') {
         window.burstHearts();
       }
-      showToast(isKh ? '🎉 សូមអរគុណ! ការឆ្លើយតបរបស់អ្នកត្រូវបានកត់ត្រា។' : '🎉 Thank you! Your RSVP has been submitted.');
+      if (status === 'phnom_penh') {
+        showToast(isKh ? '🎁 សូមអរគុណ! បានកត់ត្រា "កាត់ចំណងដៃនៅភ្នំពេញ" របស់អ្នកហើយ។' : '🎁 Thank you! Recorded your Phnom Penh blessing.');
+      } else if (status === 'declined') {
+        showToast(isKh ? '🙏 សូមអរគុណសម្រាប់ការឆ្លើយតប និងការជូនពរពីចម្ងាយ។' : '🙏 Thank you for letting us know.');
+      } else {
+        showToast(isKh ? '🎉 សូមអរគុណ! ការឆ្លើយតបរបស់អ្នកត្រូវបានកត់ត្រា។' : '🎉 Thank you! Your RSVP has been submitted.');
+      }
       if (wishesEl) wishesEl.value = '';
       loadWishes();
     } else {

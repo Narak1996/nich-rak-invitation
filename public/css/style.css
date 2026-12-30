@@ -5031,8 +5031,8 @@ body.inv-closed {
 
 html.inv-closed #bottom-nav-dock,
 body.inv-closed #bottom-nav-dock,
-html.inv-closed #floating-rsvp-actions,
-body.inv-closed #floating-rsvp-actions {
+html.inv-closed #floating-rsvp-shell,
+body.inv-closed #floating-rsvp-shell {
   display: none !important;
   opacity: 0 !important;
   visibility: hidden !important;
@@ -5044,14 +5044,30 @@ body.inv-closed #floating-rsvp-actions {
   transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Floating Quick RSVP Buttons ("ចូលរួម" / "មិនបានចូលរួម") - Top Floating Bar */
-.floating-rsvp-bar {
+/* Floating Quick RSVP Shell (Top Buttons + Expandable Floating Form Box) */
+.floating-rsvp-shell {
   position: fixed;
   top: calc(14px + env(safe-area-inset-top, 0px));
-  bottom: auto;
   left: 50%;
   transform: translate3d(-50%, 0, 0);
   z-index: 140;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: calc(100vw - 16px);
+  pointer-events: none;
+  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html.with-fancybox #floating-rsvp-shell,
+body.fancybox-active #floating-rsvp-shell {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  visibility: hidden !important;
+}
+
+.floating-rsvp-bar {
+  pointer-events: auto;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -5062,15 +5078,71 @@ body.inv-closed #floating-rsvp-actions {
   box-shadow: 0 10px 26px rgba(59, 23, 18, 0.22);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  max-width: calc(100vw - 20px);
-  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  max-width: 100%;
 }
 
-html.with-fancybox #floating-rsvp-actions,
-body.fancybox-active #floating-rsvp-actions {
-  opacity: 0 !important;
-  pointer-events: none !important;
-  visibility: hidden !important;
+.floating-rsvp-drawer {
+  pointer-events: none;
+  width: min(370px, calc(100vw - 24px));
+  margin-top: 8px;
+  padding: 16px 18px;
+  border-radius: 20px;
+  background: rgba(248, 243, 234, 0.98);
+  border: 1.5px solid rgba(139, 36, 26, 0.78);
+  box-shadow: 0 18px 42px rgba(59, 23, 18, 0.28);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  opacity: 0;
+  visibility: hidden;
+  transform: translate3d(0, -10px, 0) scale(0.97);
+  max-height: 0;
+  overflow: hidden;
+  padding-top: 0;
+  padding-bottom: 0;
+  margin-top: 0;
+  border-width: 0;
+  transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), max-height 0.32s cubic-bezier(0.22, 1, 0.36, 1), padding 0.28s ease, margin-top 0.28s ease;
+}
+
+.floating-rsvp-drawer.is-open {
+  pointer-events: auto;
+  opacity: 1;
+  visibility: visible;
+  transform: translate3d(0, 0, 0) scale(1);
+  max-height: 520px;
+  padding: 16px 18px;
+  margin-top: 8px;
+  border-width: 1.5px;
+}
+
+.rsvp-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 9999px;
+  font-family: 'Kantumruy Pro', 'Battambang', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.rsvp-status-pill-confirmed {
+  background: rgba(20, 77, 50, 0.12);
+  color: #144D32;
+  border: 1px solid rgba(20, 77, 50, 0.35);
+}
+
+.rsvp-status-pill-phnom_penh {
+  background: rgba(197, 139, 43, 0.15);
+  color: #8A530D;
+  border: 1px solid rgba(197, 139, 43, 0.45);
+}
+
+.rsvp-status-pill-declined {
+  background: rgba(139, 36, 26, 0.1);
+  color: #8B241A;
+  border: 1px solid rgba(139, 36, 26, 0.35);
 }
 
 .floating-rsvp-btn {
@@ -5173,10 +5245,14 @@ body.fancybox-active #floating-rsvp-actions {
 }
 
 @media (max-width: 640px) {
-  .floating-rsvp-bar {
+  .floating-rsvp-shell {
     top: calc(10px + env(safe-area-inset-top, 0px));
     left: 8px;
     transform: none;
+    align-items: flex-start;
+    max-width: calc(100vw - 16px);
+  }
+  .floating-rsvp-bar {
     max-width: calc(100vw - 60px);
     gap: 4px;
     padding: 4px 5px;
@@ -5190,6 +5266,9 @@ body.fancybox-active #floating-rsvp-actions {
     padding: 5px 9px;
     font-size: 10.5px;
     gap: 4px;
+  }
+  .floating-rsvp-drawer {
+    width: calc(100vw - 16px);
   }
 }
 
