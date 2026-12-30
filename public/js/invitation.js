@@ -1961,10 +1961,22 @@ function initEventListeners() {
       syncFloatingRSVPButtons(rsvpStatusSelect.value);
     });
   }
+  const rsvpNameInput = document.getElementById('rsvp-name');
+  if (rsvpNameInput) {
+    rsvpNameInput.addEventListener('input', () => clearFieldError('rsvp-name', 'rsvp-name-error'));
+  }
 
   // Wish Form submission
   const wishForm = document.getElementById('wish-form');
   if (wishForm) wishForm.addEventListener('submit', handleWishSubmit);
+  const wishNameInput = document.getElementById('wish-sender-name');
+  if (wishNameInput) {
+    wishNameInput.addEventListener('input', () => clearFieldError('wish-sender-name', 'wish-name-error'));
+  }
+  const wishMsgInput = document.getElementById('wish-message');
+  if (wishMsgInput) {
+    wishMsgInput.addEventListener('input', () => clearFieldError('wish-message', 'wish-message-error'));
+  }
 }
 
 // Lucide Crisp Vector Icons Helper
@@ -2439,6 +2451,33 @@ function syncAttendeesWithStatus(status) {
   }
 }
 
+// Inline input validation helpers (replaces toast for form validation)
+function setFieldError(inputId, errorId, message) {
+  const inputEl = document.getElementById(inputId);
+  const errEl = document.getElementById(errorId);
+  if (inputEl) {
+    inputEl.classList.add('input-invalid');
+    inputEl.setAttribute('aria-invalid', 'true');
+  }
+  if (errEl) {
+    errEl.textContent = message;
+    errEl.classList.remove('hidden');
+  }
+}
+
+function clearFieldError(inputId, errorId) {
+  const inputEl = document.getElementById(inputId);
+  const errEl = document.getElementById(errorId);
+  if (inputEl) {
+    inputEl.classList.remove('input-invalid');
+    inputEl.removeAttribute('aria-invalid');
+  }
+  if (errEl) {
+    errEl.textContent = '';
+    errEl.classList.add('hidden');
+  }
+}
+
 // Floating Quick RSVP Handler ("ចូលរួម" / "មិនបានចូលរួម")
 let floatingRsvpSubmitting = false;
 window.quickFloatingRSVP = async function quickFloatingRSVP(status) {
@@ -2455,19 +2494,24 @@ window.quickFloatingRSVP = async function quickFloatingRSVP(status) {
   const guestName = nameEl ? nameEl.value.trim() : '';
   const isGeneral = !currentGuest || currentGuest.isGeneralGuest;
 
-  // If guest name is empty (general link), scroll to RSVP form and focus name input
+  // If guest name is empty (general link), scroll to RSVP form and show inline error under input
   if (!guestName) {
+    setFieldError(
+      'rsvp-name',
+      'rsvp-name-error',
+      isKh ? 'សូមបញ្ចូលឈ្មោះរបស់លោកអ្នក រួចចុចបញ្ជាក់ការចូលរួម!' : 'Please enter your name to confirm your RSVP!'
+    );
     const rsvpSection = document.getElementById('rsvp-section');
     if (rsvpSection) {
-      const targetTop = rsvpSection.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop) - 24;
+      const targetTop = rsvpSection.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop) - 70;
       smoothScrollToY(targetTop, 720);
     }
     setTimeout(() => {
       if (nameEl) nameEl.focus();
     }, 450);
-    showToast(isKh ? 'សូមបញ្ចូលឈ្មោះរបស់លោកអ្នក រួចចុចបញ្ជាក់ការចូលរួម!' : 'Please enter your name to confirm your RSVP!');
     return;
   }
+  clearFieldError('rsvp-name', 'rsvp-name-error');
 
   // Personalized guest (or name already filled): submit RSVP immediately in one tap
   floatingRsvpSubmitting = true;
@@ -2535,10 +2579,15 @@ async function handleRSVPSubmit(e) {
   const name = nameEl ? nameEl.value.trim() : '';
 
   if (!name) {
-    showToast(isKh ? 'សូមបញ្ចូលឈ្មោះរបស់លោកអ្នកជាមុនសិន!' : 'Please enter your guest name!');
+    setFieldError(
+      'rsvp-name',
+      'rsvp-name-error',
+      isKh ? 'សូមបញ្ចូលឈ្មោះរបស់លោកអ្នកជាមុនសិន!' : 'Please enter your guest name!'
+    );
     if (nameEl) nameEl.focus();
     return;
   }
+  clearFieldError('rsvp-name', 'rsvp-name-error');
 
   const submitBtn = e.target.querySelector('button[type="submit"]');
   const origBtnHtml = submitBtn ? submitBtn.innerHTML : '';
@@ -2629,8 +2678,22 @@ async function handleWishSubmit(e) {
 
   const isKh = currentLang === 'kh';
 
-  if (!name || !message) {
-    showToast(isKh ? 'សូមបំពេញឈ្មោះ និងពាក្យជូនពរ' : 'Please enter your name and message');
+  let hasWishError = false;
+  if (!name) {
+    setFieldError('wish-sender-name', 'wish-name-error', isKh ? 'សូមបញ្ចូលឈ្មោះរបស់អ្នក!' : 'Please enter your name!');
+    hasWishError = true;
+  } else {
+    clearFieldError('wish-sender-name', 'wish-name-error');
+  }
+  if (!message) {
+    setFieldError('wish-message', 'wish-message-error', isKh ? 'សូមសរសេរពាក្យជូនពររបស់អ្នក!' : 'Please enter your wish message!');
+    hasWishError = true;
+  } else {
+    clearFieldError('wish-message', 'wish-message-error');
+  }
+  if (hasWishError) {
+    const focusEl = !name ? document.getElementById('wish-sender-name') : document.getElementById('wish-message');
+    if (focusEl) focusEl.focus();
     return;
   }
 

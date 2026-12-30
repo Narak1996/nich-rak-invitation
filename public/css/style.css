@@ -5140,6 +5140,22 @@ body.fancybox-active #floating-rsvp-actions {
   box-shadow: 0 0 0 2.5px rgba(212, 175, 55, 0.8), 0 6px 14px rgba(139, 36, 26, 0.32);
 }
 
+.field-error-msg {
+  margin-top: 5px;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: #B91C1C;
+  font-family: 'Kantumruy Pro', 'Battambang', sans-serif;
+  text-align: left;
+}
+
+.khmer-input.input-invalid {
+  border-color: #DC2626 !important;
+  box-shadow: 0 0 0 2.5px rgba(220, 38, 38, 0.16) !important;
+  background-color: #FEF2F2 !important;
+}
+
 @media (max-width: 640px) {
   .floating-rsvp-bar {
     top: calc(10px + env(safe-area-inset-top, 0px));

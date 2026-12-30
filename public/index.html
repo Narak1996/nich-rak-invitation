@@ -75,7 +75,7 @@
   </style>
 
   <!-- Custom Stylesheet -->
-  <link id="main-stylesheet" rel="stylesheet" href="/css/style.css?v=20261230_floating_rsvp_top_v36">
+  <link id="main-stylesheet" rel="stylesheet" href="/css/style.css?v=20261230_inline_validate_v37">
 
   <script>
     if ('scrollRestoration' in history) {
@@ -761,10 +761,11 @@
         </p>
       </div>
 
-      <form id="rsvp-form" class="space-y-3.5 w-full mx-auto">
+      <form id="rsvp-form" novalidate class="space-y-3.5 w-full mx-auto">
         <div>
           <label class="block text-xs font-bold text-[#8B241A] mb-1 font-khmer-title" data-kh="ឈ្មោះភ្ញៀវកិត្តិយស *" data-en="Guest Name *">ឈ្មោះភ្ញៀវកិត្តិយស *</label>
-          <input type="text" id="rsvp-name" required class="khmer-input w-full px-3.5 py-2.5 text-sm" placeholder="ឧ. លោក សុខ ដារ៉ា">
+          <input type="text" id="rsvp-name" required class="khmer-input w-full px-3.5 py-2.5 text-sm" placeholder="ឧ. លោក សុខ ដារ៉ា" aria-describedby="rsvp-name-error">
+          <p id="rsvp-name-error" class="field-error-msg hidden" role="alert"></p>
         </div>
 
         <div>
@@ -803,9 +804,15 @@
       </svg>
 
       <div id="wish-form-card" class="p-3 rounded-xl border border-[#C8A57E]/70 bg-[#FAF6ED]/85 mb-4">
-        <form id="wish-form" class="space-y-3">
-          <input type="text" id="wish-sender-name" required readonly placeholder="ឈ្មោះរបស់អ្នក *" class="khmer-input w-full px-3.5 py-2 text-xs font-semibold cursor-default">
-          <textarea id="wish-message" rows="2" required placeholder="សរសេរសារជូនពរនៅទីនេះ..." class="khmer-input w-full px-3.5 py-2 text-xs"></textarea>
+        <form id="wish-form" novalidate class="space-y-3 text-left">
+          <div>
+            <input type="text" id="wish-sender-name" required readonly placeholder="ឈ្មោះរបស់អ្នក *" class="khmer-input w-full px-3.5 py-2 text-xs font-semibold cursor-default" aria-describedby="wish-name-error">
+            <p id="wish-name-error" class="field-error-msg hidden" role="alert"></p>
+          </div>
+          <div>
+            <textarea id="wish-message" rows="2" required placeholder="សរសេរសារជូនពរនៅទីនេះ..." class="khmer-input w-full px-3.5 py-2 text-xs" aria-describedby="wish-message-error"></textarea>
+            <p id="wish-message-error" class="field-error-msg hidden" role="alert"></p>
+          </div>
           <button type="submit" class="khmer-foil-btn w-full py-2.5 rounded-full text-xs font-bold cursor-pointer">
             <span>ផ្ញើសារជូនពរ (Send Wish)</span>
           </button>
@@ -920,6 +927,6 @@
   </div>
 
   <!-- Main Invitation Logic -->
-  <script src="/js/invitation.js?v=20261230_floating_rsvp_v37" defer></script>
+  <script src="/js/invitation.js?v=20261230_inline_validate_v38" defer></script>
 </body>
 </html>
