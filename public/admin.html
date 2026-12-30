@@ -1430,8 +1430,15 @@
         <!-- Right: Editable Khmer Caption & Share Actions -->
         <div class="space-y-3">
           <div>
-            <label class="block text-xs font-bold text-[#4E3227] mb-1">សារគោរពអញ្ជើញ (Telegram Caption)</label>
-            <textarea id="tg-card-caption" rows="10" class="w-full px-3 py-2.5 text-xs leading-relaxed rounded-xl border border-[#E5D5BC] bg-[#FAF7F2] focus:bg-white focus:outline-none focus:border-[#C5A059] text-[#3B1E14]"></textarea>
+            <div class="flex items-center justify-between gap-2 mb-1.5 flex-wrap">
+              <label class="block text-xs font-bold text-[#4E3227]">សារគោរពអញ្ជើញ (Telegram Caption)</label>
+              <div class="flex items-center gap-1" id="tg-caption-style-btns">
+                <button type="button" data-style="formal" onclick="applyTelegramCaptionStyle('formal')" class="tg-style-pill px-2 py-0.5 rounded-full text-[10px] font-bold border border-[#8B241A] bg-[#8B241A] text-white cursor-pointer transition">🌸 ផ្លូវការ</button>
+                <button type="button" data-style="warm" onclick="applyTelegramCaptionStyle('warm')" class="tg-style-pill px-2 py-0.5 rounded-full text-[10px] font-bold border border-[#E5D5BC] bg-[#FAF7F2] text-[#4E3227] hover:border-[#8B241A] cursor-pointer transition">💐 បងប្អូន</button>
+                <button type="button" data-style="friend" onclick="applyTelegramCaptionStyle('friend')" class="tg-style-pill px-2 py-0.5 rounded-full text-[10px] font-bold border border-[#E5D5BC] bg-[#FAF7F2] text-[#4E3227] hover:border-[#8B241A] cursor-pointer transition">🎉 មិត្តភក្តិ</button>
+              </div>
+            </div>
+            <textarea id="tg-card-caption" rows="11" class="w-full px-3 py-2.5 text-xs leading-relaxed rounded-xl border border-[#E5D5BC] bg-[#FAF7F2] focus:bg-white focus:outline-none focus:border-[#8B241A] text-[#3B1712]"></textarea>
           </div>
 
           <div class="grid grid-cols-1 gap-2">
@@ -1634,6 +1641,6 @@
   <div id="toast-notice" class="toast-notice"></div>
 
   <!-- Admin JS Script -->
-  <script src="/js/admin.js?v=20261230_tg_qr_card_v3" defer></script>
+  <script src="/js/admin.js?v=20261230_tg_card_cover_v4" defer></script>
 </body>
 </html>
