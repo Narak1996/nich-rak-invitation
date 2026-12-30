@@ -1431,8 +1431,57 @@
           </p>
         </div>
 
-        <!-- Right: Editable Khmer Caption & Share Actions -->
+        <!-- Right: Editable Khmer Caption & Direct Telegram Send -->
         <div class="space-y-3">
+          <!-- Personal Telegram Account Status & Direct @username Target -->
+          <div class="p-3 rounded-xl border border-[#E5D5BC] bg-[#FAF7F2] space-y-2.5">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span id="tg-user-status-badge" class="text-[11px] font-bold text-[#7A6F68]">⚪ កំពុងពិនិត្យគណនី Telegram...</span>
+              <div class="flex items-center gap-1.5">
+                <button type="button" id="btn-tg-user-toggle-login" onclick="toggleTelegramUserLoginPanel()" class="px-2.5 py-1 rounded-lg bg-[#8B241A] hover:bg-[#6E1912] text-white text-[10px] font-bold cursor-pointer transition">
+                  🔐 ភ្ជាប់គណនីផ្ទាល់ខ្លួន
+                </button>
+                <button type="button" id="btn-tg-user-logout" onclick="logoutTelegramUser()" class="hidden px-2 py-1 rounded-lg bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 text-[10px] font-bold cursor-pointer transition">
+                  ផ្តាច់ (Logout)
+                </button>
+              </div>
+            </div>
+
+            <!-- Collapsible Personal Telegram MTProto Login Form -->
+            <div id="tg-user-login-panel" class="hidden p-2.5 rounded-xl bg-white border border-[#E5D5BC] space-y-2 text-xs">
+              <p class="text-[10.5px] text-[#7A6F68] leading-relaxed">
+                យក <strong>API ID</strong> និង <strong>API Hash</strong> ពី <a href="https://my.telegram.org/apps" target="_blank" rel="noopener" class="text-sky-600 underline font-semibold">my.telegram.org/apps</a> ដើម្បីផ្ញើរូប + សារផ្ទាល់ពីគណនី Telegram របស់អ្នក៖
+              </p>
+              <div class="grid grid-cols-2 gap-2">
+                <input type="text" id="tg-user-api-id" placeholder="API ID (ឧ. 12345678)" class="px-2.5 py-1.5 text-xs rounded-lg border border-[#E5D5BC] bg-[#FAF7F2]">
+                <input type="password" id="tg-user-api-hash" placeholder="API Hash" class="px-2.5 py-1.5 text-xs rounded-lg border border-[#E5D5BC] bg-[#FAF7F2]">
+              </div>
+              <div class="flex gap-2">
+                <input type="text" id="tg-user-phone" placeholder="លេខទូរសព្ទ (+855...)" class="flex-1 px-2.5 py-1.5 text-xs rounded-lg border border-[#E5D5BC] bg-[#FAF7F2]">
+                <button type="button" id="btn-tg-send-otp" onclick="startTelegramUserLogin()" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold rounded-lg cursor-pointer whitespace-nowrap">
+                  📩 ផ្ញើ OTP
+                </button>
+              </div>
+
+              <!-- Step 2: OTP & optional 2FA password -->
+              <div id="tg-user-otp-step" class="hidden space-y-2 pt-1.5 border-t border-[#E5D5BC]">
+                <div class="flex gap-2">
+                  <input type="text" id="tg-user-otp-code" placeholder="បញ្ចូលកូដ OTP ពី Telegram" class="flex-1 px-2.5 py-1.5 text-xs rounded-lg border border-sky-300 bg-sky-50/40">
+                  <button type="button" id="btn-tg-verify-otp" onclick="completeTelegramUserLogin()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold rounded-lg cursor-pointer whitespace-nowrap">
+                    ✓ បញ្ជាក់
+                  </button>
+                </div>
+                <input type="password" id="tg-user-2fa-pwd" placeholder="ពាក្យសម្ងាត់ 2FA (បើគណនីមាន Two-Step Verification)" class="hidden w-full px-2.5 py-1.5 text-xs rounded-lg border border-amber-300 bg-amber-50/40">
+              </div>
+            </div>
+
+            <!-- Direct Recipient @username / Phone Input -->
+            <div>
+              <label class="block text-[11px] font-bold text-[#4E3227] mb-1">ផ្ញើផ្ទាល់ទៅ Telegram @username ឬ លេខទូរសព្ទ (Direct Send)</label>
+              <input type="text" id="tg-direct-target" placeholder="@username ឬ +85512345678 (ទុកទទេដើម្បីផ្ញើចូល Bot Group)" class="w-full px-3 py-2 text-xs rounded-xl border border-[#E5D5BC] bg-white focus:outline-none focus:border-sky-500 text-[#3B1712]">
+            </div>
+          </div>
+
           <div>
             <div class="flex items-center justify-between gap-2 mb-1.5 flex-wrap">
               <label class="block text-xs font-bold text-[#4E3227]">សារគោរពអញ្ជើញ (Telegram Caption)</label>
@@ -1442,7 +1491,7 @@
                 <button type="button" data-style="friend" onclick="applyTelegramCaptionStyle('friend')" class="tg-style-pill px-2 py-0.5 rounded-full text-[10px] font-bold border border-[#E5D5BC] bg-[#FAF7F2] text-[#4E3227] hover:border-[#8B241A] cursor-pointer transition">🎉 មិត្តភក្តិ</button>
               </div>
             </div>
-            <textarea id="tg-card-caption" rows="11" class="w-full px-3 py-2.5 text-xs leading-relaxed rounded-xl border border-[#E5D5BC] bg-[#FAF7F2] focus:bg-white focus:outline-none focus:border-[#8B241A] text-[#3B1712]"></textarea>
+            <textarea id="tg-card-caption" rows="8" class="w-full px-3 py-2.5 text-xs leading-relaxed rounded-xl border border-[#E5D5BC] bg-[#FAF7F2] focus:bg-white focus:outline-none focus:border-[#8B241A] text-[#3B1712]"></textarea>
           </div>
 
           <div class="grid grid-cols-1 gap-2">
@@ -1450,10 +1499,6 @@
               <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/></svg>
               <span>ផ្ញើរូបកាត + សារទៅ Telegram (Send Image &amp; Text)</span>
             </button>
-
-            <p class="text-[10.5px] text-[#7A6F68] text-center leading-relaxed">
-              💡 ចុចម្តងផ្ញើទាំង <strong>រូបកាត QR + សារជូនពរ</strong> ចូល Telegram របស់អ្នកភ្លាម រួច Forward ជូនភ្ញៀវ!
-            </p>
 
             <button type="button" onclick="downloadTelegramCard()" class="w-full py-2 px-4 bg-[#FAF7F2] hover:bg-[#E5D5BC]/50 text-[#4E3227] border border-[#E5D5BC] text-xs font-bold rounded-xl transition cursor-pointer">
               ⬇️ ទាញយករូបកាត PNG (Download Card)
@@ -1640,6 +1685,6 @@
   <div id="toast-notice" class="toast-notice"></div>
 
   <!-- Admin JS Script -->
-  <script src="/js/admin.js?v=20261230_tg_send_both_v12" defer></script>
+  <script src="/js/admin.js?v=20261230_tg_mtproto_v13" defer></script>
 </body>
 </html>

@@ -29,7 +29,9 @@ if (!fs.existsSync(UPLOAD_DIR)) fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 // Cloud Database (MongoDB Atlas) Adapter with File Fallback
 const db = require('./db');
 const telegram = require('./telegram');
+const telegramUser = require('./telegram-user');
 const sheets = require('./sheets');
+telegramUser.attachDB(db);
 
 // Ensure DB initialization works on both local server and Vercel serverless
 let dbInitPromise = null;
@@ -628,10 +630,11 @@ app.get('/api/wedding', async (req, res) => {
   res.set('Pragma', 'no-cache');
   res.set('Expires', '0');
   const data = readJSON(WEDDING_FILE);
-  // Do not expose admin credentials
+  // Do not expose admin or personal Telegram MTProto session credentials
   const safeData = { ...data };
   delete safeData.admin;
   delete safeData.ai;
+  delete safeData.telegramUser;
   safeData.googleSheets = sheets.getConfig();
   res.json(safeData);
 });
@@ -693,7 +696,8 @@ app.put('/api/wedding', requireAdmin, async (req, res) => {
   const updated = {
     ...current,
     ...req.body,
-    admin: current.admin // Preserve admin credentials
+    admin: current.admin, // Preserve admin credentials
+    telegramUser: current.telegramUser // Preserve personal Telegram MTProto session
   };
   await db.saveWedding(updated);
   // Persist to Google Sheets so updates survive Vercel serverless cold starts
@@ -1867,6 +1871,67 @@ app.post('/api/telegram/send-card', requireAdmin, async (req, res) => {
       return res.status(400).json(result);
     }
     res.json(result);
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+// ================= PERSONAL TELEGRAM ACCOUNT (MTPROTO / GRAMJS) API =================
+app.get('/api/telegram-user/status', requireAdmin, (req, res) => {
+  res.json(telegramUser.getStatus());
+});
+
+app.post('/api/telegram-user/start-login', requireAdmin, async (req, res) => {
+  try {
+    const { apiId, apiHash, phone } = req.body || {};
+    const result = await telegramUser.startLogin({ apiId, apiHash, phone });
+    res.status(result.success ? 200 : 400).json(result);
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+app.post('/api/telegram-user/complete-login', requireAdmin, async (req, res) => {
+  try {
+    const { apiId, apiHash, phone, phoneCodeHash, code, password, tempSession } = req.body || {};
+    const result = await telegramUser.completeLogin({ apiId, apiHash, phone, phoneCodeHash, code, password, tempSession });
+    res.status(result.success ? 200 : 400).json(result);
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+app.post('/api/telegram-user/logout', requireAdmin, async (req, res) => {
+  try {
+    await telegramUser.logout();
+    res.json({ success: true });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+app.post('/api/telegram-user/send-card', requireAdmin, async (req, res) => {
+  try {
+    const { target, imageDataUrl, caption, guestName } = req.body || {};
+    if (!target || !String(target).trim()) {
+      return res.status(400).json({ success: false, error: 'សូមបញ្ចូល Telegram @username ឬលេខទូរសព្ទ!' });
+    }
+    if (!imageDataUrl || !String(imageDataUrl).startsWith('data:image/')) {
+      return res.status(400).json({ success: false, error: 'Missing QR card image data' });
+    }
+    const base64Part = String(imageDataUrl).split(',')[1];
+    if (!base64Part) {
+      return res.status(400).json({ success: false, error: 'Invalid image data' });
+    }
+    const imgBuffer = Buffer.from(base64Part, 'base64');
+    const safeName = String(guestName || 'guest').replace(/[\\/:*?"<>|\s]+/g, '_');
+    const result = await telegramUser.sendPhotoDirect({
+      target,
+      imageBuffer: imgBuffer,
+      caption: caption || '',
+      filename: `invitation-${safeName}.png`
+    });
+    res.status(result.success ? 200 : 400).json(result);
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
   }

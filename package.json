@@ -20,7 +20,8 @@
     "express": "^5.2.1",
     "mongodb": "^7.6.0",
     "multer": "^2.4.0",
-    "qrcode": "^1.5.4"
+    "qrcode": "^1.5.4",
+    "telegram": "^2.26.22"
   },
   "devDependencies": {
     "localtunnel": "^2.0.2"

@@ -5,4 +5,5 @@ npm-debug.log*
 tools/
 tunnel.js
 data/sessions.json
+data/telegram-user-session.json
 .idea/

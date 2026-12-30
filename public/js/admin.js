@@ -2875,6 +2875,9 @@ window.openTelegramCardModal = async function(guestUrl, guestName) {
 
   if (subtitle) subtitle.textContent = guestName;
   window.applyTelegramCaptionStyle('formal');
+  loadTelegramUserStatus();
+  const targetInput = document.getElementById('tg-direct-target');
+  if (targetInput) targetInput.value = '';
   if (previewImg) { previewImg.src = ''; previewImg.classList.add('hidden'); }
   if (loadingEl) {
     loadingEl.textContent = 'កំពុងបង្កើតកាត QR... (Generating...)';
@@ -3000,10 +3003,158 @@ window.downloadTelegramCard = function() {
   showToast('✓ បានទាញយករូបកាត QR ជោគជ័យ!');
 };
 
+// ================= PERSONAL TELEGRAM ACCOUNT (MTPROTO) LOGIN & DIRECT SEND =================
+let tgUserLoginFlow = {
+  phoneCodeHash: '',
+  tempSession: '',
+  connected: false
+};
+
+window.loadTelegramUserStatus = async function() {
+  const badge = document.getElementById('tg-user-status-badge');
+  const toggleBtn = document.getElementById('btn-tg-user-toggle-login');
+  const logoutBtn = document.getElementById('btn-tg-user-logout');
+  const apiIdEl = document.getElementById('tg-user-api-id');
+  const phoneEl = document.getElementById('tg-user-phone');
+  try {
+    const res = await fetch('/api/telegram-user/status');
+    const st = await res.json();
+    tgUserLoginFlow.connected = Boolean(st.connected);
+    if (st.apiId && apiIdEl && !apiIdEl.value) apiIdEl.value = st.apiId;
+    if (st.phone && phoneEl && !phoneEl.value) phoneEl.value = st.phone;
+
+    if (st.connected) {
+      const label = st.username ? `@${st.username}` : (st.firstName || st.phone || 'Connected');
+      if (badge) {
+        badge.textContent = `🟢 ភ្ជាប់គណនីផ្ទាល់ខ្លួន៖ ${label}`;
+        badge.className = 'text-[11px] font-bold text-emerald-700';
+      }
+      if (toggleBtn) toggleBtn.classList.add('hidden');
+      if (logoutBtn) logoutBtn.classList.remove('hidden');
+      const panel = document.getElementById('tg-user-login-panel');
+      if (panel) panel.classList.add('hidden');
+    } else {
+      if (badge) {
+        badge.textContent = '⚪ មិនទាន់ភ្ជាប់គណនី Telegram ផ្ទាល់ខ្លួន';
+        badge.className = 'text-[11px] font-bold text-amber-700';
+      }
+      if (toggleBtn) toggleBtn.classList.remove('hidden');
+      if (logoutBtn) logoutBtn.classList.add('hidden');
+    }
+  } catch (_) {
+    if (badge) badge.textContent = '⚪ មិនទាន់ភ្ជាប់គណនី Telegram';
+  }
+};
+
+window.toggleTelegramUserLoginPanel = function(forceShow = null) {
+  const panel = document.getElementById('tg-user-login-panel');
+  if (!panel) return;
+  if (forceShow === true) panel.classList.remove('hidden');
+  else if (forceShow === false) panel.classList.add('hidden');
+  else panel.classList.toggle('hidden');
+};
+
+window.startTelegramUserLogin = async function() {
+  const apiId = (document.getElementById('tg-user-api-id')?.value || '').trim();
+  const apiHash = (document.getElementById('tg-user-api-hash')?.value || '').trim();
+  const phone = (document.getElementById('tg-user-phone')?.value || '').trim();
+  const btn = document.getElementById('btn-tg-send-otp');
+
+  if (!apiId || !phone) {
+    showToast('⚠️ សូមបញ្ចូល API ID, API Hash និងលេខទូរសព្ទ (+855...)', 'error');
+    return;
+  }
+
+  const orig = btn ? btn.textContent : '';
+  if (btn) { btn.disabled = true; btn.textContent = '⏳...'; }
+  try {
+    const res = await fetch('/api/telegram-user/start-login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ apiId, apiHash, phone })
+    });
+    const data = await res.json();
+    if (res.ok && data.success) {
+      tgUserLoginFlow.phoneCodeHash = data.phoneCodeHash;
+      tgUserLoginFlow.tempSession = data.tempSession;
+      const otpStep = document.getElementById('tg-user-otp-step');
+      if (otpStep) otpStep.classList.remove('hidden');
+      const codeInput = document.getElementById('tg-user-otp-code');
+      if (codeInput) codeInput.focus();
+      showToast('✓ Telegram បានផ្ញើលេខកូដ OTP ទៅគណនីរបស់អ្នកហើយ! សូមបញ្ចូលកូដខាងក្រោម។');
+    } else {
+      showToast(`⚠️ ${data.error || 'មិនអាចផ្ញើ OTP បានទេ'}`, 'error');
+    }
+  } catch (err) {
+    showToast('⚠️ មានបញ្ហាក្នុងការផ្ញើ OTP', 'error');
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = orig; }
+  }
+};
+
+window.completeTelegramUserLogin = async function() {
+  const apiId = (document.getElementById('tg-user-api-id')?.value || '').trim();
+  const apiHash = (document.getElementById('tg-user-api-hash')?.value || '').trim();
+  const phone = (document.getElementById('tg-user-phone')?.value || '').trim();
+  const code = (document.getElementById('tg-user-otp-code')?.value || '').trim();
+  const password = (document.getElementById('tg-user-2fa-pwd')?.value || '').trim();
+  const btn = document.getElementById('btn-tg-verify-otp');
+
+  const orig = btn ? btn.textContent : '';
+  if (btn) { btn.disabled = true; btn.textContent = '⏳...'; }
+  try {
+    const res = await fetch('/api/telegram-user/complete-login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        apiId,
+        apiHash,
+        phone,
+        phoneCodeHash: tgUserLoginFlow.phoneCodeHash,
+        tempSession: tgUserLoginFlow.tempSession,
+        code,
+        password
+      })
+    });
+    const data = await res.json();
+    if (res.ok && data.success) {
+      showToast(`🎉 ភ្ជាប់គណនី Telegram (${data.user?.username ? '@' + data.user.username : phone}) ជោគជ័យ!`);
+      await window.loadTelegramUserStatus();
+    } else if (data.needPassword) {
+      if (data.tempSession) tgUserLoginFlow.tempSession = data.tempSession;
+      const pwdEl = document.getElementById('tg-user-2fa-pwd');
+      if (pwdEl) {
+        pwdEl.classList.remove('hidden');
+        pwdEl.focus();
+      }
+      showToast('🔐 សូមបញ្ចូលពាក្យសម្ងាត់ 2FA របស់ Telegram រួចចុចបញ្ជាក់ម្តងទៀត!');
+    } else {
+      showToast(`⚠️ ${data.error || 'កូដ OTP មិនត្រឹមត្រូវទេ'}`, 'error');
+    }
+  } catch (err) {
+    showToast('⚠️ មានបញ្ហាក្នុងការបញ្ជាក់ OTP', 'error');
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = orig; }
+  }
+};
+
+window.logoutTelegramUser = async function() {
+  if (!confirm('តើអ្នកចង់ផ្តាច់គណនី Telegram ផ្ទាល់ខ្លួនមែនទេ?')) return;
+  try {
+    await fetch('/api/telegram-user/logout', { method: 'POST' });
+    showToast('✓ បានផ្តាច់គណនី Telegram ផ្ទាល់ខ្លួនហើយ');
+    await window.loadTelegramUserStatus();
+  } catch (_) {}
+};
+
 // 1-Click Send BOTH QR Card Image + Khmer Caption together in ONE Telegram message
+// If @username or phone is provided -> sends directly from your Personal Telegram Account (MTProto)
+// If left empty -> sends to your configured Telegram Bot chat/group
 window.sendTelegramCardBoth = async function() {
   const captionEl = document.getElementById('tg-card-caption');
   const caption = captionEl ? captionEl.value.trim() : '';
+  const targetEl = document.getElementById('tg-direct-target');
+  const target = targetEl ? targetEl.value.trim() : '';
   const { blob, dataUrl, guestName } = currentTgCardState;
   const btn = document.getElementById('btn-tg-send-both');
 
@@ -3012,47 +3163,47 @@ window.sendTelegramCardBoth = async function() {
     return;
   }
 
-  // On Mobile devices, try native OS share (sends both PNG file + caption directly to Telegram app)
-  const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
-  if (isMobile && typeof navigator.share === 'function' && typeof navigator.canShare === 'function') {
-    const safeFile = (guestName || 'guest').replace(/[\\/:*?"<>|]+/g, '_');
-    const file = new File([blob], `invitation-${safeFile}.png`, { type: 'image/png' });
-    if (navigator.canShare({ files: [file] })) {
-      try {
-        await navigator.share({
-          files: [file],
-          title: `លិខិតអញ្ជើញ - ${guestName}`,
-          text: caption
-        });
-        return;
-      } catch (err) {
-        if (err && err.name === 'AbortError') return;
-      }
-    }
+  // If user entered a @username or phone number, send directly via Personal Telegram Account
+  const usePersonalDirect = Boolean(target);
+  if (usePersonalDirect && !tgUserLoginFlow.connected) {
+    window.toggleTelegramUserLoginPanel(true);
+    showToast('🔐 សូមភ្ជាប់គណនី Telegram ផ្ទាល់ខ្លួនជាមុនសិន ដើម្បីផ្ញើផ្ទាល់ទៅ ' + target);
+    return;
   }
 
-  // Send BOTH Image + Caption in ONE Telegram message via configured Telegram Bot
   const origHtml = btn ? btn.innerHTML : '';
   if (btn) {
     btn.disabled = true;
     btn.classList.add('opacity-70', 'cursor-wait');
-    btn.innerHTML = '<span>⏳ កំពុងផ្ញើរូបកាត + សារទៅ Telegram...</span>';
+    btn.innerHTML = usePersonalDirect
+      ? `<span>⏳ កំពុងផ្ញើរូបកាត + សារផ្ទាល់ទៅ ${escapeHTML(target)}...</span>`
+      : '<span>⏳ កំពុងផ្ញើរូបកាត + សារទៅ Telegram...</span>';
   }
 
   try {
-    const res = await fetch('/api/telegram/send-card', {
+    const endpoint = usePersonalDirect ? '/api/telegram-user/send-card' : '/api/telegram/send-card';
+    const payload = usePersonalDirect
+      ? { target, imageDataUrl: dataUrl, caption, guestName }
+      : { imageDataUrl: dataUrl, caption, guestName };
+
+    const res = await fetch(endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        imageDataUrl: dataUrl,
-        caption,
-        guestName
-      })
+      body: JSON.stringify(payload)
     });
     const result = await res.json().catch(() => ({}));
     if (res.ok && result.success) {
-      showToast('✓ បានផ្ញើទាំងរូបកាត QR + សារទៅ Telegram ជោគជ័យ! អាច Forward ជូនភ្ញៀវភ្លាមៗបាន។');
+      if (usePersonalDirect) {
+        showToast(`🎉 បានផ្ញើរូបកាត QR + សារផ្ទាល់ទៅ ${result.target || target} ដោយជោគជ័យ!`);
+      } else {
+        showToast('✓ បានផ្ញើទាំងរូបកាត QR + សារទៅ Telegram Group ជោគជ័យ! អាច Forward ជូនភ្ញៀវភ្លាមៗបាន។');
+      }
     } else {
+      if (result.notLoggedIn) {
+        tgUserLoginFlow.connected = false;
+        window.loadTelegramUserStatus();
+        window.toggleTelegramUserLoginPanel(true);
+      }
       showToast(`⚠️ មិនអាចផ្ញើទៅ Telegram បានទេ៖ ${result.error || 'Error'}`, 'error');
     }
   } catch (err) {
