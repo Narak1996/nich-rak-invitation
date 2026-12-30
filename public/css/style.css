@@ -5060,10 +5060,12 @@ body.inv-closed #floating-rsvp-shell {
 }
 
 html.with-fancybox #floating-rsvp-shell,
-body.fancybox-active #floating-rsvp-shell {
+body.fancybox-active #floating-rsvp-shell,
+#floating-rsvp-shell.is-submitted {
   opacity: 0 !important;
   pointer-events: none !important;
   visibility: hidden !important;
+  transform: translate3d(-50%, -26px, 0) !important;
 }
 
 .floating-rsvp-bar {

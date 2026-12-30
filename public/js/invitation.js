@@ -2520,11 +2520,14 @@ window.closeFloatingRSVP = function closeFloatingRSVP() {
   }
 };
 
-// Clicking any top floating RSVP button expands the floating form box directly underneath
+// Clicking any top floating RSVP button (or bottom nav RSVP) expands the floating form box directly underneath
 window.quickFloatingRSVP = function quickFloatingRSVP(status) {
+  const shell = document.getElementById('floating-rsvp-shell');
   const drawer = document.getElementById('floating-rsvp-drawer');
   const statusEl = document.getElementById('rsvp-status');
   const nameEl = document.getElementById('rsvp-name');
+
+  if (shell) shell.classList.remove('is-submitted');
 
   // Clicking the same active button while drawer is open collapses it
   if (drawer && drawer.classList.contains('is-open') && activeFloatingRsvpStatus === status) {
@@ -2620,6 +2623,8 @@ async function handleRSVPSubmit(e) {
       }
       syncFloatingRSVPButtons(status);
       window.closeFloatingRSVP();
+      const floatingShell = document.getElementById('floating-rsvp-shell');
+      if (floatingShell) floatingShell.classList.add('is-submitted');
       if (typeof confetti === 'function' && status !== 'declined') {
         confetti({ particleCount: 80, spread: 70, origin: { y: 0.6 } });
       }
