@@ -50,6 +50,7 @@ let currentLang = 'kh';
 let weddingData = null;
 let currentGuest = null;
 let isAudioPlaying = false;
+let userPausedMusic = false;
 const audioPlayer = new Audio();
 
 // YouTube Background Music Player State (Lazy-mounted on user gesture to save ~130MB RAM on initial load)
@@ -113,12 +114,31 @@ function loadScriptOnce(src) {
   });
 }
 
+// Preload the lightweight YouTube IFrame API script (~1KB) without mounting any iframe,
+// so YT.Player can be constructed synchronously inside the user's click gesture.
+function preloadYouTubeIframeAPI() {
+  if (window.YT && window.YT.Player) return;
+  if (document.getElementById('yt-iframe-api-script')) return;
+  const tag = document.createElement('script');
+  tag.id = 'yt-iframe-api-script';
+  tag.src = 'https://www.youtube.com/iframe_api';
+  const firstScript = document.getElementsByTagName('script')[0];
+  if (firstScript && firstScript.parentNode) {
+    firstScript.parentNode.insertBefore(tag, firstScript);
+  } else {
+    document.head.appendChild(tag);
+  }
+}
+
 // Mount YouTube IFrame Player only when the user actually requests playback
 function mountYouTubeMusicPlayer() {
   if (!pendingYtId) return;
-  if (ytMusicPlayer && ytMusicPlayer.loadVideoById) {
-    if (pendingYtPlay) {
-      try { ytMusicPlayer.playVideo(); } catch (e) {}
+  if (ytMusicPlayer && typeof ytMusicPlayer.loadVideoById === 'function') {
+    if (pendingYtPlay && !userPausedMusic) {
+      try {
+        if (typeof ytMusicPlayer.unMute === 'function') ytMusicPlayer.unMute();
+        ytMusicPlayer.playVideo();
+      } catch (e) {}
     }
     return;
   }
@@ -127,46 +147,68 @@ function mountYouTubeMusicPlayer() {
 
   const ytId = pendingYtId;
   const setupYT = () => {
-    if (ytMusicPlayer && ytMusicPlayer.loadVideoById) {
+    if (ytMusicPlayer && typeof ytMusicPlayer.loadVideoById === 'function') {
       ytPlayerMounting = false;
       try {
-        if (pendingYtPlay) ytMusicPlayer.loadVideoById(ytId);
+        if (pendingYtPlay && !userPausedMusic) ytMusicPlayer.loadVideoById(ytId);
         else ytMusicPlayer.cueVideoById(ytId);
       } catch (e) {}
       return;
     }
     if (window.YT && window.YT.Player) {
       try {
+        const playerVars = {
+          autoplay: pendingYtPlay && !userPausedMusic ? 1 : 0,
+          loop: 1,
+          playlist: ytId,
+          playsinline: 1,
+          enablejsapi: 1,
+          controls: 0,
+          disablekb: 1,
+          fs: 0,
+          rel: 0
+        };
+        if (window.location && /^https?:$/i.test(window.location.protocol)) {
+          playerVars.origin = window.location.origin;
+        }
         ytMusicPlayer = new YT.Player('yt-bg-audio-container', {
-          height: '1',
-          width: '1',
+          height: '2',
+          width: '2',
           videoId: ytId,
-          playerVars: {
-            autoplay: pendingYtPlay ? 1 : 0,
-            loop: 1,
-            playlist: ytId,
-            controls: 0,
-            disablekb: 1,
-            fs: 0,
-            rel: 0
-          },
+          playerVars,
           events: {
             onReady: (e) => {
               ytPlayerMounting = false;
-              if (pendingYtPlay) {
-                try { e.target.playVideo(); } catch (err) {}
-                isAudioPlaying = true;
-                updateMusicBtn();
+              if (pendingYtPlay && !userPausedMusic) {
+                try {
+                  if (typeof e.target.unMute === 'function') e.target.unMute();
+                  e.target.playVideo();
+                } catch (err) {}
               }
             },
             onStateChange: (e) => {
-              if (window.YT && e.data === YT.PlayerState.PLAYING) {
+              if (!window.YT) return;
+              if (e.data === YT.PlayerState.PLAYING) {
                 isAudioPlaying = true;
+                pendingYtPlay = false;
                 updateMusicBtn();
-              } else if (window.YT && (e.data === YT.PlayerState.PAUSED || e.data === YT.PlayerState.ENDED)) {
+              } else if (e.data === YT.PlayerState.PAUSED) {
                 isAudioPlaying = false;
                 updateMusicBtn();
+              } else if (e.data === YT.PlayerState.ENDED) {
+                if (!userPausedMusic) {
+                  try { e.target.playVideo(); } catch (err) {}
+                } else {
+                  isAudioPlaying = false;
+                  updateMusicBtn();
+                }
               }
+            },
+            onError: (e) => {
+              ytPlayerMounting = false;
+              isAudioPlaying = false;
+              updateMusicBtn();
+              console.warn('YouTube background music error:', e && e.data);
             }
           }
         });
@@ -185,17 +227,7 @@ function mountYouTubeMusicPlayer() {
       if (typeof prevCallback === 'function') prevCallback();
       setupYT();
     };
-    if (!document.getElementById('yt-iframe-api-script')) {
-      const tag = document.createElement('script');
-      tag.id = 'yt-iframe-api-script';
-      tag.src = 'https://www.youtube.com/iframe_api';
-      const firstScript = document.getElementsByTagName('script')[0];
-      if (firstScript && firstScript.parentNode) {
-        firstScript.parentNode.insertBefore(tag, firstScript);
-      } else {
-        document.head.appendChild(tag);
-      }
-    }
+    preloadYouTubeIframeAPI();
   }
 }
 
@@ -208,7 +240,12 @@ function initMusic(musicUrl) {
     isYtMusicActive = true;
     pendingYtId = ytId;
     try { audioPlayer.pause(); } catch (e) {}
-    // Do NOT mount the heavy YouTube iframe until user clicks Open / Music button
+    // Preload only the tiny YT API loader script on idle; iframe mounts on user gesture
+    if ('requestIdleCallback' in window) {
+      requestIdleCallback(preloadYouTubeIframeAPI, { timeout: 1200 });
+    } else {
+      setTimeout(preloadYouTubeIframeAPI, 300);
+    }
   } else {
     isYtMusicActive = false;
     pendingYtId = null;
@@ -345,16 +382,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     resetScrollToTopInstant();
     hidePreloader();
 
-    // Defer non-critical background music & Fancybox 5 prefetch so first paint is never delayed
-    const initDeferredAssets = () => {
-      const musicUrl = (weddingData?.wedding && weddingData.wedding.music_url) || '/audio/wedding-music.mp3';
-      initMusic(musicUrl);
-      ensureFancyboxLoaded();
-    };
+    // Initialize music metadata synchronously so first click / Open Invitation never races
+    const musicUrl = (weddingData?.wedding && weddingData.wedding.music_url) || '/audio/wedding-music.mp3';
+    initMusic(musicUrl);
+
+    // Defer non-critical Fancybox 5 prefetch so first paint is never delayed
     if ('requestIdleCallback' in window) {
-      requestIdleCallback(initDeferredAssets, { timeout: 1500 });
+      requestIdleCallback(ensureFancyboxLoaded, { timeout: 1500 });
     } else {
-      setTimeout(initDeferredAssets, 400);
+      setTimeout(ensureFancyboxLoaded, 400);
     }
 
     // If URL had a guest param not hydrated by SSR, fetch silently without blocking UI
@@ -2006,16 +2042,15 @@ window.toggleMusic = toggleMusic;
 // Audio Control (Supports both HTML5 Audio and lazy-mounted YouTube Audio)
 function playMusic() {
   if (isYtMusicActive) {
-    if (ytMusicPlayer && ytMusicPlayer.playVideo) {
+    pendingYtPlay = true;
+    if (ytMusicPlayer && typeof ytMusicPlayer.playVideo === 'function') {
       try {
+        if (typeof ytMusicPlayer.unMute === 'function') ytMusicPlayer.unMute();
         ytMusicPlayer.playVideo();
-        isAudioPlaying = true;
-        updateMusicBtn();
       } catch (e) {
         console.log('YT play error:', e);
       }
     } else {
-      pendingYtPlay = true;
       mountYouTubeMusicPlayer();
     }
   } else {
@@ -2030,12 +2065,19 @@ function playMusic() {
 
 function toggleMusic() {
   if (isYtMusicActive) {
-    if (ytMusicPlayer && ytMusicPlayer.playVideo) {
+    if (ytMusicPlayer && typeof ytMusicPlayer.playVideo === 'function') {
       if (isAudioPlaying) {
         try { ytMusicPlayer.pauseVideo(); } catch (e) {}
         isAudioPlaying = false;
+        pendingYtPlay = false;
+        userPausedMusic = true;
       } else {
-        try { ytMusicPlayer.playVideo(); } catch (e) {}
+        userPausedMusic = false;
+        pendingYtPlay = true;
+        try {
+          if (typeof ytMusicPlayer.unMute === 'function') ytMusicPlayer.unMute();
+          ytMusicPlayer.playVideo();
+        } catch (e) {}
         isAudioPlaying = true;
       }
       updateMusicBtn();
@@ -2043,6 +2085,7 @@ function toggleMusic() {
     }
     // First tap on music button mounts and plays the YouTube player on demand
     pendingYtPlay = !pendingYtPlay;
+    userPausedMusic = !pendingYtPlay;
     if (pendingYtPlay) {
       mountYouTubeMusicPlayer();
     }
@@ -2052,9 +2095,18 @@ function toggleMusic() {
   if (isAudioPlaying) {
     audioPlayer.pause();
     isAudioPlaying = false;
+    userPausedMusic = true;
   } else {
-    audioPlayer.play().catch(e => console.log(e));
-    isAudioPlaying = true;
+    userPausedMusic = false;
+    audioPlayer.play().then(() => {
+      isAudioPlaying = true;
+      updateMusicBtn();
+    }).catch(e => {
+      isAudioPlaying = false;
+      updateMusicBtn();
+      console.log(e);
+    });
+    return;
   }
   updateMusicBtn();
 }
@@ -3226,8 +3278,8 @@ window.openInvitationExperience = function openInvitationExperience() {
   const contentStack = document.getElementById('invitation-content-stack');
   const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Start background music gently on this explicit user gesture
-  if (!isAudioPlaying && !isYtMusicActive) {
+  // Start background music gently on this explicit user gesture (supports both MP3 and YouTube)
+  if (!isAudioPlaying && !userPausedMusic) {
     try { playMusic(); } catch (e) {}
   }
 
@@ -3296,10 +3348,20 @@ window.openInvitationExperience = function openInvitationExperience() {
   }, prefersReduced ? 60 : 540);
 };
 
-// Start lightweight HTML5 MP3 background music on user's first click (YouTube iframe mounts on explicit Open / Music click to save ~130MB RAM)
-document.addEventListener('click', function initMusicOnFirstInteraction() {
-  if (!isAudioPlaying && !isYtMusicActive) {
-    playMusic();
+// Start background music (MP3 or YouTube) on the user's first interaction, and retry on subsequent
+// taps if a mobile browser blocked async YouTube onReady playback, unless the user explicitly paused.
+function initMusicOnFirstInteraction(e) {
+  if (userPausedMusic || isAudioPlaying) {
+    if (isAudioPlaying) {
+      document.removeEventListener('click', initMusicOnFirstInteraction);
+      document.removeEventListener('touchstart', initMusicOnFirstInteraction);
+    }
+    return;
   }
-  document.removeEventListener('click', initMusicOnFirstInteraction);
-}, { once: true });
+  if (e && e.target && e.target.closest && e.target.closest('#cute-vinyl-music-btn, #floating-music-btn')) {
+    return;
+  }
+  playMusic();
+}
+document.addEventListener('click', initMusicOnFirstInteraction);
+document.addEventListener('touchstart', initMusicOnFirstInteraction, { passive: true });
