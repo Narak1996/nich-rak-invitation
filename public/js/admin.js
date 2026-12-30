@@ -1437,6 +1437,52 @@ window.shuffleGalleryOrder = async function() {
   await saveGalleryOrder('បានប្តូរទីតាំងលំដាប់រូបថតដោយចៃដន្យជោគជ័យ! (Randomized photo order)');
 };
 
+// Assign varied romantic Khmer & English captions randomly to all gallery photos
+const GALLERY_ROMANTIC_CAPTIONS = [
+  { kh: 'អនុស្សាវរីយ៍ដ៏ផ្អែមល្ហែម', en: 'Sweet Memories' },
+  { kh: 'ក្តីស្រឡាញ់ដ៏ស្មោះស្ម័គ្រ', en: 'Pure & True Love' },
+  { kh: 'ចាប់ដៃគ្នាដើរទៅមុខជារៀងរហូត', en: 'Hand in Hand Forever' },
+  { kh: 'ស្នាមញញឹមនៃសុភមង្គល', en: 'Smiles of Happiness' },
+  { kh: 'បេះដូងពីររួមជាមួយ', en: 'Two Hearts Become One' },
+  { kh: 'គ្រាដ៏មានន័យបំផុតក្នុងជីវិត', en: 'Our Most Precious Moment' },
+  { kh: 'សន្យាស្រឡាញ់គ្នាដល់ចាស់កោងខ្នង', en: 'Growing Old Together' },
+  { kh: 'ស្នេហាដ៏កក់ក្តៅ និងរុងរឿង', en: 'Warm & Radiant Love' },
+  { kh: 'ចាប់ផ្តើមជំពូកថ្មីនៃជីវិតគូ', en: 'Beginning Our New Chapter' },
+  { kh: 'ពេលវេលាដ៏ស្រស់ស្អាតជាមួយគ្នា', en: 'Beautiful Moments Together' },
+  { kh: 'សុភមង្គលពេញបេះដូង', en: 'A Heart Full of Joy' },
+  { kh: 'គូព្រេងដ៏ស័ក្តិសម', en: 'Meant to Be Together' },
+  { kh: 'ស្នេហ៍អមតៈក្រោមម្លប់ពរជ័យ', en: 'Timeless Blessed Love' },
+  { kh: 'ក្តីស្រឡាញ់ឥតប្រែប្រួល', en: 'Unchanging Love' },
+  { kh: 'ថ្ងៃដ៏ពិសេសនៃយើងទាំងពីរ', en: 'Our Special Day' },
+  { kh: 'អនុស្សាវរីយ៍មុនថ្ងៃមង្គលការ', en: 'Pre-Wedding Cherished Keepsake' },
+  { kh: 'រួមសុខរួមទុក្ខជារៀងរហូត', en: 'Through Every Season Together' },
+  { kh: 'សុបិនក្លាយជាការពិត', en: 'A Dream Come True' },
+  { kh: 'ក្តីសង្ឃឹម និងអនាគតដ៏ភ្លឺស្វាង', en: 'Bright Future Ahead' },
+  { kh: 'ស្នេហ៍ពិតមិនសាបសូន្យ', en: 'Endless True Love' }
+];
+
+window.randomizeGalleryCaptions = async function() {
+  if (!weddingData || !weddingData.gallery || weddingData.gallery.length === 0) {
+    showToast('មិនទាន់មានរូបថតក្នុង Gallery នៅឡើយទេ');
+    return;
+  }
+  if (!confirm('តើអ្នកពិតជាចង់ដាក់ចំណងជើងចៃដន្យសម្រាប់រូបថតទាំងអស់មែនទេ? (Assign random romantic captions to all photos?)')) return;
+
+  const pool = [...GALLERY_ROMANTIC_CAPTIONS];
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+
+  weddingData.gallery = weddingData.gallery.map((item, idx) => {
+    const cap = pool[idx % pool.length];
+    return { ...item, caption_kh: cap.kh, caption_en: cap.en };
+  });
+
+  renderAdminGallery();
+  await saveGalleryOrder('បានដាក់ចំណងជើងចៃដន្យសម្រាប់រូបថតទាំងអស់ជោគជ័យ! (Random captions saved)');
+};
+
 // Remove duplicate photos from gallery (by URL)
 window.removeDuplicateGalleryPhotos = async function() {
   if (!weddingData || !weddingData.gallery || weddingData.gallery.length <= 1) {
