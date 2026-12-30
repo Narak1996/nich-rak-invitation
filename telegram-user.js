@@ -1,7 +1,8 @@
 /**
- * Personal Telegram Account (MTProto / GramJS) Client
- * Allows Admin to log in with their own Telegram account (API ID + API Hash + Phone + OTP)
- * and send personalized QR Invitation Card PNG + Khmer Caption directly to any @username or phone number.
+ * Personal Telegram Account (MTProto / GramJS) Multi-Account Client
+ * Supports multiple personal Telegram accounts (e.g. Account 1 + Account 2 / Groom & Bride)
+ * so Admin can switch sender account before sending personalized QR Card PNG + Khmer Caption
+ * directly to any @username or phone number.
  */
 const fs = require('fs');
 const path = require('path');
@@ -16,7 +17,7 @@ const TMP_SESSION_FILE = fs.existsSync('/tmp')
   ? path.join('/tmp', 'telegram-user-session.json')
   : LOCAL_SESSION_FILE;
 
-let memoryConfig = null;
+let memoryStore = null;
 let dbAdapter = null;
 
 function attachDB(db) {
@@ -43,37 +44,87 @@ function writeJsonSafe(filePath, obj) {
   }
 }
 
-function loadConfig() {
+function normalizeStore(raw) {
+  const src = raw && typeof raw === 'object' ? raw : {};
+  let accounts = Array.isArray(src.accounts) ? src.accounts.filter(Boolean).map(a => ({ ...a })) : [];
+
+  // Backward compatibility: migrate legacy single-account fields into accounts[0]
+  if (accounts.length === 0 && (src.apiId || src.apiHash || src.stringSession || src.phone)) {
+    accounts.push({
+      id: 'acc-1',
+      label: src.label || src.username || src.firstName || src.phone || 'Account 1',
+      apiId: Number(src.apiId) || 0,
+      apiHash: String(src.apiHash || '').trim(),
+      phone: String(src.phone || '').trim(),
+      username: String(src.username || '').trim(),
+      firstName: String(src.firstName || '').trim(),
+      stringSession: String(src.stringSession || '').trim()
+    });
+  }
+
+  // Merge optional Vercel Environment Variables (Account 1 & Account 2)
+  const envSlots = [
+    {
+      id: 'env-1',
+      label: process.env.TELEGRAM_USER_LABEL || 'Account 1 (Env)',
+      apiId: Number(process.env.TELEGRAM_USER_API_ID || 0) || 0,
+      apiHash: String(process.env.TELEGRAM_USER_API_HASH || '').trim(),
+      stringSession: String(process.env.TELEGRAM_USER_SESSION || '').trim()
+    },
+    {
+      id: 'env-2',
+      label: process.env.TELEGRAM_USER_2_LABEL || 'Account 2 (Env)',
+      apiId: Number(process.env.TELEGRAM_USER_2_API_ID || 0) || 0,
+      apiHash: String(process.env.TELEGRAM_USER_2_API_HASH || '').trim(),
+      stringSession: String(process.env.TELEGRAM_USER_2_SESSION || '').trim()
+    }
+  ];
+
+  envSlots.forEach(slot => {
+    if (slot.apiId && slot.apiHash && slot.stringSession) {
+      const exists = accounts.some(a => a.id === slot.id || (a.stringSession && a.stringSession === slot.stringSession));
+      if (!exists) {
+        accounts.push({
+          id: slot.id,
+          label: slot.label,
+          apiId: slot.apiId,
+          apiHash: slot.apiHash,
+          phone: '',
+          username: '',
+          firstName: '',
+          stringSession: slot.stringSession
+        });
+      }
+    }
+  });
+
+  let activeAccountId = String(src.activeAccountId || '').trim();
+  if (!activeAccountId || !accounts.some(a => a.id === activeAccountId)) {
+    const firstConnected = accounts.find(a => a.apiId && a.apiHash && a.stringSession);
+    activeAccountId = (firstConnected && firstConnected.id) || (accounts[0] && accounts[0].id) || '';
+  }
+
+  return { accounts, activeAccountId };
+}
+
+function loadStore() {
   const fileCfg = readJsonSafe(LOCAL_SESSION_FILE);
   const tmpCfg = TMP_SESSION_FILE !== LOCAL_SESSION_FILE ? readJsonSafe(TMP_SESSION_FILE) : {};
   const dbWedding = dbAdapter && typeof dbAdapter.getWedding === 'function' ? (dbAdapter.getWedding() || {}) : {};
   const dbCfg = dbWedding.telegramUser || {};
 
-  const merged = {
-    ...fileCfg,
-    ...dbCfg,
-    ...tmpCfg,
-    ...(memoryConfig || {})
-  };
-
-  const apiId = Number(merged.apiId || process.env.TELEGRAM_USER_API_ID || 0) || 0;
-  const apiHash = String(merged.apiHash || process.env.TELEGRAM_USER_API_HASH || '').trim();
-  const stringSession = String(merged.stringSession || process.env.TELEGRAM_USER_SESSION || '').trim();
-  const phone = String(merged.phone || '').trim();
-  const username = String(merged.username || '').trim();
-  const firstName = String(merged.firstName || '').trim();
-
-  return { apiId, apiHash, stringSession, phone, username, firstName };
+  // Pick the richest source, preferring memoryStore > tmp > db > file
+  const base = memoryStore || (tmpCfg.accounts ? tmpCfg : (dbCfg.accounts ? dbCfg : (fileCfg.accounts ? fileCfg : { ...fileCfg, ...dbCfg, ...tmpCfg })));
+  return normalizeStore(base);
 }
 
-async function saveConfig(updates) {
-  const current = loadConfig();
+async function saveStore(store) {
   const next = {
-    ...current,
-    ...updates,
+    accounts: store.accounts || [],
+    activeAccountId: store.activeAccountId || '',
     updatedAt: new Date().toISOString()
   };
-  memoryConfig = next;
+  memoryStore = next;
   writeJsonSafe(TMP_SESSION_FILE, next);
   writeJsonSafe(LOCAL_SESSION_FILE, next);
 
@@ -89,43 +140,126 @@ async function saveConfig(updates) {
   return next;
 }
 
+function findAccount(store, accountId) {
+  if (!store || !Array.isArray(store.accounts)) return null;
+  if (accountId) {
+    const hit = store.accounts.find(a => a.id === accountId);
+    if (hit) return hit;
+  }
+  if (store.activeAccountId) {
+    const act = store.accounts.find(a => a.id === store.activeAccountId);
+    if (act) return act;
+  }
+  return store.accounts.find(a => a.apiId && a.apiHash && a.stringSession) || store.accounts[0] || null;
+}
+
 function getStatus() {
-  const cfg = loadConfig();
+  const store = loadStore();
+  const safeAccounts = store.accounts.map((a, idx) => ({
+    id: a.id,
+    label: a.label || (a.username ? `@${a.username}` : (a.firstName || a.phone || `Account ${idx + 1}`)),
+    apiId: a.apiId || '',
+    hasApiHash: Boolean(a.apiHash),
+    hasSession: Boolean(a.stringSession),
+    connected: Boolean(a.apiId && a.apiHash && a.stringSession),
+    phone: a.phone || '',
+    username: a.username || '',
+    firstName: a.firstName || ''
+  }));
+  const active = safeAccounts.find(a => a.id === store.activeAccountId) || safeAccounts.find(a => a.connected) || safeAccounts[0] || null;
+  const anyConnected = safeAccounts.some(a => a.connected);
+
   return {
-    connected: Boolean(cfg.apiId && cfg.apiHash && cfg.stringSession),
-    apiId: cfg.apiId || '',
-    hasApiHash: Boolean(cfg.apiHash),
-    hasSession: Boolean(cfg.stringSession),
-    phone: cfg.phone || '',
-    username: cfg.username || '',
-    firstName: cfg.firstName || ''
+    connected: anyConnected,
+    activeAccountId: active ? active.id : '',
+    accounts: safeAccounts,
+    apiId: active ? active.apiId : '',
+    hasApiHash: active ? active.hasApiHash : false,
+    hasSession: active ? active.hasSession : false,
+    phone: active ? active.phone : '',
+    username: active ? active.username : '',
+    firstName: active ? active.firstName : ''
   };
 }
 
-async function saveCredentials({ apiId, apiHash, phone, stringSession }) {
-  const saved = loadConfig();
-  const updates = {};
-  if (apiId !== undefined && String(apiId).trim()) updates.apiId = Number(apiId);
-  if (apiHash !== undefined && String(apiHash).trim() && !String(apiHash).includes('••')) {
-    updates.apiHash = String(apiHash).trim();
+async function setActiveAccount(accountId) {
+  const store = loadStore();
+  const found = store.accounts.find(a => a.id === accountId);
+  if (!found) {
+    return { success: false, error: 'Account not found' };
   }
-  if (phone !== undefined && String(phone).trim()) updates.phone = String(phone).trim().replace(/\s+/g, '');
-  if (stringSession !== undefined && String(stringSession).trim()) {
-    updates.stringSession = String(stringSession).trim();
-  }
-  const merged = await saveConfig(updates);
+  store.activeAccountId = found.id;
+  await saveStore(store);
+  return { success: true, status: getStatus() };
+}
 
-  // If a session string was saved/provided, verify it quickly with Telegram
-  if (merged.apiId && merged.apiHash && merged.stringSession && updates.stringSession) {
-    const client = createClient(merged.stringSession, merged.apiId, merged.apiHash);
+async function upsertAccount(updates) {
+  const store = loadStore();
+  const cleanPhone = updates.phone ? String(updates.phone).trim().replace(/\s+/g, '') : '';
+  let target = null;
+
+  if (updates.accountId) {
+    target = store.accounts.find(a => a.id === updates.accountId);
+  }
+  if (!target && cleanPhone) {
+    target = store.accounts.find(a => a.phone && a.phone.replace(/^\+/, '') === cleanPhone.replace(/^\+/, ''));
+  }
+
+  if (!target) {
+    target = {
+      id: updates.accountId || ('acc-' + Date.now()),
+      label: '',
+      apiId: 0,
+      apiHash: '',
+      phone: '',
+      username: '',
+      firstName: '',
+      stringSession: ''
+    };
+    store.accounts.push(target);
+  }
+
+  if (updates.label !== undefined && String(updates.label).trim()) {
+    target.label = String(updates.label).trim();
+  }
+  if (updates.apiId !== undefined && Number(updates.apiId)) {
+    target.apiId = Number(updates.apiId);
+  }
+  if (updates.apiHash !== undefined && String(updates.apiHash).trim() && !String(updates.apiHash).includes('••')) {
+    target.apiHash = String(updates.apiHash).trim();
+  }
+  if (cleanPhone) {
+    target.phone = cleanPhone;
+  }
+  if (updates.username !== undefined) target.username = String(updates.username || '').trim();
+  if (updates.firstName !== undefined) target.firstName = String(updates.firstName || '').trim();
+  if (updates.stringSession !== undefined && String(updates.stringSession).trim()) {
+    target.stringSession = String(updates.stringSession).trim();
+  }
+
+  if (!target.label) {
+    target.label = target.username ? `@${target.username}` : (target.firstName || target.phone || `Account ${store.accounts.length}`);
+  }
+
+  store.activeAccountId = target.id;
+  await saveStore(store);
+  return target;
+}
+
+async function saveCredentials({ accountId, label, apiId, apiHash, phone, stringSession }) {
+  const saved = await upsertAccount({ accountId, label, apiId, apiHash, phone, stringSession });
+
+  if (saved.apiId && saved.apiHash && saved.stringSession && stringSession) {
+    const client = createClient(saved.stringSession, saved.apiId, saved.apiHash);
     try {
       await client.connect();
       const me = await client.getMe();
       if (me) {
-        await saveConfig({
+        await upsertAccount({
+          accountId: saved.id,
           username: me.username || '',
           firstName: me.firstName || '',
-          phone: me.phone ? `+${me.phone}` : merged.phone
+          phone: me.phone ? `+${me.phone}` : saved.phone
         });
       }
     } catch (err) {
@@ -134,15 +268,20 @@ async function saveCredentials({ apiId, apiHash, phone, stringSession }) {
       try { await client.disconnect(); } catch (_) {}
     }
   }
-  return { success: true, status: getStatus() };
+  return { success: true, accountId: saved.id, status: getStatus() };
 }
 
-function getSessionExport() {
-  const cfg = loadConfig();
+function getSessionExport(accountId) {
+  const store = loadStore();
+  const acc = findAccount(store, accountId);
+  const idx = acc ? store.accounts.findIndex(a => a.id === acc.id) : 0;
   return {
-    apiId: cfg.apiId || '',
-    apiHash: cfg.apiHash || '',
-    stringSession: cfg.stringSession || ''
+    accountId: acc ? acc.id : '',
+    index: idx + 1,
+    label: acc ? acc.label : '',
+    apiId: acc ? acc.apiId : '',
+    apiHash: acc ? acc.apiHash : '',
+    stringSession: acc ? acc.stringSession : ''
   };
 }
 
@@ -157,7 +296,6 @@ function createClient(sessionStr, apiId, apiHash) {
       useWSS: false
     }
   );
-  // Silence verbose GramJS console spam
   try { client.setLogLevel('error'); } catch (_) {}
   return client;
 }
@@ -172,11 +310,13 @@ function cleanTarget(raw) {
 }
 
 // Step 1 of Personal Telegram Login: Send OTP code to phone
-async function startLogin({ apiId, apiHash, phone }) {
-  const saved = loadConfig();
-  const finalApiId = Number(apiId || saved.apiId);
-  const finalApiHash = String(apiHash || saved.apiHash || '').trim();
-  const finalPhone = String(phone || saved.phone || '').trim().replace(/\s+/g, '');
+async function startLogin({ accountId, label, apiId, apiHash, phone }) {
+  const store = loadStore();
+  const existing = accountId ? findAccount(store, accountId) : null;
+  const fallback = findAccount(store, null);
+  const finalApiId = Number(apiId || (existing && existing.apiId) || (fallback && fallback.apiId) || 0);
+  const finalApiHash = String(apiHash || (existing && existing.apiHash) || (fallback && fallback.apiHash) || '').trim();
+  const finalPhone = String(phone || (existing && existing.phone) || '').trim().replace(/\s+/g, '');
 
   if (!finalApiId || !finalApiHash || !finalPhone) {
     return { success: false, error: 'សូមបញ្ចូល API ID, API Hash និងលេខទូរសព្ទ Telegram (ឧ. +855...)' };
@@ -192,9 +332,16 @@ async function startLogin({ apiId, apiHash, phone }) {
       settings: new Api.CodeSettings({})
     }));
     const tempSession = client.session.save();
-    await saveConfig({ apiId: finalApiId, apiHash: finalApiHash, phone: finalPhone });
+    const acc = await upsertAccount({
+      accountId: accountId || undefined,
+      label: label || undefined,
+      apiId: finalApiId,
+      apiHash: finalApiHash,
+      phone: finalPhone
+    });
     return {
       success: true,
+      accountId: acc.id,
       phoneCodeHash: res.phoneCodeHash,
       tempSession
     };
@@ -235,11 +382,12 @@ function takePendingClient(key) {
 }
 
 // Step 2 of Personal Telegram Login: Verify OTP (and optional 2FA password)
-async function completeLogin({ apiId, apiHash, phone, phoneCodeHash, code, password, tempSession }) {
-  const saved = loadConfig();
-  const finalApiId = Number(apiId || saved.apiId);
-  const finalApiHash = String(apiHash || saved.apiHash || '').trim();
-  const finalPhone = String(phone || saved.phone || '').trim().replace(/\s+/g, '');
+async function completeLogin({ accountId, label, apiId, apiHash, phone, phoneCodeHash, code, password, tempSession }) {
+  const store = loadStore();
+  const existing = accountId ? findAccount(store, accountId) : findAccount(store, null);
+  const finalApiId = Number(apiId || (existing && existing.apiId) || 0);
+  const finalApiHash = String(apiHash || (existing && existing.apiHash) || '').trim();
+  const finalPhone = String(phone || (existing && existing.phone) || '').trim().replace(/\s+/g, '');
   const cleanCode = String(code || '').trim().replace(/\s+/g, '');
   const cleanPwd = String(password || '');
   const hashKey = String(phoneCodeHash || finalPhone);
@@ -251,7 +399,6 @@ async function completeLogin({ apiId, apiHash, phone, phoneCodeHash, code, passw
     return { success: false, error: 'សូមបញ្ចូលលេខកូដ OTP ដែល Telegram បានផ្ញើជូន!' };
   }
 
-  // Reuse live 2FA-waiting client if available on this instance; otherwise connect using tempSession
   const existingClient = cleanPwd ? takePendingClient(hashKey) : null;
   const client = existingClient || createClient(tempSession || '', finalApiId, finalApiHash);
   let keepAliveFor2FA = false;
@@ -268,10 +415,8 @@ async function completeLogin({ apiId, apiHash, phone, phoneCodeHash, code, passw
     };
 
     if (existingClient && cleanPwd) {
-      // Same live connection right after SESSION_PASSWORD_NEEDED
       await doCheckPassword();
     } else {
-      // Run SignIn first; if SESSION_PASSWORD_NEEDED and password is already provided, complete 2FA on this SAME connection!
       let needs2FA = false;
       try {
         if (phoneCodeHash && cleanCode) {
@@ -309,7 +454,9 @@ async function completeLogin({ apiId, apiHash, phone, phoneCodeHash, code, passw
 
     const me = await client.getMe();
     const finalSession = client.session.save();
-    await saveConfig({
+    const acc = await upsertAccount({
+      accountId: accountId || undefined,
+      label: label || (me && me.firstName) || undefined,
       apiId: finalApiId,
       apiHash: finalApiHash,
       phone: finalPhone,
@@ -320,12 +467,15 @@ async function completeLogin({ apiId, apiHash, phone, phoneCodeHash, code, passw
 
     return {
       success: true,
+      accountId: acc.id,
       user: {
         phone: finalPhone,
-        username: (me && me.username) || '',
-        firstName: (me && me.firstName) || ''
+        username: acc.username,
+        firstName: acc.firstName,
+        label: acc.label
       },
-      sessionString: finalSession
+      sessionString: finalSession,
+      status: getStatus()
     };
   } catch (err) {
     const rawErr = String(err && (err.errorMessage || err.message || 'Failed to verify OTP'));
@@ -343,23 +493,23 @@ async function completeLogin({ apiId, apiHash, phone, phoneCodeHash, code, passw
   }
 }
 
-async function logout() {
-  const saved = loadConfig();
-  await saveConfig({
-    apiId: saved.apiId || 0,
-    apiHash: saved.apiHash || '',
-    phone: saved.phone || '',
-    username: '',
-    firstName: '',
-    stringSession: ''
-  });
-  return { success: true };
+async function logout(accountId) {
+  const store = loadStore();
+  const targetId = accountId || store.activeAccountId;
+  store.accounts = store.accounts.filter(a => a.id !== targetId);
+  if (store.activeAccountId === targetId) {
+    const nextConn = store.accounts.find(a => a.apiId && a.apiHash && a.stringSession);
+    store.activeAccountId = (nextConn && nextConn.id) || (store.accounts[0] && store.accounts[0].id) || '';
+  }
+  await saveStore(store);
+  return { success: true, status: getStatus() };
 }
 
-// Send QR Invitation Card PNG + Khmer Caption directly to @username or +phone from Personal Telegram Account
-async function sendPhotoDirect({ target, imageBuffer, caption = '', filename = 'invitation-card.png' }) {
-  const cfg = loadConfig();
-  if (!cfg.apiId || !cfg.apiHash || !cfg.stringSession) {
+// Send QR Invitation Card PNG + Khmer Caption directly to @username or +phone from selected Personal Telegram Account
+async function sendPhotoDirect({ target, imageBuffer, caption = '', filename = 'invitation-card.png', accountId = null }) {
+  const store = loadStore();
+  const cfg = findAccount(store, accountId);
+  if (!cfg || !cfg.apiId || !cfg.apiHash || !cfg.stringSession) {
     return {
       success: false,
       notLoggedIn: true,
@@ -419,7 +569,12 @@ async function sendPhotoDirect({ target, imageBuffer, caption = '', filename = '
       forceDocument: false
     });
 
-    return { success: true, target: isSelf ? 'Saved Messages' : (isPhone ? cleaned : `@${cleaned}`) };
+    const senderLabel = cfg.username ? `@${cfg.username}` : (cfg.label || cfg.firstName || cfg.phone);
+    return {
+      success: true,
+      target: isSelf ? 'Saved Messages' : (isPhone ? cleaned : `@${cleaned}`),
+      sender: senderLabel
+    };
   } catch (err) {
     const msg = err && (err.errorMessage || err.message || 'Failed to send via Telegram');
     if (String(msg).includes('USERNAME_NOT_OCCUPIED') || String(msg).includes('USERNAME_INVALID')) {
@@ -437,6 +592,7 @@ async function sendPhotoDirect({ target, imageBuffer, caption = '', filename = '
 module.exports = {
   attachDB,
   getStatus,
+  setActiveAccount,
   saveCredentials,
   getSessionExport,
   startLogin,

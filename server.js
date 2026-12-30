@@ -1259,7 +1259,7 @@ function slugifyString(text) {
 // Admin: Add guest
 app.post('/api/guests', requireAdmin, async (req, res) => {
   const guests = readJSON(GUESTS_FILE, []);
-  const { name, name_en, slug: customSlug, side, category, phone, pax_allowed } = req.body;
+  const { name, name_en, slug: customSlug, side, category, phone, pax_allowed, telegram_username } = req.body;
 
   if (!name) return res.status(400).json({ error: 'Guest name is required' });
 
@@ -1287,6 +1287,7 @@ app.post('/api/guests', requireAdmin, async (req, res) => {
     side: side || 'groom',
     category: category || 'General',
     phone: phone || '',
+    telegram_username: String(telegram_username || '').trim(),
     pax_allowed: parseInt(pax_allowed, 10) || 1,
     status: 'pending',
     attendees: 0,
@@ -2047,13 +2048,23 @@ app.get('/api/telegram-user/status', requireAdmin, (req, res) => {
 });
 
 app.get('/api/telegram-user/session-export', requireAdmin, (req, res) => {
-  res.json(telegramUser.getSessionExport());
+  res.json(telegramUser.getSessionExport(req.query.accountId || null));
+});
+
+app.post('/api/telegram-user/select-account', requireAdmin, async (req, res) => {
+  try {
+    const { accountId } = req.body || {};
+    const result = await telegramUser.setActiveAccount(accountId);
+    res.status(result.success ? 200 : 400).json(result);
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
 });
 
 app.post('/api/telegram-user/save-config', requireAdmin, async (req, res) => {
   try {
-    const { apiId, apiHash, phone, stringSession } = req.body || {};
-    const result = await telegramUser.saveCredentials({ apiId, apiHash, phone, stringSession });
+    const { accountId, label, apiId, apiHash, phone, stringSession } = req.body || {};
+    const result = await telegramUser.saveCredentials({ accountId, label, apiId, apiHash, phone, stringSession });
     res.status(result.success ? 200 : 400).json(result);
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
@@ -2062,8 +2073,8 @@ app.post('/api/telegram-user/save-config', requireAdmin, async (req, res) => {
 
 app.post('/api/telegram-user/start-login', requireAdmin, async (req, res) => {
   try {
-    const { apiId, apiHash, phone } = req.body || {};
-    const result = await telegramUser.startLogin({ apiId, apiHash, phone });
+    const { accountId, label, apiId, apiHash, phone } = req.body || {};
+    const result = await telegramUser.startLogin({ accountId, label, apiId, apiHash, phone });
     res.status(result.success ? 200 : 400).json(result);
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
@@ -2072,8 +2083,8 @@ app.post('/api/telegram-user/start-login', requireAdmin, async (req, res) => {
 
 app.post('/api/telegram-user/complete-login', requireAdmin, async (req, res) => {
   try {
-    const { apiId, apiHash, phone, phoneCodeHash, code, password, tempSession } = req.body || {};
-    const result = await telegramUser.completeLogin({ apiId, apiHash, phone, phoneCodeHash, code, password, tempSession });
+    const { accountId, label, apiId, apiHash, phone, phoneCodeHash, code, password, tempSession } = req.body || {};
+    const result = await telegramUser.completeLogin({ accountId, label, apiId, apiHash, phone, phoneCodeHash, code, password, tempSession });
     res.status(result.success ? 200 : 400).json(result);
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
@@ -2082,8 +2093,9 @@ app.post('/api/telegram-user/complete-login', requireAdmin, async (req, res) => 
 
 app.post('/api/telegram-user/logout', requireAdmin, async (req, res) => {
   try {
-    await telegramUser.logout();
-    res.json({ success: true });
+    const { accountId } = req.body || {};
+    const result = await telegramUser.logout(accountId || null);
+    res.json(result);
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
   }
@@ -2091,7 +2103,7 @@ app.post('/api/telegram-user/logout', requireAdmin, async (req, res) => {
 
 app.post('/api/telegram-user/send-card', requireAdmin, async (req, res) => {
   try {
-    const { target, imageDataUrl, caption, guestName } = req.body || {};
+    const { target, imageDataUrl, caption, guestName, accountId } = req.body || {};
     if (!target || !String(target).trim()) {
       return res.status(400).json({ success: false, error: 'សូមបញ្ចូល Telegram @username ឬលេខទូរសព្ទ!' });
     }
@@ -2108,7 +2120,8 @@ app.post('/api/telegram-user/send-card', requireAdmin, async (req, res) => {
       target,
       imageBuffer: imgBuffer,
       caption: caption || '',
-      filename: `invitation-${safeName}.png`
+      filename: `invitation-${safeName}.png`,
+      accountId: accountId || null
     });
     res.status(result.success ? 200 : 400).json(result);
   } catch (err) {

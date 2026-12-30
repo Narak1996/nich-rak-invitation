@@ -992,7 +992,7 @@ const SHEET_NAMES = {
 const KV_HEADERS = ['Key', 'Label', 'Value', 'Type', 'Updated At'];
 
 const HEADERS = {
-  GUESTS: ['ID', 'Name (KH)', 'Name (EN)', 'Slug', 'Side', 'Category', 'Phone', 'Pax Allowed', 'Status', 'Attendees', 'Wishes', 'Updated At'],
+  GUESTS: ['ID', 'Name (KH)', 'Name (EN)', 'Slug', 'Side', 'Category', 'Phone', 'Pax Allowed', 'Status', 'Attendees', 'Wishes', 'Updated At', 'Telegram Username'],
   GUEST_RESPONSES: ['ID', 'Guest ID', 'Guest Name (KH)', 'Guest Name (EN)', 'Side', 'Status', 'Status Label', 'Attendees', 'Responded At'],
   WISHES: ['ID', 'Guest Name', 'Relationship', 'Message', 'Status', 'Created At'],
   USERS: ['ID', 'Username', 'Display Name', 'Role', 'Password Hash', 'Salt', 'Created At', 'Last Login'],
@@ -1038,6 +1038,16 @@ function getOrCreateSheet(name, headers, color) {
     headerRange.setHorizontalAlignment('center');
     sheet.setFrozenRows(1);
     sheet.autoResizeColumns(1, headers.length);
+  } else if (sheet.getLastColumn() < headers.length) {
+    // Auto-append any newly added header columns (e.g. Telegram Username) without disturbing existing data
+    const startCol = sheet.getLastColumn() + 1;
+    const missing = headers.slice(startCol - 1);
+    const addRange = sheet.getRange(1, startCol, 1, missing.length);
+    addRange.setValues([missing]);
+    addRange.setBackground(color || '#1E4833');
+    addRange.setFontColor('#FFFFFF');
+    addRange.setFontWeight('bold');
+    addRange.setHorizontalAlignment('center');
   }
   return sheet;
 }
@@ -1056,7 +1066,8 @@ function rowToGuest(row) {
     status: String(row[8] || 'pending'),
     attendees: parseInt(row[9], 10) || 0,
     wishes: String(row[10] || ''),
-    updatedAt: String(row[11] || '')
+    updatedAt: String(row[11] || ''),
+    telegram_username: String(row[12] || '')
   };
 }
 
@@ -1073,7 +1084,8 @@ function guestToRow(g) {
     g.status || 'pending',
     parseInt(g.attendees, 10) || 0,
     g.wishes || '',
-    g.updatedAt || new Date().toISOString()
+    g.updatedAt || new Date().toISOString(),
+    g.telegram_username || ''
   ];
 }
 

@@ -1337,6 +1337,11 @@
           </div>
         </div>
 
+        <div>
+          <label class="block font-bold text-[#4E3227] mb-1">Telegram Username (សម្រាប់ផ្ញើធៀបផ្ទាល់)</label>
+          <input type="text" id="modal-guest-tg-username" placeholder="@username ឬ +85512345678" class="w-full px-3 py-2 rounded-xl border border-[#E5D5BC] bg-[#FAF7F2] focus:bg-white focus:outline-none">
+        </div>
+
         <button type="submit" id="btn-modal-save-guest" class="w-full py-2.5 bg-[#4E3227] hover:bg-[#6E4939] text-white font-bold rounded-xl transition mt-3 flex items-center justify-center cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed disabled:pointer-events-none">
           <span>💾 រក្សាទុក (Save Guest)</span>
         </button>
@@ -1524,19 +1529,19 @@
 
         <!-- Right: Editable Khmer Caption & Direct Telegram Send -->
         <div class="space-y-3">
-          <!-- Personal Telegram Account Status & Direct @username Target -->
+          <!-- Personal Telegram Multi-Account Switcher & Direct @username Target -->
           <div class="p-3 rounded-xl border border-[#E5D5BC] bg-[#FAF7F2] space-y-2.5">
             <div class="flex items-center justify-between gap-2 flex-wrap">
               <span id="tg-user-status-badge" class="text-[11px] font-bold text-[#7A6F68]">⚪ កំពុងពិនិត្យគណនី Telegram...</span>
               <div class="flex items-center gap-1.5 flex-wrap">
-                <button type="button" id="btn-tg-user-test" onclick="testSendTelegramSelf()" class="hidden px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold cursor-pointer transition" title="សាកល្បងផ្ញើរូបកាត + សារចូល Saved Messages របស់អ្នក">
-                  🧪 សាកល្បងផ្ញើ (Test)
+                <button type="button" id="btn-tg-user-test" onclick="testSendTelegramSelf()" class="hidden px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold cursor-pointer transition" title="សាកល្បងផ្ញើរូបកាត + សារចូល Saved Messages">
+                  🧪 Test
                 </button>
                 <button type="button" id="btn-tg-user-copy-session" onclick="copyTelegramUserSession()" class="hidden px-2 py-1 rounded-lg bg-white hover:bg-sky-50 text-sky-700 border border-sky-200 text-[10px] font-bold cursor-pointer transition" title="ចម្លង Session សម្រាប់ដាក់ក្នុង Vercel Env">
                   📋 Session
                 </button>
-                <button type="button" id="btn-tg-user-toggle-login" onclick="toggleTelegramUserLoginPanel()" class="px-2.5 py-1 rounded-lg bg-[#8B241A] hover:bg-[#6E1912] text-white text-[10px] font-bold cursor-pointer transition">
-                  🔐 ភ្ជាប់គណនីផ្ទាល់ខ្លួន
+                <button type="button" id="btn-tg-user-add-account" onclick="openAddTelegramAccount()" class="px-2.5 py-1 rounded-lg bg-[#8B241A] hover:bg-[#6E1912] text-white text-[10px] font-bold cursor-pointer transition">
+                  + ភ្ជាប់គណនី
                 </button>
                 <button type="button" id="btn-tg-user-logout" onclick="logoutTelegramUser()" class="hidden px-2 py-1 rounded-lg bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 text-[10px] font-bold cursor-pointer transition">
                   ផ្តាច់
@@ -1544,11 +1549,18 @@
               </div>
             </div>
 
+            <!-- Sender Account Switcher (shown when 1+ accounts connected) -->
+            <div id="tg-sender-switcher-row" class="hidden">
+              <label class="block text-[10.5px] font-bold text-[#4E3227] mb-1">ជ្រើសរើសគណនីអ្នកផ្ញើ (Switch Telegram Sender)</label>
+              <select id="tg-sender-account-select" onchange="onChangeTelegramSenderAccount()" class="w-full px-3 py-1.5 text-xs font-semibold rounded-xl border border-[#C5A059] bg-white text-[#3B1712] focus:outline-none focus:border-sky-500"></select>
+            </div>
+
             <!-- Collapsible Personal Telegram MTProto Login Form -->
             <div id="tg-user-login-panel" class="hidden p-2.5 rounded-xl bg-white border border-[#E5D5BC] space-y-2 text-xs">
               <p class="text-[10.5px] text-[#7A6F68] leading-relaxed">
-                យក <strong>API ID</strong> និង <strong>API Hash</strong> ពី <a href="https://my.telegram.org/apps" target="_blank" rel="noopener" class="text-sky-600 underline font-semibold">my.telegram.org/apps</a> ដើម្បីផ្ញើរូប + សារផ្ទាល់ពីគណនី Telegram របស់អ្នក៖
+                យក <strong>API ID</strong> និង <strong>API Hash</strong> ពី <a href="https://my.telegram.org/apps" target="_blank" rel="noopener" class="text-sky-600 underline font-semibold">my.telegram.org/apps</a> ដើម្បីភ្ជាប់គណនី Telegram ផ្ទាល់ខ្លួន៖
               </p>
+              <input type="text" id="tg-user-label" placeholder="ឈ្មោះសម្គាល់គណនី (ឧ. គណនីកូនប្រុស ឬ គណនីកូនស្រី)" class="w-full px-2.5 py-1.5 text-xs rounded-lg border border-[#E5D5BC] bg-[#FAF7F2]">
               <div class="grid grid-cols-2 gap-2">
                 <input type="text" id="tg-user-api-id" placeholder="API ID (ឧ. 12345678)" class="px-2.5 py-1.5 text-xs rounded-lg border border-[#E5D5BC] bg-[#FAF7F2]">
                 <input type="password" id="tg-user-api-hash" placeholder="API Hash" class="px-2.5 py-1.5 text-xs rounded-lg border border-[#E5D5BC] bg-[#FAF7F2]">
@@ -1793,6 +1805,6 @@
   <div id="toast-notice" class="toast-notice"></div>
 
   <!-- Admin JS Script -->
-  <script src="/js/admin.js?v=20261230_guest_responses_v16" defer></script>
+  <script src="/js/admin.js?v=20261230_tg_multi_acc_v17" defer></script>
 </body>
 </html>
