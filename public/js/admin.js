@@ -3043,13 +3043,23 @@ function getSelectedTelegramAccountId() {
   return (sel && sel.value) || tgUserLoginFlow.activeAccountId || '';
 }
 
+window.openTelegramAccountsSettings = function() {
+  const modal = document.getElementById('modal-tg-card');
+  if (modal) modal.classList.remove('active');
+  const dbTab = document.querySelector('[data-target="tab-database"]');
+  if (dbTab) dbTab.click();
+  setTimeout(() => {
+    const card = document.getElementById('tg-personal-accounts-card');
+    if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 150);
+};
+
 window.loadTelegramUserStatus = async function() {
   const badge = document.getElementById('tg-user-status-badge');
-  const logoutBtn = document.getElementById('btn-tg-user-logout');
-  const testBtn = document.getElementById('btn-tg-user-test');
-  const copySessBtn = document.getElementById('btn-tg-user-copy-session');
   const switcherRow = document.getElementById('tg-sender-switcher-row');
+  const noAccHint = document.getElementById('tg-modal-no-account-hint');
   const selectEl = document.getElementById('tg-sender-account-select');
+  const manageListEl = document.getElementById('tg-accounts-manage-list');
   const apiIdEl = document.getElementById('tg-user-api-id');
   const apiHashEl = document.getElementById('tg-user-api-hash');
   try {
@@ -3065,6 +3075,39 @@ window.loadTelegramUserStatus = async function() {
     if (st.apiId && apiIdEl && !apiIdEl.value) apiIdEl.value = st.apiId;
     if (st.hasApiHash && apiHashEl && !apiHashEl.value) apiHashEl.placeholder = '•••••••• (បានរក្សាទុកហើយ)';
 
+    // Render connected accounts management list in "Google Sheets & Telegram" tab
+    if (manageListEl) {
+      if (connectedAccounts.length === 0) {
+        manageListEl.innerHTML = '<p class="text-xs text-[#7A6F68] italic">មិនទាន់មានគណនី Telegram ផ្ទាល់ខ្លួនភ្ជាប់នៅឡើយទេ។ សូមភ្ជាប់ខាងក្រោម៖</p>';
+      } else {
+        manageListEl.innerHTML = connectedAccounts.map((acc, i) => {
+          const isActive = acc.id === tgUserLoginFlow.activeAccountId;
+          const safeAccId = String(acc.id || '').replace(/'/g, "\\'");
+          const handle = acc.username ? `@${acc.username}` : (acc.phone || '');
+          const namePart = acc.label || acc.firstName || `Account ${i + 1}`;
+          return `
+            <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-white border ${isActive ? 'border-emerald-400 ring-1 ring-emerald-200' : 'border-[#E5D5BC]'}">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center text-sm font-bold shrink-0">👤</span>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-xs font-bold text-[#4E3227]">${escapeHTML(namePart)}</span>
+                    ${isActive ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">✓ Default</span>' : ''}
+                  </div>
+                  <span class="text-[11px] text-[#7A6F68] block">${escapeHTML(handle)}</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                ${!isActive ? `<button type="button" onclick="selectTelegramAccountById('${safeAccId}')" class="px-2.5 py-1 rounded-lg bg-[#FAF7F2] hover:bg-emerald-50 text-[#4E3227] border border-[#E5D5BC] text-[11px] font-bold cursor-pointer">✓ ជ្រើសរើស</button>` : ''}
+                <button type="button" onclick="copyTelegramUserSession('${safeAccId}')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-sky-50 text-sky-700 border border-sky-200 text-[11px] font-bold cursor-pointer">📋 Session</button>
+                <button type="button" onclick="logoutTelegramUser('${safeAccId}')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 text-[11px] font-bold cursor-pointer">ផ្តាច់</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
     if (connectedAccounts.length > 0) {
       if (selectEl) {
         selectEl.innerHTML = '';
@@ -3079,26 +3122,36 @@ window.loadTelegramUserStatus = async function() {
         });
       }
       if (switcherRow) switcherRow.classList.remove('hidden');
+      if (noAccHint) noAccHint.classList.add('hidden');
       if (badge) {
-        badge.textContent = `🟢 ភ្ជាប់គណនី Telegram (${connectedAccounts.length})`;
-        badge.className = 'text-[11px] font-bold text-emerald-700';
+        badge.textContent = `🟢 ភ្ជាប់គណនី (${connectedAccounts.length})`;
+        badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 whitespace-nowrap';
       }
-      if (logoutBtn) logoutBtn.classList.remove('hidden');
-      if (testBtn) testBtn.classList.remove('hidden');
-      if (copySessBtn) copySessBtn.classList.remove('hidden');
     } else {
       if (switcherRow) switcherRow.classList.add('hidden');
+      if (noAccHint) noAccHint.classList.remove('hidden');
       if (badge) {
-        badge.textContent = '⚪ មិនទាន់ភ្ជាប់គណនី Telegram ផ្ទាល់ខ្លួន';
-        badge.className = 'text-[11px] font-bold text-amber-700';
+        badge.textContent = '⚪ មិនទាន់ភ្ជាប់គណនី';
+        badge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 whitespace-nowrap';
       }
-      if (logoutBtn) logoutBtn.classList.add('hidden');
-      if (testBtn) testBtn.classList.add('hidden');
-      if (copySessBtn) copySessBtn.classList.add('hidden');
     }
   } catch (_) {
-    if (badge) badge.textContent = '⚪ មិនទាន់ភ្ជាប់គណនី Telegram';
+    if (badge) badge.textContent = '⚪ មិនទាន់ភ្ជាប់គណនី';
   }
+};
+
+window.selectTelegramAccountById = async function(accountId) {
+  if (!accountId) return;
+  tgUserLoginFlow.activeAccountId = accountId;
+  try {
+    await fetch('/api/telegram-user/select-account', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ accountId })
+    });
+    showToast('✓ បានប្តូរគណនី Telegram អ្នកផ្ញើជោគជ័យ!');
+    await window.loadTelegramUserStatus();
+  } catch (_) {}
 };
 
 window.onChangeTelegramSenderAccount = async function() {
@@ -3180,8 +3233,8 @@ window.saveTelegramUserConfig = async function() {
   }
 };
 
-window.copyTelegramUserSession = async function() {
-  const accountId = getSelectedTelegramAccountId();
+window.copyTelegramUserSession = async function(explicitAccountId = null) {
+  const accountId = explicitAccountId || getSelectedTelegramAccountId();
   try {
     const res = await fetch(`/api/telegram-user/session-export?accountId=${encodeURIComponent(accountId)}`);
     const data = await res.json();
@@ -3305,10 +3358,18 @@ window.completeTelegramUserLogin = async function() {
     });
     const data = await res.json();
     if (res.ok && data.success) {
-      setTgUserInlineMsg('🎉 ភ្ជាប់គណនី Telegram ជោគជ័យ! អ្នកអាចជ្រើសរើសគណនីអ្នកផ្ញើខាងលើបានហើយ។', 'success');
+      setTgUserInlineMsg('🎉 ភ្ជាប់គណនី Telegram ជោគជ័យ! អ្នកអាចបន្ថែមគណនីទី២ ឬទៅបញ្ជីភ្ញៀវដើម្បីផ្ញើធៀបបានហើយ។', 'success');
       showToast(`🎉 ភ្ជាប់គណនី Telegram (${data.user?.username ? '@' + data.user.username : phone}) ជោគជ័យ!`);
+      tgUserLoginFlow.accountId = '';
+      tgUserLoginFlow.phoneCodeHash = '';
+      tgUserLoginFlow.tempSession = '';
+      ['tg-user-label', 'tg-user-phone', 'tg-user-otp-code', 'tg-user-2fa-pwd'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      const otpStep = document.getElementById('tg-user-otp-step');
+      if (otpStep) otpStep.classList.add('hidden');
       await window.loadTelegramUserStatus();
-      window.toggleTelegramUserLoginPanel(false);
     } else if (data.needPassword) {
       if (data.tempSession) tgUserLoginFlow.tempSession = data.tempSession;
       const pwdEl = document.getElementById('tg-user-2fa-pwd');
@@ -3325,8 +3386,8 @@ window.completeTelegramUserLogin = async function() {
   }
 };
 
-window.logoutTelegramUser = async function() {
-  const accountId = getSelectedTelegramAccountId();
+window.logoutTelegramUser = async function(explicitAccountId = null) {
+  const accountId = explicitAccountId || getSelectedTelegramAccountId();
   if (!confirm('តើអ្នកចង់ផ្តាច់គណនី Telegram ដែលបានជ្រើសរើសនេះមែនទេ?')) return;
   try {
     await fetch('/api/telegram-user/logout', {
@@ -3356,8 +3417,8 @@ window.sendTelegramCardBoth = async function() {
 
   const usePersonalDirect = Boolean(target);
   if (usePersonalDirect && !tgUserLoginFlow.connected) {
-    window.toggleTelegramUserLoginPanel(true);
-    showToast('🔐 សូមភ្ជាប់គណនី Telegram ផ្ទាល់ខ្លួនជាមុនសិន ដើម្បីផ្ញើផ្ទាល់ទៅ ' + target);
+    showToast('🔐 សូមភ្ជាប់គណនី Telegram ក្នុងម៉ឺនុយ Google Sheets & Telegram ជាមុនសិន!');
+    window.openTelegramAccountsSettings();
     return;
   }
 
@@ -3824,6 +3885,7 @@ function initTabs() {
       if (target === 'tab-database') {
         if (typeof loadDBDiagnostics === 'function') loadDBDiagnostics();
         if (typeof loadTelegramSettings === 'function') loadTelegramSettings();
+        if (typeof loadTelegramUserStatus === 'function') loadTelegramUserStatus();
         if (typeof loadSheetsSettings === 'function') loadSheetsSettings();
         if (typeof loadSettingsSheetPreview === 'function') loadSettingsSheetPreview();
       }
