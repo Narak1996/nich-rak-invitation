@@ -1169,10 +1169,15 @@ function renderGuestsTable() {
             <button onclick="copyToClipboard('${safeGuestUrl}')" class="p-1.5 rounded-lg bg-gray-100 hover:bg-[#FAF7F2] text-[#4E3227] border border-[#E5D5BC] cursor-pointer" title="Copy Invitation Link">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
             </button>
-            <!-- Telegram -->
-            <a href="${tgUrl}" target="_blank" class="p-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-600 border border-sky-200 cursor-pointer" title="Share via Telegram">
+            <!-- Telegram Link -->
+            <a href="${tgUrl}" target="_blank" class="p-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-600 border border-sky-200 cursor-pointer" title="Share Link via Telegram">
               <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/></svg>
             </a>
+            <!-- Telegram QR Card Share -->
+            <button type="button" onclick="openTelegramCardModal('${safeGuestUrl}', '${safeGuestName}')" class="px-2 py-1 rounded-lg bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-700 hover:to-indigo-700 text-white text-[10px] font-bold shadow-2xs inline-flex items-center gap-1 cursor-pointer whitespace-nowrap" title="បង្កើតកាត QR & សារផ្ញើទៅ Telegram (Telegram QR Card)">
+              <span>📨</span>
+              <span>TG Card</span>
+            </button>
             <!-- WhatsApp -->
             <a href="${waUrl}" target="_blank" class="p-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-600 border border-emerald-200 cursor-pointer" title="Share via WhatsApp">
               <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z"/></svg>
@@ -2529,6 +2534,393 @@ window.openGuestQR = function(url, name) {
   document.getElementById('qr-guest-title').textContent = name;
   document.getElementById('btn-download-qr').href = qrUrl;
   document.getElementById('modal-qr').classList.add('active');
+};
+
+// ================= TELEGRAM QR INVITATION CARD GENERATOR =================
+let currentTgCardState = {
+  url: '',
+  guestName: '',
+  blob: null,
+  dataUrl: ''
+};
+
+function buildTelegramCardCaption(guestName, guestUrl) {
+  const w = (weddingData && weddingData.wedding) || {};
+  const dateKh = w.date_solar_kh || 'ថ្ងៃ អាទិត្យ ទី២៥ ខែមករា ឆ្នាំ២០២៧';
+  return [
+    `ជម្រាបសួរ ${guestName}`,
+    '',
+    `យើងខ្ញុំសូមគោរពអញ្ជើញ ${guestName} ចូលរួមជាភ្ញៀវកិត្តិយស ដើម្បីប្រសិទ្ធពរជ័យ សិរីមង្គល ក្នុងពិធីរៀបអាពាហ៍ពិពាហ៍របស់យើងខ្ញុំ ដែលនឹងប្រព្រឹត្តទៅ៖`,
+    `កាលបរិច្ឆេទ៖ ${dateKh}`,
+    `វេលាម៉ោង៖ ៤:០០ ល្ងាច`,
+    `សូមអធ្យាស្រ័យផងណាដែលមិនបានជូនធៀបផ្ទាល់`,
+    `សង្ឃឹមថានឹងបានជួបជុំគ្នានៅថ្ងៃពិសេសនេះណា! សូមអរគុណច្រើន! 🙏❤️`,
+    '',
+    `🔗 ${guestUrl}`
+  ].join('\n');
+}
+
+function loadCanvasImage(src) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => resolve(img);
+    img.onerror = reject;
+    img.src = src;
+  });
+}
+
+function drawRoundedRectPath(ctx, x, y, w, h, r) {
+  const radius = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + radius, y);
+  ctx.arcTo(x + w, y, x + w, y + h, radius);
+  ctx.arcTo(x + w, y + h, x, y + h, radius);
+  ctx.arcTo(x, y + h, x, y, radius);
+  ctx.arcTo(x, y, x + w, y, radius);
+  ctx.closePath();
+}
+
+async function generateTelegramInviteCard(guestUrl, guestName) {
+  if (document.fonts && document.fonts.ready) {
+    try { await document.fonts.ready; } catch (_) {}
+  }
+
+  const W = 760;
+  const H = 1160;
+  const canvas = document.createElement('canvas');
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext('2d');
+
+  const w = (weddingData && weddingData.wedding) || {};
+  const groomKh = (w.groom && w.groom.name_kh) || 'ឡេង ចាន់ណារៈ';
+  const brideKh = (w.bride && w.bride.name_kh) || 'នាត ស្រីនិច';
+  const dateKh = w.date_solar_kh || 'ថ្ងៃ អាទិត្យ ទី២៥ ខែមករា ឆ្នាំ២០២៧';
+
+  // 1. Warm Ivory Parchment Background
+  ctx.fillStyle = '#F6EFE2';
+  ctx.fillRect(0, 0, W, H);
+
+  // 2. Top Ceremonial Khmer Header
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = '#A67C52';
+  ctx.font = '700 32px "Moul", serif';
+  ctx.fillText('សិរីមង្គលអាពាហ៍ពិពាហ៍', W / 2, 56);
+
+  // Gold thin divider with center diamond
+  ctx.strokeStyle = 'rgba(176, 135, 75, 0.55)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(W / 2 - 150, 92);
+  ctx.lineTo(W / 2 - 14, 92);
+  ctx.moveTo(W / 2 + 14, 92);
+  ctx.lineTo(W / 2 + 150, 92);
+  ctx.stroke();
+
+  ctx.fillStyle = '#B0874B';
+  ctx.beginPath();
+  ctx.moveTo(W / 2, 85);
+  ctx.lineTo(W / 2 + 6, 92);
+  ctx.lineTo(W / 2, 99);
+  ctx.lineTo(W / 2 - 6, 92);
+  ctx.closePath();
+  ctx.fill();
+
+  // 3. Couple Photo Card (rounded white frame with soft shadow)
+  const photoX = 148;
+  const photoY = 116;
+  const photoW = W - photoX * 2;
+  const photoH = 266;
+  const photoR = 16;
+
+  ctx.save();
+  ctx.shadowColor = 'rgba(74, 53, 40, 0.16)';
+  ctx.shadowBlur = 18;
+  ctx.shadowOffsetY = 6;
+  ctx.fillStyle = '#FFFFFF';
+  drawRoundedRectPath(ctx, photoX - 6, photoY - 6, photoW + 12, photoH + 12, photoR + 4);
+  ctx.fill();
+  ctx.restore();
+
+  let coupleImg = null;
+  const rawCoupleUrl = resolveGoogleDriveUrl(w.couple_photo || '', 900);
+  const photoCandidates = [];
+  if (rawCoupleUrl) {
+    if (/^https:\/\/(lh3\.googleusercontent\.com|drive\.google\.com)\//i.test(rawCoupleUrl)) {
+      photoCandidates.push(`/api/admin/image-proxy?url=${encodeURIComponent(rawCoupleUrl)}`);
+    } else if (rawCoupleUrl.startsWith('/')) {
+      photoCandidates.push(rawCoupleUrl);
+    }
+  }
+  photoCandidates.push('/images/wedding-og-cover.jpg');
+
+  for (const src of photoCandidates) {
+    try {
+      coupleImg = await loadCanvasImage(src);
+      break;
+    } catch (_) {}
+  }
+
+  ctx.save();
+  drawRoundedRectPath(ctx, photoX, photoY, photoW, photoH, photoR);
+  ctx.clip();
+  if (coupleImg) {
+    const imgRatio = coupleImg.width / coupleImg.height;
+    const boxRatio = photoW / photoH;
+    let dw = photoW, dh = photoH, dx = photoX, dy = photoY;
+    if (imgRatio > boxRatio) {
+      dw = photoH * imgRatio;
+      dx = photoX - (dw - photoW) / 2;
+    } else {
+      dh = photoW / imgRatio;
+      dy = photoY - (dh - photoH) / 4; // bias slightly upward to keep faces centered
+    }
+    ctx.drawImage(coupleImg, dx, dy, dw, dh);
+  } else {
+    ctx.fillStyle = '#E5D5BC';
+    ctx.fillRect(photoX, photoY, photoW, photoH);
+  }
+  ctx.restore();
+
+  // 4. Couple Names with Gold Interlocking Rings Emblem
+  const namesY = 432;
+  ctx.fillStyle = '#4A3528';
+  ctx.font = '700 32px "Moul", serif';
+  const groomWidth = ctx.measureText(groomKh).width;
+  const brideWidth = ctx.measureText(brideKh).width;
+  const ringGap = 54;
+  const totalNamesW = groomWidth + ringGap + brideWidth;
+  const startX = (W - totalNamesW) / 2;
+
+  ctx.textAlign = 'left';
+  ctx.fillText(groomKh, startX, namesY);
+  ctx.fillText(brideKh, startX + groomWidth + ringGap, namesY);
+
+  // Draw interlocking gold rings between couple names
+  const ringCenterX = startX + groomWidth + ringGap / 2;
+  ctx.strokeStyle = '#C5A059';
+  ctx.lineWidth = 2.6;
+  ctx.beginPath();
+  ctx.arc(ringCenterX - 7, namesY - 2, 10, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(ringCenterX + 7, namesY - 2, 10, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // 5. Wedding Date Line
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#6B5344';
+  ctx.font = '600 20px "Kantumruy Pro", sans-serif';
+  ctx.fillText(dateKh, W / 2, 480);
+
+  // 6. Personalized Guest Greeting Line: "សូមគោរពអញ្ជើញ  {guestName}"
+  const guestY = 532;
+  const prefixText = 'សូមគោរពអញ្ជើញ  ';
+  ctx.font = '500 19px "Kantumruy Pro", sans-serif';
+  const prefixW = ctx.measureText(prefixText).width;
+  ctx.font = '700 25px "Moul", "Kantumruy Pro", serif';
+  const guestW = ctx.measureText(guestName).width;
+  const lineStartX = (W - (prefixW + guestW)) / 2;
+
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#8C705B';
+  ctx.font = '500 19px "Kantumruy Pro", sans-serif';
+  ctx.fillText(prefixText, lineStartX, guestY);
+  ctx.fillStyle = '#3B2218';
+  ctx.font = '700 25px "Moul", "Kantumruy Pro", serif';
+  ctx.fillText(guestName, lineStartX + prefixW, guestY - 1);
+
+  // 7. Centered QR Code Card with 4 Gold Corner Brackets
+  const qrCardSize = 354;
+  const qrCardX = (W - qrCardSize) / 2;
+  const qrCardY = 584;
+
+  // Gold L-shaped corner brackets around QR card
+  const brPad = 14;
+  const brLen = 36;
+  ctx.strokeStyle = '#B0874B';
+  ctx.lineWidth = 4.5;
+  ctx.lineCap = 'square';
+  // Top-left
+  ctx.beginPath();
+  ctx.moveTo(qrCardX - brPad, qrCardY - brPad + brLen);
+  ctx.lineTo(qrCardX - brPad, qrCardY - brPad);
+  ctx.lineTo(qrCardX - brPad + brLen, qrCardY - brPad);
+  // Top-right
+  ctx.moveTo(qrCardX + qrCardSize + brPad - brLen, qrCardY - brPad);
+  ctx.lineTo(qrCardX + qrCardSize + brPad, qrCardY - brPad);
+  ctx.lineTo(qrCardX + qrCardSize + brPad, qrCardY - brPad + brLen);
+  // Bottom-left
+  ctx.moveTo(qrCardX - brPad, qrCardY + qrCardSize + brPad - brLen);
+  ctx.lineTo(qrCardX - brPad, qrCardY + qrCardSize + brPad);
+  ctx.lineTo(qrCardX - brPad + brLen, qrCardY + qrCardSize + brPad);
+  // Bottom-right
+  ctx.moveTo(qrCardX + qrCardSize + brPad - brLen, qrCardY + qrCardSize + brPad);
+  ctx.lineTo(qrCardX + qrCardSize + brPad, qrCardY + qrCardSize + brPad);
+  ctx.lineTo(qrCardX + qrCardSize + brPad, qrCardY + qrCardSize + brPad - brLen);
+  ctx.stroke();
+
+  // White QR card with subtle shadow
+  ctx.save();
+  ctx.shadowColor = 'rgba(74, 53, 40, 0.14)';
+  ctx.shadowBlur = 18;
+  ctx.shadowOffsetY = 6;
+  ctx.fillStyle = '#FFFFFF';
+  drawRoundedRectPath(ctx, qrCardX, qrCardY, qrCardSize, qrCardSize, 16);
+  ctx.fill();
+  ctx.restore();
+
+  // Load and draw QR PNG
+  const qrSrc = `/api/qr-code?text=${encodeURIComponent(guestUrl)}&width=520&dark=%233B2218`;
+  const qrImg = await loadCanvasImage(qrSrc);
+  const qrInnerPad = 24;
+  const qrDrawSize = qrCardSize - qrInnerPad * 2;
+  ctx.drawImage(qrImg, qrCardX + qrInnerPad, qrCardY + 14, qrDrawSize, qrDrawSize - 10);
+
+  // Small monogram footer inside white QR card
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#8B241A';
+  ctx.font = '700 14px "Kantumruy Pro", sans-serif';
+  ctx.fillText('ចាន់ណារៈ  ♥  ស្រីនិច', W / 2, qrCardY + qrCardSize - 14);
+
+  // 8. Bottom Dark Brown Instruction Banner
+  const footerY = 994;
+  const footerH = H - footerY;
+  ctx.fillStyle = '#4A3528';
+  ctx.fillRect(0, footerY, W, footerH);
+
+  // Thin gold top accent line on banner
+  ctx.fillStyle = '#C5A059';
+  ctx.fillRect(0, footerY, W, 3);
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = '700 22px "Kantumruy Pro", sans-serif';
+  ctx.fillText('📷  សូមស្កេនដើម្បីបើកលិខិតអញ្ជើញរបស់លោកអ្នក', W / 2, footerY + 48);
+
+  ctx.fillStyle = '#DFC08A';
+  ctx.font = '600 16px "Kantumruy Pro", sans-serif';
+  ctx.fillText('រូបថត  •  ផែនទី  •  រាប់ថយក្រោយ  •  ផ្ញើសារជូនពរ', W / 2, footerY + 88);
+
+  ctx.fillStyle = 'rgba(246, 239, 226, 0.72)';
+  ctx.font = '400 14px "Kantumruy Pro", sans-serif';
+  ctx.fillText('កំពុងមើលលើទូរសព្ទនេះមែនទេ? សូមរក្សាទុករូបភាព បើកក្នុង Photos រួចចុចលើ QR។', W / 2, footerY + 126);
+
+  const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+  const dataUrl = canvas.toDataURL('image/png');
+  return { blob, dataUrl };
+}
+
+window.openTelegramCardModal = async function(guestUrl, guestName) {
+  const modal = document.getElementById('modal-tg-card');
+  const subtitle = document.getElementById('tg-card-guest-subtitle');
+  const captionEl = document.getElementById('tg-card-caption');
+  const previewImg = document.getElementById('tg-card-preview-img');
+  const loadingEl = document.getElementById('tg-card-loading');
+
+  currentTgCardState = { url: guestUrl, guestName, blob: null, dataUrl: '' };
+
+  if (subtitle) subtitle.textContent = guestName;
+  if (captionEl) captionEl.value = buildTelegramCardCaption(guestName, guestUrl);
+  if (previewImg) { previewImg.src = ''; previewImg.classList.add('hidden'); }
+  if (loadingEl) loadingEl.classList.remove('hidden');
+  if (modal) modal.classList.add('active');
+
+  try {
+    const { blob, dataUrl } = await generateTelegramInviteCard(guestUrl, guestName);
+    currentTgCardState.blob = blob;
+    currentTgCardState.dataUrl = dataUrl;
+    if (previewImg) {
+      previewImg.src = dataUrl;
+      previewImg.classList.remove('hidden');
+    }
+    if (loadingEl) loadingEl.classList.add('hidden');
+  } catch (err) {
+    console.error('Failed to generate Telegram QR Card:', err);
+    if (loadingEl) loadingEl.textContent = 'មានបញ្ហាក្នុងការបង្កើតកាត QR (Failed to generate card)';
+    showToast('⚠️ មានបញ្ហាក្នុងការបង្កើតកាត QR');
+  }
+};
+
+window.copyTelegramCardCaption = async function() {
+  const captionEl = document.getElementById('tg-card-caption');
+  const text = captionEl ? captionEl.value : '';
+  if (!text) return;
+  try {
+    await navigator.clipboard.writeText(text);
+    showToast('✓ បានចម្លងសារអញ្ជើញជោគជ័យ! (Caption copied)');
+  } catch (_) {
+    showToast('⚠️ មិនអាចចម្លងសារបានទេ');
+  }
+};
+
+window.copyTelegramCardImage = async function() {
+  if (!currentTgCardState.blob) {
+    showToast('⏳ កំពុងបង្កើតរូបភាព សូមរង់ចាំបន្តិច...');
+    return;
+  }
+  try {
+    if (navigator.clipboard && window.ClipboardItem) {
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': currentTgCardState.blob })]);
+      showToast('✓ បានចម្លងរូបកាត QR! អាច Paste (Ctrl+V) ផ្ទាល់ក្នុង Telegram បាន។');
+    } else {
+      window.downloadTelegramCard();
+    }
+  } catch (err) {
+    window.downloadTelegramCard();
+  }
+};
+
+window.downloadTelegramCard = function() {
+  if (!currentTgCardState.dataUrl) {
+    showToast('⏳ កំពុងបង្កើតរូបភាព សូមរង់ចាំបន្តិច...');
+    return;
+  }
+  const safeFile = (currentTgCardState.guestName || 'guest').replace(/[\\/:*?"<>|]+/g, '_');
+  const a = document.createElement('a');
+  a.href = currentTgCardState.dataUrl;
+  a.download = `invitation-card-${safeFile}.png`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  showToast('✓ បានទាញយករូបកាត QR ជោគជ័យ!');
+};
+
+window.shareTelegramCard = async function() {
+  const captionEl = document.getElementById('tg-card-caption');
+  const caption = captionEl ? captionEl.value.trim() : '';
+  const { blob, guestName, url } = currentTgCardState;
+
+  // 1. Mobile / Supported Browsers: Native Web Share with PNG File + Caption (directly to Telegram!)
+  if (blob && navigator.share && navigator.canShare) {
+    try {
+      const safeFile = (guestName || 'guest').replace(/[\\/:*?"<>|]+/g, '_');
+      const file = new File([blob], `invitation-${safeFile}.png`, { type: 'image/png' });
+      if (navigator.canShare({ files: [file] })) {
+        // Also copy caption to clipboard as backup in case Telegram strips share text when attaching image
+        try { await navigator.clipboard.writeText(caption); } catch (_) {}
+        await navigator.share({
+          files: [file],
+          title: `លិខិតអញ្ជើញ - ${guestName}`,
+          text: caption
+        });
+        return;
+      }
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+  }
+
+  // 2. Desktop Fallback: Copy caption, download PNG card, and open Telegram share
+  try { await navigator.clipboard.writeText(caption); } catch (_) {}
+  if (currentTgCardState.dataUrl) {
+    window.downloadTelegramCard();
+  }
+  const tgUrl = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(caption)}`;
+  window.open(tgUrl, '_blank');
+  showToast('✓ បានទាញយកកាត PNG & ចម្លងសារ! សូមភ្ជាប់រូបកាតក្នុង Telegram ផ្ញើជូនភ្ញៀវ។');
 };
 
 window.openChangePasswordModal = function(userId, isSelf) {

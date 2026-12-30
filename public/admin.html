@@ -1401,6 +1401,63 @@
     </div>
   </div>
 
+  <!-- ================= TELEGRAM QR INVITATION CARD MODAL ================= -->
+  <div id="modal-tg-card" class="lightbox-modal">
+    <div class="bg-white rounded-3xl p-5 sm:p-6 max-w-2xl w-full max-h-[92vh] overflow-y-auto border border-[#E5D5BC] shadow-2xl relative text-left">
+      <button class="modal-close absolute top-4 right-4 text-gray-400 hover:text-gray-600 text-lg cursor-pointer">✕</button>
+      <div class="mb-4 pr-6">
+        <h3 class="font-khmer-title text-base text-[#4E3227] flex items-center gap-2">
+          <span>📨</span>
+          <span>កាត QR អញ្ជើញ & សារផ្ញើទៅ Telegram</span>
+        </h3>
+        <p id="tg-card-guest-subtitle" class="text-xs font-bold text-[#C5A059] mt-0.5">ភ្ញៀវកិត្តិយស</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
+        <!-- Left: Rendered QR Card Preview -->
+        <div class="flex flex-col items-center">
+          <div class="w-full max-w-[290px] rounded-2xl overflow-hidden border border-[#E5D5BC] bg-[#F6EFE2] shadow-md relative">
+            <div id="tg-card-loading" class="py-24 text-center text-xs text-[#7A6F68]">
+              កំពុងបង្កើតកាត QR... (Generating...)
+            </div>
+            <img id="tg-card-preview-img" src="" alt="Telegram QR Invitation Card" class="w-full h-auto hidden block">
+          </div>
+          <p class="text-[11px] text-[#7A6F68] mt-2 text-center">
+            រូបភាពកាត QR ផ្ទាល់ខ្លួនសម្រាប់ផ្ញើភ្ជាប់ជាមួយសារ Telegram
+          </p>
+        </div>
+
+        <!-- Right: Editable Khmer Caption & Share Actions -->
+        <div class="space-y-3">
+          <div>
+            <label class="block text-xs font-bold text-[#4E3227] mb-1">សារគោរពអញ្ជើញ (Telegram Caption)</label>
+            <textarea id="tg-card-caption" rows="10" class="w-full px-3 py-2.5 text-xs leading-relaxed rounded-xl border border-[#E5D5BC] bg-[#FAF7F2] focus:bg-white focus:outline-none focus:border-[#C5A059] text-[#3B1E14]"></textarea>
+          </div>
+
+          <div class="grid grid-cols-1 gap-2">
+            <button type="button" id="btn-tg-card-share" onclick="shareTelegramCard()" class="w-full py-2.5 px-4 bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold rounded-xl transition shadow-sm flex items-center justify-center gap-2 cursor-pointer">
+              <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/></svg>
+              <span>ចែករំលែកទៅ Telegram (Share Card &amp; Text)</span>
+            </button>
+
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="copyTelegramCardImage()" class="py-2 px-3 bg-[#FAF7F2] hover:bg-[#E5D5BC]/50 text-[#4E3227] border border-[#E5D5BC] text-xs font-bold rounded-xl transition cursor-pointer">
+                🖼️ ចម្លងរូបភាព (Copy Image)
+              </button>
+              <button type="button" onclick="copyTelegramCardCaption()" class="py-2 px-3 bg-[#FAF7F2] hover:bg-[#E5D5BC]/50 text-[#4E3227] border border-[#E5D5BC] text-xs font-bold rounded-xl transition cursor-pointer">
+                📋 ចម្លងសារ (Copy Text)
+              </button>
+            </div>
+
+            <button type="button" onclick="downloadTelegramCard()" class="w-full py-2 px-4 bg-[#4E3227] hover:bg-[#6E4939] text-white text-xs font-bold rounded-xl transition cursor-pointer">
+              ⬇️ ទាញយករូបកាត PNG (Download Card)
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ================= ADD USER MODAL ================= -->
   <div id="modal-add-user" class="lightbox-modal">
     <div class="bg-white rounded-3xl p-6 max-w-md w-full border border-[#E5D5BC] shadow-2xl relative text-left">
@@ -1577,6 +1634,6 @@
   <div id="toast-notice" class="toast-notice"></div>
 
   <!-- Admin JS Script -->
-  <script src="/js/admin.js?v=20261230_gallery_random_v2" defer></script>
+  <script src="/js/admin.js?v=20261230_tg_qr_card_v3" defer></script>
 </body>
 </html>

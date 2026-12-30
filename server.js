@@ -1023,6 +1023,31 @@ app.get('/api/qr-code', async (req, res) => {
   }
 });
 
+// Admin-only same-origin image proxy for canvas QR Invitation Card rendering (avoids CORS taint for Google Drive photos)
+app.get('/api/admin/image-proxy', requireAdmin, async (req, res) => {
+  const rawUrl = String(req.query.url || '').trim();
+  if (!rawUrl || !/^https:\/\/(lh3\.googleusercontent\.com|drive\.google\.com)\//i.test(rawUrl)) {
+    return res.status(400).send('Allowed Google image URL required');
+  }
+  try {
+    const upstream = await fetch(rawUrl, {
+      redirect: 'follow',
+      headers: { 'User-Agent': 'Mozilla/5.0' }
+    });
+    if (!upstream.ok) return res.status(upstream.status).send('Upstream image error');
+    const contentType = upstream.headers.get('content-type') || '';
+    if (!contentType.startsWith('image/')) {
+      return res.status(415).send('Not an image');
+    }
+    const buf = Buffer.from(await upstream.arrayBuffer());
+    res.setHeader('Content-Type', contentType);
+    res.setHeader('Cache-Control', 'private, max-age=3600');
+    res.send(buf);
+  } catch (err) {
+    res.status(502).send('Failed to fetch image');
+  }
+});
+
 // Admin: Get all guests
 app.get('/api/guests', requireAdmin, async (req, res) => {
   // Only live fetch from Sheets if explicitly requested via ?sync=true
