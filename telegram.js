@@ -236,10 +236,52 @@ function startAutoBackupScheduler() {
   intervalTimer = null;
 }
 
+// Send Photo + Caption together in ONE Telegram message via Bot API
+async function sendPhoto(imageBuffer, caption = '', filename = 'invitation-card.png', customChatId = null, customToken = null) {
+  const config = getConfig();
+  let token = cleanToken(customToken);
+  let chatId = cleanChatId(customChatId);
+
+  if (!token || token.includes('••') || token.includes('*')) {
+    token = config.botToken;
+  }
+  if (!chatId) {
+    chatId = config.chatId;
+  }
+
+  if (!token || !chatId) {
+    return { success: false, error: 'Telegram Bot Token ឬ Chat ID មិនទាន់បានកំណត់ (Missing credentials)' };
+  }
+
+  try {
+    // Telegram sendPhoto caption limit is 1024 characters
+    const safeCaption = String(caption || '').trim().slice(0, 1024);
+    const form = new FormData();
+    form.append('chat_id', chatId);
+    form.append('photo', new Blob([imageBuffer], { type: 'image/png' }), filename);
+    if (safeCaption) {
+      form.append('caption', safeCaption);
+    }
+
+    const res = await fetch(`https://api.telegram.org/bot${token}/sendPhoto`, {
+      method: 'POST',
+      body: form
+    });
+    const data = await res.json();
+    if (!data.ok) {
+      return { success: false, error: data.description || 'Telegram sendPhoto error' };
+    }
+    return { success: true, messageId: data.result && data.result.message_id };
+  } catch (err) {
+    return { success: false, error: err.message || 'Network error sending photo to Telegram' };
+  }
+}
+
 module.exports = {
   getConfig,
   saveConfig,
   sendMessage,
+  sendPhoto,
   sendBackup,
   notifyRSVP,
   notifyWish,

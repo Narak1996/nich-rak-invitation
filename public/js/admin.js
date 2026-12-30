@@ -3000,18 +3000,21 @@ window.downloadTelegramCard = function() {
   showToast('✓ បានទាញយករូបកាត QR ជោគជ័យ!');
 };
 
-window.shareTelegramCard = async function() {
+// 1-Click Send BOTH QR Card Image + Khmer Caption together in ONE Telegram message
+window.sendTelegramCardBoth = async function() {
   const captionEl = document.getElementById('tg-card-caption');
   const caption = captionEl ? captionEl.value.trim() : '';
-  const { blob, guestName, url, dataUrl } = currentTgCardState;
+  const { blob, dataUrl, guestName } = currentTgCardState;
+  const btn = document.getElementById('btn-tg-send-both');
+
+  if (!dataUrl || !blob) {
+    showToast('⏳ កំពុងបង្កើតរូបកាត QR សូមរង់ចាំបន្តិច...');
+    return;
+  }
+
+  // On Mobile devices, try native OS share (sends both PNG file + caption directly to Telegram app)
   const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
-
-  // Strip trailing guestUrl from text when using t.me/share/url so the link isn't duplicated
-  const cleanText = url ? caption.replace(`💌 ${url}`, '').replace(url, '').trim() : caption;
-  const tgUrl = buildSafeTelegramShareUrl(url, cleanText);
-
-  // 1. Mobile Devices: Call navigator.share() IMMEDIATELY (no prior await!) to preserve user gesture
-  if (isMobile && blob && typeof navigator.share === 'function' && typeof navigator.canShare === 'function') {
+  if (isMobile && typeof navigator.share === 'function' && typeof navigator.canShare === 'function') {
     const safeFile = (guestName || 'guest').replace(/[\\/:*?"<>|]+/g, '_');
     const file = new File([blob], `invitation-${safeFile}.png`, { type: 'image/png' });
     if (navigator.canShare({ files: [file] })) {
@@ -3024,36 +3027,46 @@ window.shareTelegramCard = async function() {
         return;
       } catch (err) {
         if (err && err.name === 'AbortError') return;
-        // Fall through to Telegram URL share below if native share fails
       }
     }
   }
 
-  // 2. Desktop (or mobile fallback): Open Telegram in a NEW tab only (never replace current Admin tab!)
-  const a = document.createElement('a');
-  a.href = tgUrl;
-  a.target = '_blank';
-  a.rel = 'noopener noreferrer';
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-
-  // Copy QR card image to clipboard (for instant Ctrl+V paste in Telegram) or download PNG
-  if (blob && navigator.clipboard && window.ClipboardItem) {
-    try {
-      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-      showToast('✓ បានបើក Telegram & ចម្លងរូបកាត QR! ចុច Ctrl+V ក្នុង Telegram ដើម្បីភ្ជាប់រូបកាត។');
-      return;
-    } catch (_) {}
+  // Send BOTH Image + Caption in ONE Telegram message via configured Telegram Bot
+  const origHtml = btn ? btn.innerHTML : '';
+  if (btn) {
+    btn.disabled = true;
+    btn.classList.add('opacity-70', 'cursor-wait');
+    btn.innerHTML = '<span>⏳ កំពុងផ្ញើរូបកាត + សារទៅ Telegram...</span>';
   }
 
-  if (dataUrl) {
-    window.downloadTelegramCard();
-    showToast('✓ បានបើក Telegram & ទាញយករូបកាត PNG! សូមភ្ជាប់រូបកាតផ្ញើជូនភ្ញៀវ។');
-  } else {
-    showToast('✓ បានបើក Telegram ដើម្បីផ្ញើសារអញ្ជើញ!');
+  try {
+    const res = await fetch('/api/telegram/send-card', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        imageDataUrl: dataUrl,
+        caption,
+        guestName
+      })
+    });
+    const result = await res.json().catch(() => ({}));
+    if (res.ok && result.success) {
+      showToast('✓ បានផ្ញើទាំងរូបកាត QR + សារទៅ Telegram ជោគជ័យ! អាច Forward ជូនភ្ញៀវភ្លាមៗបាន។');
+    } else {
+      showToast(`⚠️ មិនអាចផ្ញើទៅ Telegram បានទេ៖ ${result.error || 'Error'}`, 'error');
+    }
+  } catch (err) {
+    showToast('⚠️ មានបញ្ហាក្នុងការផ្ញើទៅ Telegram', 'error');
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.classList.remove('opacity-70', 'cursor-wait');
+      btn.innerHTML = origHtml;
+    }
   }
 };
+
+window.shareTelegramCard = window.sendTelegramCardBoth;
 
 window.openChangePasswordModal = function(userId, isSelf) {
   const form = document.getElementById('form-change-password');
