@@ -1004,10 +1004,13 @@ app.post('/api/rsvp', async (req, res) => {
     console.warn('[Telegram RSVP error]:', e.message);
   }
 
-  // Sync RSVP update to Google Sheets if configured
+  // Sync RSVP update to Google Sheets (both Guests tab & dedicated GuestResponses tab)
   if (sheets.isConfigured()) {
     try {
-      await sheets.updateGuest(found);
+      await Promise.all([
+        sheets.updateGuest(found),
+        sheets.upsertResponse(responseRecord)
+      ]);
     } catch (e) {
       console.warn('[Sheets RSVP error]:', e.message);
     }
@@ -1134,8 +1137,15 @@ app.get('/api/responses', requireAdmin, async (req, res) => {
   }
   const guests = readJSON(GUESTS_FILE, []);
   const log = readResponsesLog();
+  let sheetResponses = [];
+  if (sheets.isConfigured()) {
+    try {
+      const fetched = await sheets.fetchResponsesFromSheet();
+      if (Array.isArray(fetched)) sheetResponses = fetched;
+    } catch (_) {}
+  }
 
-  // Merge explicit responses log with all responded guests (so responses survive Vercel cold starts via Google Sheets)
+  // Merge Guests tab + dedicated GuestResponses tab + local log
   const map = new Map();
   guests.forEach(g => {
     if (!g || !['confirmed', 'phnom_penh', 'declined'].includes(g.status)) return;
@@ -1154,7 +1164,7 @@ app.get('/api/responses', requireAdmin, async (req, res) => {
     });
   });
 
-  log.forEach(r => {
+  [...sheetResponses, ...log].forEach(r => {
     if (!r || !r.name) return;
     const key = r.guestId || String(r.name).toLowerCase();
     const existing = map.get(key);
@@ -1200,6 +1210,9 @@ app.delete('/api/responses/:id', requireAdmin, async (req, res) => {
     if (sheets.isConfigured()) {
       try { await sheets.updateGuest(g); } catch (_) {}
     }
+  }
+  if (sheets.isConfigured()) {
+    try { await sheets.deleteResponse(id); } catch (_) {}
   }
   res.json({ success: true });
 });

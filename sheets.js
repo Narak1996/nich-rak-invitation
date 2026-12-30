@@ -451,6 +451,51 @@ async function saveWishesToSheet(wishes) {
   }
 }
 
+// Fetch ONLY Guest Responses from Google Sheet
+async function fetchResponsesFromSheet() {
+  if (!isConfigured()) return null;
+  const url = getConfig().sheetUrl;
+  const sep = url.includes('?') ? '&' : '?';
+
+  try {
+    const res = await fetch(`${url}${sep}action=getResponses&_t=${Date.now()}`, {
+      method: 'GET',
+      headers: { 'Accept': 'application/json', 'Cache-Control': 'no-cache' },
+      redirect: 'follow'
+    });
+    const text = await res.text();
+    const data = JSON.parse(text);
+    if (data && data.success && Array.isArray(data.responses)) {
+      return data.responses;
+    }
+  } catch (err) {
+    console.warn('[Sheets] fetchResponsesFromSheet error:', err.message);
+  }
+  return null;
+}
+
+// Upsert Single Guest Response into dedicated GuestResponses tab
+async function upsertResponse(response) {
+  if (!isConfigured() || !response) return { success: true, skipped: true };
+  try {
+    return await postToSheet('upsertResponse', { response });
+  } catch (e) {
+    console.warn('[Sheets] upsertResponse error:', e.message);
+    return { success: false, error: e.message };
+  }
+}
+
+// Delete Single Guest Response from dedicated GuestResponses tab
+async function deleteResponse(id) {
+  if (!isConfigured() || !id) return { success: true, skipped: true };
+  try {
+    return await postToSheet('deleteResponse', { id });
+  } catch (e) {
+    console.warn('[Sheets] deleteResponse error:', e.message);
+    return { success: false, error: e.message };
+  }
+}
+
 // Add Single Wish
 async function addWish(wish) {
   const wishes = readLocalJSON(WISHES_FILE, []);
@@ -929,6 +974,7 @@ const APPS_SCRIPT_TEMPLATE = `/**
 
 const SHEET_NAMES = {
   GUESTS: 'Guests',
+  GUEST_RESPONSES: 'GuestResponses',
   WISHES: 'Wishes',
   USERS: 'Users',
   THEME: 'Theme',
@@ -947,6 +993,7 @@ const KV_HEADERS = ['Key', 'Label', 'Value', 'Type', 'Updated At'];
 
 const HEADERS = {
   GUESTS: ['ID', 'Name (KH)', 'Name (EN)', 'Slug', 'Side', 'Category', 'Phone', 'Pax Allowed', 'Status', 'Attendees', 'Wishes', 'Updated At'],
+  GUEST_RESPONSES: ['ID', 'Guest ID', 'Guest Name (KH)', 'Guest Name (EN)', 'Side', 'Status', 'Status Label', 'Attendees', 'Responded At'],
   WISHES: ['ID', 'Guest Name', 'Relationship', 'Message', 'Status', 'Created At'],
   USERS: ['ID', 'Username', 'Display Name', 'Role', 'Password Hash', 'Salt', 'Created At', 'Last Login'],
   THEME: KV_HEADERS,
@@ -962,6 +1009,7 @@ const HEADERS = {
 
 const COLORS = {
   GUESTS: '#1E4833',             // Dark Emerald Green
+  GUEST_RESPONSES: '#8B241A',    // Ceremonial Burgundy
   WISHES: '#A63D40',             // Rose Crimson
   USERS: '#1F2937',              // Slate Dark
   THEME: '#6B21A8',              // Purple
@@ -1499,6 +1547,12 @@ function doGet(e) {
     return jsonOutput({ success: true, total: wishes.length, wishes });
   }
 
+  // 4B. Get Guest Responses
+  if (action === 'getResponses') {
+    const responses = getAllResponses();
+    return jsonOutput({ success: true, total: responses.length, responses });
+  }
+
   // 5. Get Wedding Settings
   if (action === 'getWedding') {
     return jsonOutput({ success: true, wedding: getWeddingSettings() });
@@ -1618,7 +1672,84 @@ function doPost(e) {
     return jsonOutput({ success: true, saved: true });
   }
 
+  // 6. GUEST RESPONSES (Dedicated Tab)
+  if (action === 'upsertResponse' && data.response) {
+    const r = data.response;
+    const sheet = getOrCreateSheet(SHEET_NAMES.GUEST_RESPONSES, HEADERS.GUEST_RESPONSES, COLORS.GUEST_RESPONSES);
+    const lastRow = sheet.getLastRow();
+    let foundRow = -1;
+    if (lastRow > 1) {
+      const vals = sheet.getRange(2, 1, lastRow - 1, 3).getValues();
+      for (let i = 0; i < vals.length; i++) {
+        const rowId = String(vals[i][0] || '');
+        const rowGuestId = String(vals[i][1] || '');
+        const rowName = String(vals[i][2] || '').toLowerCase();
+        if ((r.guestId && rowGuestId === String(r.guestId)) || (r.id && rowId === String(r.id)) || (r.name && rowName === String(r.name).toLowerCase())) {
+          foundRow = i + 2;
+          break;
+        }
+      }
+    }
+    const rowData = responseToRow(r);
+    if (foundRow > 0) {
+      sheet.getRange(foundRow, 1, 1, rowData.length).setValues([rowData]);
+    } else {
+      sheet.appendRow(rowData);
+    }
+    return jsonOutput({ success: true, response: r });
+  }
+  if (action === 'deleteResponse' && data.id) {
+    const sheet = getOrCreateSheet(SHEET_NAMES.GUEST_RESPONSES, HEADERS.GUEST_RESPONSES, COLORS.GUEST_RESPONSES);
+    const lastRow = sheet.getLastRow();
+    if (lastRow > 1) {
+      const vals = sheet.getRange(2, 1, lastRow - 1, 2).getValues();
+      for (let i = 0; i < vals.length; i++) {
+        if (String(vals[i][0]) === String(data.id) || String(vals[i][1]) === String(data.id)) {
+          sheet.deleteRow(i + 2);
+          return jsonOutput({ success: true, deleted: true });
+        }
+      }
+    }
+    return jsonOutput({ success: true, deleted: false });
+  }
+
   return jsonOutput({ success: false, error: 'Unknown action: ' + action });
+}
+
+function responseToRow(r) {
+  const statusLabels = {
+    confirmed: 'ចូលរួម',
+    phnom_penh: 'កាត់ចំណងដៃនៅភ្នំពេញ',
+    declined: 'មិនបានចូលរួម'
+  };
+  return [
+    r.id || ('r-' + Date.now()),
+    r.guestId || '',
+    r.name || '',
+    r.name_en || '',
+    r.side === 'bride' ? 'bride' : 'groom',
+    r.status || 'confirmed',
+    statusLabels[r.status] || r.status || '',
+    r.status === 'declined' ? 0 : (Number(r.attendees) || 1),
+    r.respondedAt || new Date().toISOString()
+  ];
+}
+
+function getAllResponses() {
+  const sheet = getOrCreateSheet(SHEET_NAMES.GUEST_RESPONSES, HEADERS.GUEST_RESPONSES, COLORS.GUEST_RESPONSES);
+  const lastRow = sheet.getLastRow();
+  if (lastRow <= 1) return [];
+  const values = sheet.getRange(2, 1, lastRow - 1, HEADERS.GUEST_RESPONSES.length).getValues();
+  return values.filter(r => r[2]).map(r => ({
+    id: String(r[0] || ''),
+    guestId: String(r[1] || ''),
+    name: String(r[2] || ''),
+    name_en: String(r[3] || ''),
+    side: String(r[4] || 'groom'),
+    status: String(r[5] || 'confirmed'),
+    attendees: Number(r[7]) || 0,
+    respondedAt: r[8] ? String(r[8]) : ''
+  }));
 }
 `;
 
@@ -1629,6 +1760,7 @@ module.exports = {
   testConnection,
   fetchAllFromSheet,
   fetchGuestsFromSheet,
+  fetchResponsesFromSheet,
   fetchWishesFromSheet,
   fetchWeddingFromSheet,
   syncAllToSheet,
@@ -1636,6 +1768,8 @@ module.exports = {
   addGuest,
   updateGuest,
   deleteGuest,
+  upsertResponse,
+  deleteResponse,
   syncAllGuestsToSheet,
   saveWishesToSheet,
   addWish,
