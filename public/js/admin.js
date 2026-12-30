@@ -2597,23 +2597,17 @@ function buildTelegramCardCaption(guestName, guestUrl, style = 'formal') {
   const brideKh = (w.bride && w.bride.name_kh) || 'នាត ស្រីនិច';
   const dateKh = w.date_solar_kh || 'ថ្ងៃ អាទិត្យ ទី២៥ ខែមករា ឆ្នាំ២០២៧';
   const venueName = w.venue_name_kh || 'គេហដ្ឋានខាងស្រី';
-  const venueAddr = w.venue_address_kh || 'ភូមិថ្នល់ ឃុំល្វែងឫស្សី ស្រុកជីក្រែង ខេត្តសៀមរាប';
-  const venueFull = venueAddr ? `${venueName} (${venueAddr})` : venueName;
 
   if (style === 'warm') {
     return [
       `ជម្រាបសួរ ${guestName} 🙏`,
       '',
-      `ប្អូនសូមគោរពអញ្ជើញ ${guestName} ចូលរួមអបអរសាទរ និងប្រសិទ្ធពរជ័យ សិរីមង្គល ក្នុងថ្ងៃមង្គលការរបស់ប្អូន (${groomKh} & ${brideKh}) ដែលនឹងប្រព្រឹត្តទៅ៖`,
+      `ប្អូនសូមគោរពអញ្ជើញ ${guestName} ចូលរួមពិធីមង្គលការរបស់ប្អូន (${groomKh} & ${brideKh})៖`,
+      `📅 ${dateKh} • 🕓 ៤:០០ ល្ងាច`,
+      `📍 នៅ${venueName}`,
+      `សូមអធ្យាស្រ័យដែលមិនបានជូនធៀបផ្ទាល់។ សង្ឃឹមថានឹងបានជួបជុំគ្នា! 🥂❤️`,
       '',
-      `📅 កាលបរិច្ឆេទ៖ ${dateKh}`,
-      `🕓 វេលាម៉ោង៖ ៤:០០ ល្ងាច`,
-      `📍 ទីតាំង៖ ${venueFull}`,
-      '',
-      `សូមអធ្យាស្រ័យផងណាដែលមិនបានជូនធៀបផ្ទាល់ដល់ដៃ។ សង្ឃឹមថានឹងបានជួបជុំគ្នាថតរូបអនុស្សាវរីយ៍នៅថ្ងៃពិសេសនេះណា! សូមអរគុណច្រើន! 🥂❤️`,
-      '',
-      `💌 ចុចបើកធៀបការឌីជីថល៖`,
-      guestUrl
+      `💌 ${guestUrl}`
     ].join('\n');
   }
 
@@ -2621,34 +2615,45 @@ function buildTelegramCardCaption(guestName, guestUrl, style = 'formal') {
     return [
       `សួស្តី ${guestName}! ✨💍`,
       '',
-      `ដល់ថ្ងៃពិសេសហើយ! សូមអញ្ជើញ ${guestName} មកចូលរួមអបអរសាទរពិធីមង្គលការរបស់ ${groomKh} & ${brideKh} ទាំងអស់គ្នាណា៖`,
+      `សូមអញ្ជើញ ${guestName} មកចូលរួមពិធីមង្គលការរបស់ ${groomKh} & ${brideKh} ណា៖`,
+      `📅 ${dateKh} • 🕓 ៤:០០ ល្ងាច`,
+      `📍 នៅ${venueName}`,
+      `សុំទោសដែលផ្ញើធៀបអនឡាញ! កុំភ្លេចមកជួបជុំសប្បាយជាមួយគ្នាណា! 🥳❤️`,
       '',
-      `📅 កាលបរិច្ឆេទ៖ ${dateKh}`,
-      `🕓 វេលាម៉ោង៖ ៤:០០ ល្ងាច`,
-      `📍 ទីតាំង៖ ${venueFull}`,
-      '',
-      `សុំទោសផងដែលផ្ញើធៀបតាមអនឡាញ មិនបានជូនផ្ទាល់! កុំភ្លេចមកជួបជុំសប្បាយ និងថតរូបស្អាតៗជាមួយគ្នាណា! 🥳❤️`,
-      '',
-      `💌 បើកធៀបការ & មើលផែនទី៖`,
-      guestUrl
+      `💌 ${guestUrl}`
     ].join('\n');
   }
 
-  // Default: Formal & Respectful
+  // Default: Formal & Respectful (compact enough for t.me/share/url without 400 Bad Request)
   return [
     `🙏 សូមគោរពអញ្ជើញ ${guestName}`,
     '',
-    `យើងខ្ញុំ ${groomKh} និង ${brideKh} មានកិត្តិយសសូមគោរពអញ្ជើញ ${guestName} ចូលរួមជាភ្ញៀវកិត្តិយស ដើម្បីប្រសិទ្ធពរជ័យ សិរីមង្គល ក្នុងពិធីមង្គលអាពាហ៍ពិពាហ៍របស់យើងខ្ញុំទាំងពីរ៖`,
+    `យើងខ្ញុំ ${groomKh} & ${brideKh} សូមគោរពអញ្ជើញ ${guestName} ចូលរួមជាភ្ញៀវកិត្តិយសក្នុងពិធីមង្គលអាពាហ៍ពិពាហ៍៖`,
+    `📅 ${dateKh} • 🕓 ៤:០០ ល្ងាច`,
+    `📍 នៅ${venueName}`,
+    `សូមអភ័យទោសដែលមិនបានជូនធៀបផ្ទាល់។ សូមអរគុណ! 💐❤️`,
     '',
-    `📅 កាលបរិច្ឆេទ៖ ${dateKh}`,
-    `🕓 វេលាម៉ោង៖ ៤:០០ ល្ងាច`,
-    `📍 ទីតាំង៖ ${venueFull}`,
-    '',
-    `សូមអភ័យទោសទុកជាមុន ដែលមិនបានជូនធៀបអញ្ជើញដោយផ្ទាល់។ វត្តមានដ៏ឧត្តុង្គឧត្តមរបស់លោកអ្នក គឺជាកិត្តិយសដ៏ថ្លៃថ្លាបំផុតសម្រាប់ក្រុមគ្រួសារយើងខ្ញុំ។ សូមអរគុណ! 💐❤️`,
-    '',
-    `💌 បើកធៀបការឌីជីថល៖`,
-    guestUrl
+    `💌 ${guestUrl}`
   ].join('\n');
+}
+
+// Build a Telegram t.me/share/url link guaranteed to stay under Telegram nginx's ~2000-char URL limit
+function buildSafeTelegramShareUrl(shareUrl, text) {
+  const base = `https://t.me/share/url?url=${encodeURIComponent(shareUrl || window.location.origin)}&text=`;
+  const maxTotalLen = 2450;
+  let candidate = String(text || '').trim();
+  let encoded = encodeURIComponent(candidate);
+
+  if (base.length + encoded.length <= maxTotalLen) {
+    return base + encoded;
+  }
+
+  // Trim line-by-line or character-by-character until safely under limit
+  while (candidate.length > 0 && base.length + encoded.length > maxTotalLen - 12) {
+    candidate = candidate.slice(0, -5).trim();
+    encoded = encodeURIComponent(candidate + '…');
+  }
+  return base + encoded;
 }
 
 window.applyTelegramCaptionStyle = function(style) {
@@ -2943,8 +2948,8 @@ window.shareTelegramCard = async function() {
   const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
 
   // Strip trailing guestUrl from text when using t.me/share/url so the link isn't duplicated
-  const cleanText = url ? caption.replace(url, '').trim() : caption;
-  const tgUrl = `https://t.me/share/url?url=${encodeURIComponent(url || window.location.origin)}&text=${encodeURIComponent(cleanText)}`;
+  const cleanText = url ? caption.replace(`💌 ${url}`, '').replace(url, '').trim() : caption;
+  const tgUrl = buildSafeTelegramShareUrl(url, cleanText);
 
   // 1. Mobile Devices: Call navigator.share() IMMEDIATELY (no prior await!) to preserve user gesture
   if (isMobile && blob && typeof navigator.share === 'function' && typeof navigator.canShare === 'function') {
