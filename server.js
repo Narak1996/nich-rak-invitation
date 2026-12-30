@@ -31,7 +31,7 @@ const db = require('./db');
 const telegram = require('./telegram');
 const telegramUser = require('./telegram-user');
 const sheets = require('./sheets');
-telegramUser.attachDB(db);
+telegramUser.attachDB(db, sheets);
 
 // Ensure DB initialization works on both local server and Vercel serverless
 let dbInitPromise = null;
@@ -635,6 +635,10 @@ app.get('/api/wedding', async (req, res) => {
   delete safeData.admin;
   delete safeData.ai;
   delete safeData.telegramUser;
+  if (safeData.telegram && typeof safeData.telegram === 'object') {
+    safeData.telegram = { ...safeData.telegram };
+    delete safeData.telegram.userSessionsJson;
+  }
   safeData.googleSheets = sheets.getConfig();
   res.json(safeData);
 });
@@ -693,12 +697,16 @@ app.put('/api/wedding', requireAdmin, async (req, res) => {
     }
   }
 
+  const preservedUserSessionsJson = current.telegram && current.telegram.userSessionsJson;
   const updated = {
     ...current,
     ...req.body,
     admin: current.admin, // Preserve admin credentials
     telegramUser: current.telegramUser // Preserve personal Telegram MTProto session
   };
+  if (preservedUserSessionsJson) {
+    updated.telegram = { ...(updated.telegram || {}), userSessionsJson: preservedUserSessionsJson };
+  }
   await db.saveWedding(updated);
   // Persist to Google Sheets so updates survive Vercel serverless cold starts
   let sheetsSyncResult = { success: true };
@@ -2043,7 +2051,10 @@ app.post('/api/telegram/send-card', requireAdmin, async (req, res) => {
 });
 
 // ================= PERSONAL TELEGRAM ACCOUNT (MTPROTO / GRAMJS) API =================
-app.get('/api/telegram-user/status', requireAdmin, (req, res) => {
+app.get('/api/telegram-user/status', requireAdmin, async (req, res) => {
+  if (!db.isDBConnected() && sheets.isConfigured()) {
+    try { await db.refreshFromSheets(false); } catch (_) {}
+  }
   res.json(telegramUser.getStatus());
 });
 
@@ -2103,6 +2114,9 @@ app.post('/api/telegram-user/logout', requireAdmin, async (req, res) => {
 
 app.post('/api/telegram-user/send-card', requireAdmin, async (req, res) => {
   try {
+    if (!telegramUser.getStatus().connected && !db.isDBConnected() && sheets.isConfigured()) {
+      try { await db.refreshFromSheets(false); } catch (_) {}
+    }
     const { target, imageDataUrl, caption, guestName, accountId } = req.body || {};
     if (!target || !String(target).trim()) {
       return res.status(400).json({ success: false, error: 'សូមបញ្ចូល Telegram @username ឬលេខទូរសព្ទ!' });

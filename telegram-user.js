@@ -19,9 +19,11 @@ const TMP_SESSION_FILE = fs.existsSync('/tmp')
 
 let memoryStore = null;
 let dbAdapter = null;
+let sheetsAdapter = null;
 
-function attachDB(db) {
+function attachDB(db, sheets = null) {
   dbAdapter = db;
+  if (sheets) sheetsAdapter = sheets;
 }
 
 function readJsonSafe(filePath) {
@@ -107,14 +109,34 @@ function normalizeStore(raw) {
   return { accounts, activeAccountId };
 }
 
+function parseSessionsFromWedding(weddingObj) {
+  if (!weddingObj || typeof weddingObj !== 'object') return {};
+  if (weddingObj.telegram && weddingObj.telegram.userSessionsJson) {
+    try {
+      const parsed = JSON.parse(weddingObj.telegram.userSessionsJson);
+      if (parsed && Array.isArray(parsed.accounts)) return parsed;
+    } catch (_) {}
+  }
+  if (weddingObj.telegramUser && typeof weddingObj.telegramUser === 'object') {
+    return weddingObj.telegramUser;
+  }
+  return {};
+}
+
 function loadStore() {
   const fileCfg = readJsonSafe(LOCAL_SESSION_FILE);
   const tmpCfg = TMP_SESSION_FILE !== LOCAL_SESSION_FILE ? readJsonSafe(TMP_SESSION_FILE) : {};
   const dbWedding = dbAdapter && typeof dbAdapter.getWedding === 'function' ? (dbAdapter.getWedding() || {}) : {};
-  const dbCfg = dbWedding.telegramUser || {};
+  const dbCfg = parseSessionsFromWedding(dbWedding);
 
-  // Pick the richest source, preferring memoryStore > tmp > db > file
-  const base = memoryStore || (tmpCfg.accounts ? tmpCfg : (dbCfg.accounts ? dbCfg : (fileCfg.accounts ? fileCfg : { ...fileCfg, ...dbCfg, ...tmpCfg })));
+  // Pick the richest source, preferring memoryStore > tmp > Google Sheets/DB > local file
+  const hasAccounts = (o) => o && Array.isArray(o.accounts) && o.accounts.length > 0;
+  let base = {};
+  if (hasAccounts(memoryStore)) base = memoryStore;
+  else if (hasAccounts(tmpCfg)) base = tmpCfg;
+  else if (hasAccounts(dbCfg)) base = dbCfg;
+  else if (hasAccounts(fileCfg)) base = fileCfg;
+  else base = { ...fileCfg, ...dbCfg, ...tmpCfg, ...(memoryStore || {}) };
   return normalizeStore(base);
 }
 
@@ -128,13 +150,32 @@ async function saveStore(store) {
   writeJsonSafe(TMP_SESSION_FILE, next);
   writeJsonSafe(LOCAL_SESSION_FILE, next);
 
+  // Persist into weddingData.telegram.userSessionsJson -> syncs directly to Google Sheets "Telegram" tab!
+  let weddingObj = null;
   if (dbAdapter && typeof dbAdapter.getWedding === 'function' && typeof dbAdapter.saveWedding === 'function') {
     try {
-      const w = dbAdapter.getWedding() || {};
-      w.telegramUser = next;
-      await dbAdapter.saveWedding(w);
+      weddingObj = dbAdapter.getWedding() || {};
+      weddingObj.telegramUser = next;
+      weddingObj.telegram = {
+        ...(weddingObj.telegram || {}),
+        userSessionsJson: JSON.stringify(next)
+      };
+      await dbAdapter.saveWedding(weddingObj);
     } catch (err) {
       console.warn('[TG-User] Could not persist session in DB:', err.message);
+    }
+  }
+
+  if (sheetsAdapter && typeof sheetsAdapter.isConfigured === 'function' && sheetsAdapter.isConfigured()) {
+    try {
+      const toSync = weddingObj || (await sheetsAdapter.fetchWeddingFromSheet()) || {};
+      toSync.telegram = {
+        ...(toSync.telegram || {}),
+        userSessionsJson: JSON.stringify(next)
+      };
+      await sheetsAdapter.saveWeddingToSheet(toSync);
+    } catch (err) {
+      console.warn('[TG-User] Could not sync session to Google Sheets:', err.message);
     }
   }
   return next;
