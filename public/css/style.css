@@ -5030,7 +5030,9 @@ body.inv-closed {
 }
 
 html.inv-closed #bottom-nav-dock,
-body.inv-closed #bottom-nav-dock {
+body.inv-closed #bottom-nav-dock,
+html.inv-closed #floating-rsvp-actions,
+body.inv-closed #floating-rsvp-actions {
   display: none !important;
   opacity: 0 !important;
   visibility: hidden !important;
@@ -5040,6 +5042,113 @@ body.inv-closed #bottom-nav-dock {
 
 #bottom-nav-dock {
   transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Floating Quick RSVP Buttons ("ចូលរួម" / "មិនបានចូលរួម") */
+.floating-rsvp-bar {
+  position: fixed;
+  bottom: calc(60px + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  transform: translate3d(-50%, 0, 0);
+  z-index: 101;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 7px;
+  border-radius: 9999px;
+  background: rgba(248, 243, 234, 0.96);
+  border: 1.5px solid rgba(139, 36, 26, 0.72);
+  box-shadow: 0 10px 26px rgba(59, 23, 18, 0.22);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  max-width: calc(100vw - 20px);
+  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html.with-fancybox #floating-rsvp-actions,
+body.fancybox-active #floating-rsvp-actions {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  visibility: hidden !important;
+}
+
+.floating-rsvp-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 9999px;
+  font-family: 'Kantumruy Pro', 'Battambang', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.15;
+  white-space: nowrap;
+  cursor: pointer;
+  border: 1.5px solid transparent;
+  transition: transform 0.18s ease, box-shadow 0.2s ease, background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.floating-rsvp-btn:active {
+  transform: scale(0.96);
+}
+
+.floating-rsvp-btn:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.floating-rsvp-icon {
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.floating-rsvp-attend {
+  background: linear-gradient(135deg, #1E6B47 0%, #144D32 100%);
+  color: #FAF6ED;
+  border-color: #144D32;
+  box-shadow: 0 4px 12px rgba(20, 77, 50, 0.28);
+}
+
+.floating-rsvp-attend:hover {
+  filter: brightness(1.06);
+  box-shadow: 0 6px 16px rgba(20, 77, 50, 0.36);
+}
+
+.floating-rsvp-attend.is-selected {
+  box-shadow: 0 0 0 2.5px rgba(212, 175, 55, 0.85), 0 6px 16px rgba(20, 77, 50, 0.38);
+}
+
+.floating-rsvp-decline {
+  background: #FAF6ED;
+  color: #8B241A;
+  border-color: rgba(139, 36, 26, 0.55);
+}
+
+.floating-rsvp-decline:hover {
+  background: rgba(139, 36, 26, 0.08);
+  border-color: #8B241A;
+}
+
+.floating-rsvp-decline.is-selected {
+  background: linear-gradient(135deg, #A63A28 0%, #8B241A 100%);
+  color: #FAF6ED;
+  border-color: #8B241A;
+  box-shadow: 0 0 0 2.5px rgba(212, 175, 55, 0.8), 0 6px 14px rgba(139, 36, 26, 0.32);
+}
+
+@media (max-width: 420px) {
+  .floating-rsvp-bar {
+    bottom: calc(56px + env(safe-area-inset-bottom, 0px));
+    gap: 6px;
+    padding: 4px 6px;
+  }
+  .floating-rsvp-btn {
+    padding: 6px 12px;
+    font-size: 11.5px;
+  }
 }
 
 /* Keep Cover pristine (no triangle flap blocking the printed calligraphy header) */

@@ -1112,11 +1112,13 @@ function renderAll() {
     // 4. RSVP Attendance Status
     const rsvpStatusEl = document.getElementById('rsvp-status');
     if (rsvpStatusEl) {
-      if (currentGuest.status && currentGuest.status !== 'pending') {
+      if (currentGuest.status === 'confirmed' || currentGuest.status === 'declined') {
         rsvpStatusEl.value = currentGuest.status;
+        syncFloatingRSVPButtons(currentGuest.status);
       } else {
         // Default to confirmed for quick one-click submission
         rsvpStatusEl.value = 'confirmed';
+        syncFloatingRSVPButtons(null);
       }
     }
 
@@ -1949,9 +1951,16 @@ function initEventListeners() {
   const calBtn = document.getElementById('btn-add-calendar');
   if (calBtn) calBtn.addEventListener('click', addToCalendar);
 
-  // RSVP Form submission
+  // RSVP Form submission & status/attendees sync
   const rsvpForm = document.getElementById('rsvp-form');
   if (rsvpForm) rsvpForm.addEventListener('submit', handleRSVPSubmit);
+  const rsvpStatusSelect = document.getElementById('rsvp-status');
+  if (rsvpStatusSelect) {
+    rsvpStatusSelect.addEventListener('change', () => {
+      syncAttendeesWithStatus(rsvpStatusSelect.value);
+      syncFloatingRSVPButtons(rsvpStatusSelect.value);
+    });
+  }
 
   // Wish Form submission
   const wishForm = document.getElementById('wish-form');
@@ -2410,6 +2419,114 @@ function addToCalendar() {
   window.open(googleUrl, '_blank');
 }
 
+// Sync floating quick-RSVP buttons visual state
+function syncFloatingRSVPButtons(status) {
+  const attendBtn = document.getElementById('btn-float-attend');
+  const declineBtn = document.getElementById('btn-float-decline');
+  if (attendBtn) attendBtn.classList.toggle('is-selected', status === 'confirmed');
+  if (declineBtn) declineBtn.classList.toggle('is-selected', status === 'declined');
+}
+
+// Keep attendees dropdown sensible when toggling between confirmed / declined
+function syncAttendeesWithStatus(status) {
+  const attendeesEl = document.getElementById('rsvp-attendees');
+  if (!attendeesEl) return;
+  if (status === 'declined') {
+    attendeesEl.value = '0';
+  } else if (status === 'confirmed' && attendeesEl.value === '0') {
+    const allowed = (currentGuest && parseInt(currentGuest.pax_allowed, 10)) || 2;
+    attendeesEl.value = String(allowed);
+  }
+}
+
+// Floating Quick RSVP Handler ("ចូលរួម" / "មិនបានចូលរួម")
+let floatingRsvpSubmitting = false;
+window.quickFloatingRSVP = async function quickFloatingRSVP(status) {
+  if (floatingRsvpSubmitting) return;
+  const isKh = currentLang === 'kh';
+  const statusEl = document.getElementById('rsvp-status');
+  const nameEl = document.getElementById('rsvp-name');
+  const attendeesEl = document.getElementById('rsvp-attendees');
+
+  if (statusEl) statusEl.value = status;
+  syncAttendeesWithStatus(status);
+  syncFloatingRSVPButtons(status);
+
+  const guestName = nameEl ? nameEl.value.trim() : '';
+  const isGeneral = !currentGuest || currentGuest.isGeneralGuest;
+
+  // If guest name is empty (general link), scroll to RSVP form and focus name input
+  if (!guestName) {
+    const rsvpSection = document.getElementById('rsvp-section');
+    if (rsvpSection) {
+      const targetTop = rsvpSection.getBoundingClientRect().top + (window.pageYOffset || document.documentElement.scrollTop) - 24;
+      smoothScrollToY(targetTop, 720);
+    }
+    setTimeout(() => {
+      if (nameEl) nameEl.focus();
+    }, 450);
+    showToast(isKh ? 'សូមបញ្ចូលឈ្មោះរបស់លោកអ្នក រួចចុចបញ្ជាក់ការចូលរួម!' : 'Please enter your name to confirm your RSVP!');
+    return;
+  }
+
+  // Personalized guest (or name already filled): submit RSVP immediately in one tap
+  floatingRsvpSubmitting = true;
+  const activeBtn = document.getElementById(status === 'confirmed' ? 'btn-float-attend' : 'btn-float-decline');
+  const otherBtn = document.getElementById(status === 'confirmed' ? 'btn-float-decline' : 'btn-float-attend');
+  if (activeBtn) activeBtn.disabled = true;
+  if (otherBtn) otherBtn.disabled = true;
+
+  try {
+    const phoneEl = document.getElementById('rsvp-phone');
+    const phone = phoneEl ? phoneEl.value.trim() : ((currentGuest && currentGuest.phone) || '');
+    const attendees = attendeesEl ? attendeesEl.value : (status === 'declined' ? '0' : '2');
+    const sideEl = document.getElementById('rsvp-side');
+    const side = sideEl ? sideEl.value : ((currentGuest && currentGuest.side) ? currentGuest.side : 'groom');
+
+    const res = await fetch('/api/rsvp', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        guestId: isGeneral ? null : currentGuest.id,
+        slug: isGeneral ? null : currentGuest.slug,
+        name: guestName,
+        phone,
+        status,
+        attendees,
+        side,
+        wishes: ''
+      })
+    });
+
+    const data = await res.json();
+    if (res.ok) {
+      if (currentGuest) {
+        currentGuest.status = status;
+        currentGuest.attendees = parseInt(attendees, 10) || 0;
+      }
+      if (status === 'confirmed') {
+        if (typeof confetti === 'function') {
+          confetti({ particleCount: 70, spread: 65, origin: { y: 0.7 } });
+        }
+        if (typeof window.burstHearts === 'function') {
+          window.burstHearts();
+        }
+        showToast(isKh ? '🎉 សូមអរគុណ! បានបញ្ជាក់ការចូលរួមរបស់អ្នកហើយ។' : '🎉 Thank you! Your attendance is confirmed.');
+      } else {
+        showToast(isKh ? '🙏 សូមអរគុណសម្រាប់ការឆ្លើយតប និងការជូនពរពីចម្ងាយ។' : '🙏 Thank you for letting us know.');
+      }
+    } else {
+      showToast(data.error || 'Submission error');
+    }
+  } catch (err) {
+    showToast(isKh ? 'មានបញ្ហាក្នុងការផ្ញើ សូមព្យាយាមម្តងទៀត' : 'Failed to submit RSVP');
+  } finally {
+    floatingRsvpSubmitting = false;
+    if (activeBtn) activeBtn.disabled = false;
+    if (otherBtn) otherBtn.disabled = false;
+  }
+};
+
 // Handle RSVP Submit
 async function handleRSVPSubmit(e) {
   e.preventDefault();
@@ -2468,6 +2585,11 @@ async function handleRSVPSubmit(e) {
 
     const data = await res.json();
     if (res.ok) {
+      if (currentGuest) {
+        currentGuest.status = status;
+        currentGuest.attendees = parseInt(attendees, 10) || 0;
+      }
+      syncFloatingRSVPButtons(status);
       if (typeof confetti === 'function') {
         confetti({ particleCount: 80, spread: 70, origin: { y: 0.6 } });
       }

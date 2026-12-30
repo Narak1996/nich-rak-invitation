@@ -75,7 +75,7 @@
   </style>
 
   <!-- Custom Stylesheet -->
-  <link id="main-stylesheet" rel="stylesheet" href="/css/style.css?v=20261229_khmer_explode_v34">
+  <link id="main-stylesheet" rel="stylesheet" href="/css/style.css?v=20261230_floating_rsvp_v35">
 
   <script>
     if ('scrollRestoration' in history) {
@@ -772,7 +772,6 @@
           <select id="rsvp-status" class="khmer-input w-full px-3.5 py-2.5 text-sm">
             <option value="confirmed" data-kh="ចូលរួមដោយរីករាយ" data-en="Joyfully Attend">ចូលរួមដោយរីករាយ</option>
             <option value="declined" data-kh="ជូនពរពីចម្ងាយ (មិនអាចចូលរួម)" data-en="Send Blessings from Afar">ជូនពរពីចម្ងាយ (មិនអាចចូលរួម)</option>
-            <option value="pending" data-kh="មិនទាន់ច្បាស់" data-en="Not Sure Yet">មិនទាន់ច្បាស់</option>
           </select>
         </div>
 
@@ -865,6 +864,18 @@
     </div><!-- /#invitation-content-stack -->
   </main>
 
+  <!-- ================= FLOATING QUICK RSVP BUTTONS ================= -->
+  <div id="floating-rsvp-actions" class="floating-rsvp-bar" role="group" aria-label="ឆ្លើយតបការចូលរួមរហ័ស">
+    <button id="btn-float-attend" type="button" class="floating-rsvp-btn floating-rsvp-attend" data-status="confirmed" onclick="quickFloatingRSVP('confirmed')">
+      <span class="floating-rsvp-icon" aria-hidden="true">✓</span>
+      <span data-kh="ចូលរួម" data-en="Attend">ចូលរួម</span>
+    </button>
+    <button id="btn-float-decline" type="button" class="floating-rsvp-btn floating-rsvp-decline" data-status="declined" onclick="quickFloatingRSVP('declined')">
+      <span class="floating-rsvp-icon" aria-hidden="true">✕</span>
+      <span data-kh="មិនបានចូលរួម" data-en="Unable to Attend">មិនបានចូលរួម</span>
+    </button>
+  </div>
+
   <!-- ================= BOTTOM NAVIGATION DOCK ================= -->
   <nav id="bottom-nav-dock" class="khmer-bottom-dock fixed bottom-3.5 left-1/2 -translate-x-1/2 z-[100] flex items-center gap-0.5 sm:gap-1.5 px-2.5 py-1.5 rounded-full">
     <a href="#opening-cover-section" class="bottom-nav-item text-[11px] font-bold px-2 py-1.5 rounded-full">គម្រប</a>
@@ -909,6 +920,6 @@
   </div>
 
   <!-- Main Invitation Logic -->
-  <script src="/js/invitation.js?v=20261230_music_autoplay_v36" defer></script>
+  <script src="/js/invitation.js?v=20261230_floating_rsvp_v37" defer></script>
 </body>
 </html>
