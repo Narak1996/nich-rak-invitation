@@ -2870,7 +2870,8 @@ window.openTelegramCardModal = async function(guestUrl, guestName) {
   const previewImg = document.getElementById('tg-card-preview-img');
   const loadingEl = document.getElementById('tg-card-loading');
 
-  currentTgCardState = { url: guestUrl, guestName, style: 'formal', blob: null, dataUrl: '' };
+  currentTgCardState = { url: guestUrl, guestName, style: 'formal', blob: null, dataUrl: '', copyStep: 1 };
+  updateSmartCopyButtonUI(1);
 
   if (subtitle) subtitle.textContent = guestName;
   window.applyTelegramCaptionStyle('formal');
@@ -2897,69 +2898,91 @@ window.openTelegramCardModal = async function(guestUrl, guestName) {
   }
 };
 
-window.copyTelegramCardCaption = async function() {
-  const captionEl = document.getElementById('tg-card-caption');
-  const text = captionEl ? captionEl.value : '';
-  if (!text) return;
-  try {
-    await navigator.clipboard.writeText(text);
-    showToast('✓ បានចម្លងសារអញ្ជើញជោគជ័យ! (Caption copied)');
-  } catch (_) {
-    showToast('⚠️ មិនអាចចម្លងសារបានទេ');
-  }
-};
-
-window.copyTelegramCardImageAndText = async function() {
-  if (!currentTgCardState.blob) {
-    showToast('⏳ កំពុងបង្កើតរូបភាព សូមរង់ចាំបន្តិច...');
-    return;
-  }
-  const captionEl = document.getElementById('tg-card-caption');
-  const text = captionEl ? captionEl.value.trim() : '';
-
-  try {
-    if (navigator.clipboard && window.ClipboardItem) {
-      const items = {
-        'image/png': currentTgCardState.blob
-      };
-      if (text) {
-        items['text/plain'] = new Blob([text], { type: 'text/plain' });
-      }
-      await navigator.clipboard.write([new ClipboardItem(items)]);
-      showToast('✓ បានចម្លងទាំងរូបភាព + សារ! ចុច Ctrl+V ក្នុង Telegram (បើ Telegram ដាក់តែរូប សូមចុច Copy Text បន្ថែម)។');
-      return;
-    }
-  } catch (err) {
-    // Fallback for browsers that don't support multi-MIME ClipboardItem (e.g., Firefox)
+async function writeTextToClipboardSafe(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
     try {
-      await navigator.clipboard.write([new ClipboardItem({ 'image/png': currentTgCardState.blob })]);
-      showToast('✓ បានចម្លងរូបភាព! សូមចុច "ចម្លងសារ (Text)" ដើម្បីដាក់ Caption ក្នុង Telegram។');
-      return;
+      await navigator.clipboard.writeText(text);
+      return true;
     } catch (_) {}
   }
-
-  // Final fallback: copy text and download PNG
-  if (text) {
-    try { await navigator.clipboard.writeText(text); } catch (_) {}
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    const ok = document.execCommand('copy');
+    ta.remove();
+    return ok;
+  } catch (_) {
+    return false;
   }
-  window.downloadTelegramCard();
+}
+
+function updateSmartCopyButtonUI(step) {
+  const btn = document.getElementById('btn-tg-card-smart-copy');
+  if (!btn) return;
+  if (step === 2) {
+    btn.classList.remove('bg-[#8B241A]', 'hover:bg-[#6E1912]');
+    btn.classList.add('bg-emerald-700', 'hover:bg-emerald-800');
+    btn.innerHTML = '<span>2️⃣📋</span><span>ជំហានទី២៖ ចម្លងសារដាក់ Caption (Copy Text)</span>';
+  } else {
+    btn.classList.remove('bg-emerald-700', 'hover:bg-emerald-800');
+    btn.classList.add('bg-[#8B241A]', 'hover:bg-[#6E1912]');
+    btn.innerHTML = '<span>1️⃣🖼️</span><span>ជំហានទី១៖ ចម្លងរូបកាត (Copy Image)</span>';
+  }
+}
+
+window.smartCopyTelegramStep = async function() {
+  const step = currentTgCardState.copyStep || 1;
+  if (step === 1) {
+    const ok = await window.copyTelegramCardImage(true);
+    if (ok) {
+      currentTgCardState.copyStep = 2;
+      updateSmartCopyButtonUI(2);
+      showToast('✓ ជំហានទី១៖ បានចម្លងរូបកាត! ចុច Ctrl+V ក្នុង Telegram រួចចុចជំហានទី២ ដើម្បីចម្លងសារ។');
+    }
+  } else {
+    const ok = await window.copyTelegramCardCaption(true);
+    if (ok) {
+      currentTgCardState.copyStep = 1;
+      updateSmartCopyButtonUI(1);
+      showToast('✓ ជំហានទី២៖ បានចម្លងសារ! ចុច Ctrl+V ក្នុងប្រអប់ Caption របស់ Telegram រួចផ្ញើ!');
+    }
+  }
 };
 
-window.copyTelegramCardImage = async function() {
+window.copyTelegramCardCaption = async function(silent = false) {
+  const captionEl = document.getElementById('tg-card-caption');
+  const text = captionEl ? captionEl.value.trim() : '';
+  if (!text) return false;
+  const ok = await writeTextToClipboardSafe(text);
+  if (!silent) {
+    showToast(ok ? '✓ បានចម្លងសារអញ្ជើញជោគជ័យ! (Text copied)' : '⚠️ មិនអាចចម្លងសារបានទេ');
+  }
+  return ok;
+};
+
+window.copyTelegramCardImage = async function(silent = false) {
   if (!currentTgCardState.blob) {
     showToast('⏳ កំពុងបង្កើតរូបភាព សូមរង់ចាំបន្តិច...');
-    return;
+    return false;
   }
   try {
     if (navigator.clipboard && window.ClipboardItem) {
       await navigator.clipboard.write([new ClipboardItem({ 'image/png': currentTgCardState.blob })]);
-      showToast('✓ បានចម្លងរូបកាត QR! អាច Paste (Ctrl+V) ផ្ទាល់ក្នុង Telegram បាន។');
-    } else {
-      window.downloadTelegramCard();
+      if (!silent) {
+        showToast('✓ បានចម្លងរូបកាត QR! អាច Paste (Ctrl+V) ផ្ទាល់ក្នុង Telegram បាន។');
+      }
+      return true;
     }
   } catch (err) {
-    window.downloadTelegramCard();
+    console.warn('Image clipboard write failed, falling back to download:', err);
   }
+  window.downloadTelegramCard();
+  return false;
 };
 
 window.downloadTelegramCard = function() {
