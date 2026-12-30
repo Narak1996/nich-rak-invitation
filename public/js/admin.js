@@ -2893,36 +2893,54 @@ window.downloadTelegramCard = function() {
 window.shareTelegramCard = async function() {
   const captionEl = document.getElementById('tg-card-caption');
   const caption = captionEl ? captionEl.value.trim() : '';
-  const { blob, guestName, url } = currentTgCardState;
+  const { blob, guestName, url, dataUrl } = currentTgCardState;
+  const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
 
-  // 1. Mobile / Supported Browsers: Native Web Share with PNG File + Caption (directly to Telegram!)
-  if (blob && navigator.share && navigator.canShare) {
-    try {
-      const safeFile = (guestName || 'guest').replace(/[\\/:*?"<>|]+/g, '_');
-      const file = new File([blob], `invitation-${safeFile}.png`, { type: 'image/png' });
-      if (navigator.canShare({ files: [file] })) {
-        // Also copy caption to clipboard as backup in case Telegram strips share text when attaching image
-        try { await navigator.clipboard.writeText(caption); } catch (_) {}
+  // Strip trailing guestUrl from text when using t.me/share/url so the link isn't duplicated
+  const cleanText = url ? caption.replace(url, '').trim() : caption;
+  const tgUrl = `https://t.me/share/url?url=${encodeURIComponent(url || window.location.origin)}&text=${encodeURIComponent(cleanText)}`;
+
+  // 1. Mobile Devices: Call navigator.share() IMMEDIATELY (no prior await!) to preserve user gesture
+  if (isMobile && blob && typeof navigator.share === 'function' && typeof navigator.canShare === 'function') {
+    const safeFile = (guestName || 'guest').replace(/[\\/:*?"<>|]+/g, '_');
+    const file = new File([blob], `invitation-${safeFile}.png`, { type: 'image/png' });
+    if (navigator.canShare({ files: [file] })) {
+      try {
         await navigator.share({
           files: [file],
           title: `លិខិតអញ្ជើញ - ${guestName}`,
           text: caption
         });
         return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+        // Fall through to Telegram URL share below if native share fails
       }
-    } catch (err) {
-      if (err && err.name === 'AbortError') return;
     }
   }
 
-  // 2. Desktop Fallback: Copy caption, download PNG card, and open Telegram share
-  try { await navigator.clipboard.writeText(caption); } catch (_) {}
-  if (currentTgCardState.dataUrl) {
-    window.downloadTelegramCard();
+  // 2. Desktop (or mobile fallback): Open Telegram SYNCHRONOUSLY inside click gesture so popup blocker never blocks it
+  const opened = window.open(tgUrl, '_blank', 'noopener,noreferrer');
+  if (!opened) {
+    // Fallback if popup was still blocked
+    window.location.href = tgUrl;
   }
-  const tgUrl = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(caption)}`;
-  window.open(tgUrl, '_blank');
-  showToast('✓ បានទាញយកកាត PNG & ចម្លងសារ! សូមភ្ជាប់រូបកាតក្នុង Telegram ផ្ញើជូនភ្ញៀវ។');
+
+  // Copy QR card image to clipboard (for instant Ctrl+V paste in Telegram) or download PNG
+  if (blob && navigator.clipboard && window.ClipboardItem) {
+    try {
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+      showToast('✓ បានបើក Telegram & ចម្លងរូបកាត QR! ចុច Ctrl+V ក្នុង Telegram ដើម្បីភ្ជាប់រូបកាត។');
+      return;
+    } catch (_) {}
+  }
+
+  if (dataUrl) {
+    window.downloadTelegramCard();
+    showToast('✓ បានបើក Telegram & ទាញយករូបកាត PNG! សូមភ្ជាប់រូបកាតផ្ញើជូនភ្ញៀវ។');
+  } else {
+    showToast('✓ បានបើក Telegram ដើម្បីផ្ញើសារអញ្ជើញ!');
+  }
 };
 
 window.openChangePasswordModal = function(userId, isSelf) {
