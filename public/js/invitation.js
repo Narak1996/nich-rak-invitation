@@ -1134,13 +1134,13 @@ function renderAll() {
       for (let i = 1; i <= maxOpt; i++) {
         const opt = document.createElement('option');
         opt.value = i;
-        opt.textContent = isKh ? `${toKhmerNumber(i)} នាក់ (${i} person${i > 1 ? 's' : ''})` : `${i} person${i > 1 ? 's' : ''}`;
+        opt.textContent = isKh ? `${toKhmerNumber(i)} នាក់` : `${i} person${i > 1 ? 's' : ''}`;
         if (i === targetVal) opt.selected = true;
         rsvpAttendeesEl.appendChild(opt);
       }
       const optZero = document.createElement('option');
       optZero.value = 0;
-      optZero.textContent = isKh ? '០ នាក់ (មិនអាចចូលរួមបាន)' : '0 (Unable to attend)';
+      optZero.textContent = isKh ? '០ នាក់' : '0 (Unable to attend)';
       if (targetVal === 0 || currentGuest.status === 'declined') optZero.selected = true;
       rsvpAttendeesEl.appendChild(optZero);
     }
@@ -2582,7 +2582,7 @@ async function handleRSVPSubmit(e) {
         <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
         <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
       </svg>
-      <span>${isKh ? 'កំពុងផ្ញើការឆ្លើយតប... (Submitting...)' : 'Submitting RSVP...'}</span>
+      <span>${isKh ? 'កំពុងផ្ញើការឆ្លើយតប...' : 'Submitting RSVP...'}</span>
     `;
   }
 
