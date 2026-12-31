@@ -5302,13 +5302,19 @@ body.fancybox-active #floating-rsvp-shell,
 @media (max-width: 640px) {
   .floating-rsvp-shell {
     top: calc(10px + env(safe-area-inset-top, 0px));
-    left: 8px;
+    left: 10px;
+    right: 10px;
     transform: none;
-    align-items: flex-start;
-    max-width: calc(100vw - 16px);
+    align-items: center;
+    max-width: none;
   }
   .floating-rsvp-bar {
-    max-width: calc(100vw - 60px);
+    box-sizing: border-box;
+    width: auto;
+    max-width: calc(100% - 46px);
+    min-height: 38px;
+    margin-right: 46px;
+    justify-content: center;
     gap: 4px;
     padding: 4px 5px;
     overflow-x: auto;
@@ -5318,12 +5324,52 @@ body.fancybox-active #floating-rsvp-shell,
     display: none;
   }
   .floating-rsvp-btn {
-    padding: 5px 9px;
+    flex: 0 0 auto;
+    padding: 5px 8px;
     font-size: 10.5px;
-    gap: 4px;
+    gap: 3px;
   }
   .floating-rsvp-drawer {
-    width: calc(100vw - 16px);
+    width: 100%;
+    max-width: 370px;
+  }
+  .cute-floating-music {
+    top: calc(10px + env(safe-area-inset-top, 0px)) !important;
+    right: 10px !important;
+    width: 38px !important;
+    height: 38px !important;
+    padding: 0 !important;
+    gap: 0 !important;
+    justify-content: center !important;
+    align-items: center !important;
+    border-radius: 9999px !important;
+  }
+}
+
+@media (max-width: 420px) {
+  .floating-rsvp-shell {
+    left: 8px;
+    right: 8px;
+  }
+  .floating-rsvp-bar {
+    max-width: calc(100% - 44px);
+    margin-right: 44px;
+    min-height: 36px;
+    gap: 3px;
+    padding: 3px 4px;
+  }
+  .floating-rsvp-btn {
+    padding: 5px 6.5px;
+    font-size: 9.75px;
+    gap: 2.5px;
+  }
+  .floating-rsvp-icon {
+    font-size: 9.5px;
+  }
+  .cute-floating-music {
+    right: 8px !important;
+    width: 36px !important;
+    height: 36px !important;
   }
 }
 
