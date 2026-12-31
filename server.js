@@ -805,34 +805,6 @@ app.get('/api/backup/export', requireAdmin, (req, res) => {
   res.send(JSON.stringify(backupData, null, 2));
 });
 
-// Admin: Import Full Database Backup
-app.post('/api/backup/import', requireAdmin, async (req, res) => {
-  const data = req.body;
-  if (!data || typeof data !== 'object') {
-    return res.status(400).json({ error: 'Invalid backup payload' });
-  }
-
-  if (data.wedding) {
-    const current = readJSON(WEDDING_FILE);
-    const updated = {
-      ...current,
-      ...data.wedding,
-      admin: current.admin
-    };
-    await db.saveWedding(updated);
-  }
-
-  if (Array.isArray(data.guests)) {
-    writeJSON(GUESTS_FILE, data.guests);
-  }
-
-  if (Array.isArray(data.wishes)) {
-    writeJSON(WISHES_FILE, data.wishes);
-  }
-
-  res.json({ success: true, message: 'Full database restored successfully!' });
-});
-
 // Public: Get guest by slug or name (handles /to/:slug, /api/guest/:slug, spaces and hyphens)
 app.get('/api/guest/:slug', (req, res) => {
   const raw = decodeURIComponent(req.params.slug).trim();
@@ -1359,12 +1331,14 @@ app.post('/api/guests/bulk', requireAdmin, async (req, res) => {
   await db.saveGuests(guests);
   db.setCache({ guests });
 
-  // Sync to Google Sheet if configured
+  // Append only newly created guests to Google Sheet (never overwrite existing rows)
   if (sheets.isConfigured()) {
-    try {
-      await sheets.syncAllGuestsToSheet(guests);
-    } catch (e) {
-      console.warn('[Sheets] Bulk sync error:', e.message);
+    for (const g of created) {
+      try {
+        await sheets.appendGuestToSheet(g);
+      } catch (e) {
+        console.warn('[Sheets] Bulk append guest error:', e.message);
+      }
     }
   }
 
@@ -1407,20 +1381,6 @@ app.put('/api/guests/:id', requireAdmin, async (req, res) => {
   }
 
   res.json({ success: true, guest: guests[index] });
-});
-
-// Admin: Delete ALL guests
-app.delete('/api/guests/all', requireAdmin, async (req, res) => {
-  try {
-    await db.saveGuests([]);
-    if (sheets.isConfigured()) {
-      await sheets.syncAllGuestsToSheet([]);
-    }
-    res.json({ success: true, message: 'All guests deleted' });
-  } catch (err) {
-    console.error('Failed to delete all guests:', err);
-    res.status(500).json({ error: 'Failed to delete all guests' });
-  }
 });
 
 // Admin: Delete guest
@@ -2240,39 +2200,6 @@ app.post('/api/sheets/pull', requireAdmin, async (req, res) => {
       }
     }
     res.status(400).json({ success: false, error: 'មិនអាចទាញទិន្នន័យពី Google Sheets បានឡើយ។ សូមពិនិត្យ Web App URL' });
-  } catch (err) {
-    res.status(500).json({ success: false, error: err.message });
-  }
-});
-
-app.post('/api/sheets/push', requireAdmin, async (req, res) => {
-  try {
-    const { sheetUrl, target = 'all' } = req.body || {};
-    if (sheetUrl) {
-      sheets.saveConfig({ sheetUrl: String(sheetUrl).trim() });
-    }
-
-    if (target === 'guests') {
-      const guests = readJSON(GUESTS_FILE, []);
-      const result = await sheets.syncAllGuestsToSheet(guests);
-      return res.json({ success: true, message: `បានបញ្ជូនភ្ញៀវ ${guests.length} នាក់ទៅ Google Sheets ដោយជោគជ័យ!`, count: guests.length });
-    } else {
-      // Push ALL data (Guests, Wishes, Wedding, Users)
-      const guests = readJSON(GUESTS_FILE, []);
-      const wishes = readJSON(WISHES_FILE, []);
-      const wedding = readJSON(WEDDING_FILE, {});
-      const users = readJSON(USERS_FILE, []);
-
-      const result = await sheets.syncAllToSheet({ guests, wishes, wedding, users });
-      if (result && result.success) {
-        return res.json({
-          success: true,
-          message: `បានបញ្ជូនទិន្នន័យទាំងអស់ (ភ្ញៀវ ${guests.length} នាក់, ពាក្យជូនពរ ${wishes.length}, ការកំណត់មង្គលការ) ទៅកាន់ Google Sheets ដោយជោគជ័យ!`
-        });
-      } else {
-        return res.status(400).json({ success: false, error: (result && result.error) || 'បរាជ័យក្នុងការបញ្ជូនទៅ Google Sheet' });
-      }
-    }
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
   }

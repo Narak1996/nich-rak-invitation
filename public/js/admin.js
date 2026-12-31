@@ -4345,50 +4345,6 @@ window.exportBackupData = async function(btn) {
   showToast('✓ បានទាញយកឯកសារ Backup ដោយជោគជ័យ!');
 };
 
-// Import Full System Backup (Wedding, Guests, Wishes)
-window.importBackupData = function(fileInput) {
-  if (!fileInput.files || !fileInput.files[0]) return;
-  const file = fileInput.files[0];
-  const reader = new FileReader();
-  reader.onload = async (e) => {
-    try {
-      const parsed = JSON.parse(e.target.result);
-      if (!parsed || typeof parsed !== 'object') {
-        showToast('ឯកសារ Backup មិនត្រឹមត្រូវ');
-        return;
-      }
-      if (!confirm('តើអ្នកពិតជាចង់ស្តារទិន្នន័យពីឯកសារ Backup នេះមែនទេ? (Restore wedding data?)')) {
-        return;
-      }
-      showToast('កំពុងស្តារទិន្នន័យឡើងវិញ...');
-      
-      if (parsed.guests || parsed.wishes) {
-        await fetch('/api/backup/import', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(parsed)
-        });
-      } else {
-        await fetch('/api/wedding', {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(parsed)
-        });
-      }
-
-      showToast('✓ បានស្តារទិន្នន័យ Backup ជោគជ័យ!');
-      loadWeddingData();
-      if (typeof loadGuests === 'function') loadGuests();
-    } catch (err) {
-      console.error('Import backup error:', err);
-      showToast('ឯកសារមិនមែនជា JSON ត្រឹមត្រូវទេ');
-    } finally {
-      fileInput.value = '';
-    }
-  };
-  reader.readAsText(file);
-};
-
 // Auto-convert Google Drive links on input fields
 document.addEventListener('DOMContentLoaded', () => {
   const photoInputIds = ['groom-photo', 'bride-photo', 'couple-photo-url', 'dg-groom-qr', 'dg-bride-qr'];
@@ -4761,39 +4717,6 @@ window.pullFromSheets = async function() {
     showToast('កំហុសពេល Pull៖ ' + err.message);
   } finally {
     if (spin) spin.classList.remove('animate-spin');
-    setButtonLoading(btn, false);
-  }
-};
-
-window.pushToSheets = async function() {
-  if (!confirm('តើអ្នកពិតជាចង់បញ្ជូនទិន្នន័យទាំងអស់ (ភ្ញៀវ, ពាក្យជូនពរ, ការកំណត់មង្គលការ, Users) ទៅកាន់ Google Sheet មែនទេ? (វានឹងធ្វើបច្ចុប្បន្នភាពលើគ្រប់ Sheets ទាំងអស់)')) return;
-
-  const btn = document.getElementById('btn-sheets-push');
-  setButtonLoading(btn, true, 'កំពុងបញ្ជូន... (Syncing...)');
-  const elUrl = document.getElementById('sheets-webapp-url');
-  let sheetUrl = elUrl ? elUrl.value.trim() : '';
-  if (!sheetUrl) sheetUrl = DEFAULT_SHEETS_WEBAPP_URL;
-  if (elUrl && !elUrl.value) elUrl.value = sheetUrl;
-
-  showToast('⬆️ កំពុងបញ្ជូនទិន្នន័យទាំងអស់ទៅ Google Sheets...');
-  try {
-    const res = await fetch('/api/sheets/push', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ sheetUrl, target: 'all' })
-    });
-    const data = await res.json();
-    if (res.ok && data.success) {
-      showToast(`🎉 ${data.message}`);
-      alert(`✅ ${data.message}`);
-      await loadSheetsSettings();
-    } else {
-      showToast('បរាជ័យ៖ ' + (data.error || 'Error'));
-      alert(`❌ មិនអាចបញ្ជូនបានឡើយ៖\n\n${data.error || 'Error'}`);
-    }
-  } catch (err) {
-    showToast('កំហុសពេល Push៖ ' + err.message);
-  } finally {
     setButtonLoading(btn, false);
   }
 };

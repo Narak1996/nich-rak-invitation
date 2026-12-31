@@ -352,35 +352,14 @@ async function fetchWeddingFromSheet() {
 
 // ================= 2. MUTATION OPERATIONS =================
 
-// Sync ALL Data to Google Sheet
-async function syncAllToSheet(payload = null) {
-  if (!isConfigured()) return { success: false, error: 'Google Sheets is not configured' };
-
-  const guests = (payload && payload.guests) || readLocalJSON(GUESTS_FILE, []);
-  const wishes = (payload && payload.wishes) || readLocalJSON(WISHES_FILE, []);
-  const wedding = (payload && payload.wedding) || readLocalJSON(WEDDING_FILE, {});
-  const users = (payload && payload.users) || readLocalJSON(USERS_FILE, []);
-
-  // Filter out sensitive credentials from wedding object (stored cleanly in Users tab)
-  const safeWedding = { ...wedding };
-  delete safeWedding.admin;
-
+// Append Single Guest row to Google Sheet (without touching local file or overwriting existing rows)
+async function appendGuestToSheet(guest) {
+  if (!isConfigured() || !guest) return { success: true, skipped: true };
   try {
-    const res = await postToSheet('syncAll', { guests, wishes, wedding: safeWedding, users });
-    saveConfig({ lastSyncAt: new Date().toISOString() });
-    return res;
-  } catch (err) {
-    return { success: false, error: err.message };
-  }
-}
-
-// Sync All Guests
-async function saveGuestsToSheet(guests) {
-  if (!isConfigured()) return;
-  try {
-    await postToSheet('syncGuests', { guests });
+    return await postToSheet('addGuest', { guest });
   } catch (e) {
-    console.warn('[Sheets] saveGuestsToSheet error:', e.message);
+    console.warn('[Sheets] appendGuestToSheet error:', e.message);
+    return { success: false, error: e.message };
   }
 }
 
@@ -433,22 +412,6 @@ async function deleteGuest(id) {
     }
   }
   return true;
-}
-
-// Bulk Sync Guests
-async function syncAllGuestsToSheet(allGuests = null) {
-  const guests = allGuests !== null ? allGuests : readLocalJSON(GUESTS_FILE, []);
-  return saveGuestsToSheet(guests);
-}
-
-// Sync All Wishes
-async function saveWishesToSheet(wishes) {
-  if (!isConfigured()) return;
-  try {
-    await postToSheet('syncWishes', { wishes });
-  } catch (e) {
-    console.warn('[Sheets] saveWishesToSheet error:', e.message);
-  }
 }
 
 // Fetch Personal Telegram Accounts from dedicated TelegramAccounts tab
@@ -1936,16 +1899,13 @@ module.exports = {
   fetchTelegramAccountsFromSheet,
   fetchWishesFromSheet,
   fetchWeddingFromSheet,
-  syncAllToSheet,
-  saveGuestsToSheet,
+  appendGuestToSheet,
   addGuest,
   updateGuest,
   deleteGuest,
   upsertResponse,
   deleteResponse,
   saveTelegramAccountsToSheet,
-  syncAllGuestsToSheet,
-  saveWishesToSheet,
   addWish,
   deleteWish,
   saveWeddingToSheet,
