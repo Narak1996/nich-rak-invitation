@@ -1315,6 +1315,139 @@ function updatePhotobookIndicator(pageIndex, photoCount) {
   if (nextBtn) nextBtn.disabled = pageIndex >= totalPages - 1;
 }
 
+function renderAlternateGallery(wrap, uniqueGallery, styleId, isKh) {
+  const w = weddingData.wedding || {};
+  const titleText = isKh ? 'កម្រងរូបភាពអនុស្សាវរីយ៍' : 'Wedding Gallery';
+  const subText = isKh
+    ? `${w.groom?.name_kh || 'ឡេង ចាន់ណារៈ'} & ${w.bride?.name_kh || 'នាត ស្រីនិច'} • ${uniqueGallery.length} រូបភាព`
+    : `${w.groom?.name_en || 'Chan Narak'} & ${w.bride?.name_en || 'Neat Sreynich'} • ${uniqueGallery.length} photos`;
+
+  const headerHtml = `
+    <div class="gallery-showcase-header">
+      <h3 class="font-khmer-title text-lg sm:text-xl khmer-foil-ink mb-1">${escapeHTML(titleText)}</h3>
+      <p class="text-[11.5px] font-khmer-serif text-[#5C3A2E] mb-2">${escapeHTML(subText)}</p>
+      <svg class="khmer-scroll-divider mx-auto" viewBox="0 0 260 22" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path d="M12 11 H98 M162 11 H248" stroke="#8B241A" stroke-width="1.2"/>
+        <path d="M130 4 L135 11 L130 18 L125 11 Z" fill="#8B241A"/>
+      </svg>
+    </div>
+  `;
+
+  // Carousel-based styles: classic-carousel, luxury-arch, coverflow-3d
+  if (styleId === 'classic-carousel' || styleId === 'luxury-arch' || styleId === 'coverflow-3d') {
+    const slidesHtml = uniqueGallery.map((img, i) => {
+      const url = resolveGoogleDriveUrl(img.url, 900);
+      const caption = isKh
+        ? (img.caption_kh || img.caption_en || 'អនុស្សាវរីយ៍ដ៏ផ្អែមល្ហែម')
+        : (img.caption_en || img.caption_kh || 'Sweet Memories');
+      return `
+        <div class="gallery-alt-slide ${i === 0 ? 'is-active' : ''}" data-index="${i}" onclick="openLightboxByIndex(${i})">
+          <img src="${url}" alt="${escapeHTML(caption)}" loading="${i < 2 ? 'eager' : 'lazy'}" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null; this.src='/images/wedding-og-cover.jpg';">
+          <div class="gallery-alt-caption">
+            <span class="font-khmer-body">${escapeHTML(caption)}</span>
+            <span class="gallery-alt-counter">${String(i + 1).padStart(2, '0')} / ${String(uniqueGallery.length).padStart(2, '0')}</span>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    const dotsHtml = uniqueGallery.map((_, i) => `
+      <button type="button" class="gallery-alt-dot ${i === 0 ? 'is-active' : ''}" data-dot="${i}" aria-label="Slide ${i + 1}"></button>
+    `).join('');
+
+    wrap.innerHTML = `
+      <div class="khmer-stationery-card gallery-showcase-card gallery-showcase-${styleId} px-4 sm:px-6 py-7 text-center">
+        ${headerHtml}
+        <div class="gallery-alt-stage">
+          <div class="gallery-alt-viewport">
+            ${slidesHtml}
+          </div>
+          <button type="button" class="gallery-alt-nav gallery-alt-prev" aria-label="Previous photo">‹</button>
+          <button type="button" class="gallery-alt-nav gallery-alt-next" aria-label="Next photo">›</button>
+        </div>
+        <div class="gallery-alt-dots">${dotsHtml}</div>
+      </div>
+    `;
+
+    let activeIdx = 0;
+    const slides = Array.from(wrap.querySelectorAll('.gallery-alt-slide'));
+    const dots = Array.from(wrap.querySelectorAll('.gallery-alt-dot'));
+    const total = slides.length;
+
+    const goTo = (nextIdx) => {
+      activeIdx = ((nextIdx % total) + total) % total;
+      slides.forEach((el, i) => {
+        el.classList.remove('is-active', 'is-prev', 'is-next');
+        if (i === activeIdx) el.classList.add('is-active');
+        else if (i === (activeIdx - 1 + total) % total) el.classList.add('is-prev');
+        else if (i === (activeIdx + 1) % total) el.classList.add('is-next');
+      });
+      dots.forEach((d, i) => d.classList.toggle('is-active', i === activeIdx));
+    };
+    goTo(0);
+
+    const prevBtn = wrap.querySelector('.gallery-alt-prev');
+    const nextBtn = wrap.querySelector('.gallery-alt-next');
+    if (prevBtn) prevBtn.addEventListener('click', (e) => { e.stopPropagation(); goTo(activeIdx - 1); });
+    if (nextBtn) nextBtn.addEventListener('click', (e) => { e.stopPropagation(); goTo(activeIdx + 1); });
+    dots.forEach((d, i) => d.addEventListener('click', () => goTo(i)));
+
+    // Touch swipe support
+    const vp = wrap.querySelector('.gallery-alt-viewport');
+    let touchStartX = 0;
+    if (vp) {
+      vp.addEventListener('touchstart', (e) => { touchStartX = e.touches[0].clientX; }, { passive: true });
+      vp.addEventListener('touchend', (e) => {
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        if (Math.abs(dx) > 40) goTo(activeIdx + (dx < 0 ? 1 : -1));
+      }, { passive: true });
+    }
+    return;
+  }
+
+  // Grid / Scroll Reel styles: masonry, bento-grid, polaroid-wall, filmstrip
+  const itemsHtml = uniqueGallery.map((img, i) => {
+    const url = resolveGoogleDriveUrl(img.url, 720);
+    const caption = isKh
+      ? (img.caption_kh || img.caption_en || 'អនុស្សាវរីយ៍ដ៏ផ្អែមល្ហែម')
+      : (img.caption_en || img.caption_kh || 'Sweet Memories');
+
+    if (styleId === 'polaroid-wall') {
+      return `
+        <div class="gallery-grid-item" onclick="openLightboxByIndex(${i})">
+          <img src="${url}" alt="${escapeHTML(caption)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null; this.src='/images/wedding-og-cover.jpg';">
+          <div class="gallery-polaroid-label font-khmer-body">${escapeHTML(caption)}</div>
+        </div>
+      `;
+    }
+
+    return `
+      <div class="gallery-grid-item" onclick="openLightboxByIndex(${i})">
+        <img src="${url}" alt="${escapeHTML(caption)}" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.onerror=null; this.src='/images/wedding-og-cover.jpg';">
+        <div class="gallery-grid-caption font-khmer-body">${escapeHTML(caption)}</div>
+      </div>
+    `;
+  }).join('');
+
+  const gridClassMap = {
+    'masonry': 'gallery-grid-masonry',
+    'bento-grid': 'gallery-grid-bento',
+    'polaroid-wall': 'gallery-grid-polaroid-wall',
+    'filmstrip': 'gallery-filmstrip-reel'
+  };
+  const gridClass = gridClassMap[styleId] || 'gallery-grid-masonry';
+
+  wrap.innerHTML = `
+    <div class="khmer-stationery-card gallery-showcase-card gallery-showcase-${styleId} px-4 sm:px-6 py-7 text-center">
+      ${headerHtml}
+      <div class="${gridClass} mt-4 text-left">
+        ${itemsHtml}
+      </div>
+      ${styleId === 'filmstrip' ? `<p class="text-[10.5px] text-[#7A6F68] mt-3 font-khmer-body">${isKh ? '← អូសឆ្វេង/ស្តាំ ដើម្បីមើលរូបភាពបន្ថែម →' : '← Swipe left/right to browse photos →'}</p>` : ''}
+    </div>
+  `;
+}
+
 function renderGallery() {
   const wrap = document.getElementById('wedding-photobook-wrap');
   const controls = document.getElementById('photobook-controls');
@@ -1343,9 +1476,18 @@ function renderGallery() {
     if (controls) controls.classList.add('hidden');
     return;
   }
-  if (controls) controls.classList.remove('hidden');
 
   const isKh = currentLang === 'kh';
+  const galleryStyle = (weddingData.theme && weddingData.theme.galleryStyle) || 'photobook-3d';
+
+  if (galleryStyle !== 'photobook-3d') {
+    if (controls) controls.classList.add('hidden');
+    renderAlternateGallery(wrap, uniqueGallery, galleryStyle, isKh);
+    return;
+  }
+
+  if (controls) controls.classList.remove('hidden');
+
   const w = weddingData.wedding || {};
   const coupleKh = `${w.groom?.name_kh || 'ឡេង ចាន់ណារៈ'} & ${w.bride?.name_kh || 'នាត ស្រីនិច'}`;
   const coupleEn = `${w.groom?.name_en || 'Chan Narak'} & ${w.bride?.name_en || 'Neat Sreynich'}`;

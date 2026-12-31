@@ -1535,8 +1535,69 @@ window.editGalleryCaption = async function(index) {
   await saveGalleryOrder('បានកែប្រែចំណងជើងរូបថតជោគជ័យ!');
 };
 
+const GALLERY_STYLE_OPTIONS = [
+  { id: 'photobook-3d', icon: '📖', kh: 'សៀវភៅ 3D', en: '3D Photobook', desc: 'Flip pages' },
+  { id: 'luxury-arch', icon: '👑', kh: 'ស៊ុមក្លោងមាស', en: 'Royal Gold Arch', desc: 'Arch slider' },
+  { id: 'classic-carousel', icon: '🎞️', kh: 'ស្លាយបុរាណ', en: 'Classic Carousel', desc: 'Swipe slides' },
+  { id: 'coverflow-3d', icon: '✨', kh: 'ស្លាយ 3D', en: '3D Coverflow', desc: 'Depth peek' },
+  { id: 'masonry', icon: '🧱', kh: 'ក្រឡា Editorial', en: 'Masonry Grid', desc: '2-col varied' },
+  { id: 'bento-grid', icon: '🍱', kh: 'ក្រឡា Bento', en: 'Bento Grid', desc: 'Hero + pairs' },
+  { id: 'polaroid-wall', icon: '📸', kh: 'ជញ្ជាំង Polaroid', en: 'Polaroid Wall', desc: 'Retro prints' },
+  { id: 'filmstrip', icon: '🎬', kh: 'ហ្វីលកុន', en: 'Cinema Filmstrip', desc: 'Scroll reel' }
+];
+
+function renderGalleryStylePicker() {
+  const container = document.getElementById('admin-gallery-style-picker');
+  const badge = document.getElementById('admin-gallery-style-badge');
+  if (!container) return;
+
+  const activeStyle = (weddingData && weddingData.theme && weddingData.theme.galleryStyle) || 'photobook-3d';
+  const activeOpt = GALLERY_STYLE_OPTIONS.find(o => o.id === activeStyle) || GALLERY_STYLE_OPTIONS[0];
+  if (badge) {
+    badge.textContent = `${activeOpt.icon} ${activeOpt.en}`;
+  }
+
+  container.innerHTML = GALLERY_STYLE_OPTIONS.map(opt => {
+    const isActive = opt.id === activeOpt.id;
+    return `
+      <button type="button" onclick="selectGalleryStyle('${opt.id}')" class="relative text-left p-2.5 rounded-xl border-2 transition cursor-pointer ${isActive ? 'border-[#1E4833] bg-emerald-50/80 shadow-xs ring-2 ring-[#1E4833]/20' : 'border-[#E5D5BC] bg-white hover:border-[#C5A059] hover:bg-[#FAF6ED]/60'}">
+        ${isActive ? '<span class="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-[#1E4833] text-white text-[10px] flex items-center justify-center font-bold">✓</span>' : ''}
+        <div class="text-lg leading-none mb-1">${opt.icon}</div>
+        <div class="text-[11px] font-bold text-[#4E3227] leading-tight pr-4">${opt.kh}</div>
+        <div class="text-[10px] text-[#7A6F68] leading-tight mt-0.5">${opt.en}</div>
+      </button>
+    `;
+  }).join('');
+}
+
+window.selectGalleryStyle = async function(styleId) {
+  if (!weddingData) return;
+  const opt = GALLERY_STYLE_OPTIONS.find(o => o.id === styleId);
+  if (!opt) return;
+
+  weddingData.theme = { ...(weddingData.theme || {}), galleryStyle: styleId };
+  renderGalleryStylePicker();
+
+  try {
+    const res = await fetch('/api/wedding', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...weddingData, theme: weddingData.theme })
+    });
+    if (res.ok) {
+      showToast(`✓ បានប្តូរម៉ូតអាល់ប៊ុមទៅ "${opt.kh} (${opt.en})" ជោគជ័យ!`);
+    } else {
+      showToast('បរាជ័យក្នុងការរក្សាទុកម៉ូតអាល់ប៊ុម', 'error');
+    }
+  } catch (err) {
+    console.error('Failed to save gallery style:', err);
+    showToast('កំហុសប្រព័ន្ធពេលរក្សាទុកម៉ូតអាល់ប៊ុម', 'error');
+  }
+};
+
 // Render Gallery in Admin
 function renderAdminGallery() {
+  renderGalleryStylePicker();
   const container = document.getElementById('admin-gallery-grid');
   if (!container) return;
   container.innerHTML = '';
