@@ -2658,7 +2658,7 @@ function updateRSVPStatusLabel(status) {
   const isKh = currentLang === 'kh';
   const labels = {
     confirmed: isKh ? '✓ ចូលរួមដោយរីករាយ' : '✓ Joyfully Attend',
-    phnom_penh: isKh ? '🎁 កាត់ចំណងដៃនៅភ្នំពេញ' : '🎁 Phnom Penh Blessing',
+    phnom_penh: isKh ? '🎁 ចូលរួមកាត់ចំណងដៃនៅភ្នំពេញ' : '🎁 Phnom Penh Blessing',
     declined: isKh ? '✕ មិនបានចូលរួម (ជូនពរពីចម្ងាយ)' : '✕ Unable to Attend'
   };
   if (badge) {
@@ -2857,7 +2857,7 @@ async function handleRSVPSubmit(e) {
         window.burstHearts();
       }
       if (status === 'phnom_penh') {
-        showToast(isKh ? '🎁 សូមអរគុណ! បានកត់ត្រា "កាត់ចំណងដៃនៅភ្នំពេញ" របស់អ្នកហើយ។' : '🎁 Thank you! Recorded your Phnom Penh blessing.');
+        showToast(isKh ? '🎁 សូមអរគុណ! បានកត់ត្រា "ចូលរួមកាត់ចំណងដៃនៅភ្នំពេញ" របស់អ្នកហើយ។' : '🎁 Thank you! Recorded your Phnom Penh blessing.');
       } else if (status === 'declined') {
         showToast(isKh ? '🙏 សូមអរគុណសម្រាប់ការឆ្លើយតប និងការជូនពរពីចម្ងាយ។' : '🙏 Thank you for letting us know.');
       } else {

@@ -5428,9 +5428,9 @@ body.fancybox-active #floating-rsvp-shell,
 }
 
 .rsvp-status-pill-phnom_penh {
-  background: rgba(197, 139, 43, 0.15);
-  color: #8A530D;
-  border: 1px solid rgba(197, 139, 43, 0.45);
+  background: rgba(29, 78, 137, 0.12);
+  color: #153A66;
+  border: 1px solid rgba(29, 78, 137, 0.38);
 }
 
 .rsvp-status-pill-declined {
@@ -5489,19 +5489,19 @@ body.fancybox-active #floating-rsvp-shell,
 }
 
 .floating-rsvp-pp {
-  background: linear-gradient(135deg, #C58B2B 0%, #9A6314 100%);
+  background: linear-gradient(135deg, #215A96 0%, #163E6C 100%);
   color: #FAF6ED;
-  border-color: #9A6314;
-  box-shadow: 0 4px 12px rgba(154, 99, 20, 0.28);
+  border-color: #163E6C;
+  box-shadow: 0 4px 12px rgba(22, 62, 108, 0.28);
 }
 
 .floating-rsvp-pp:hover {
   filter: brightness(1.06);
-  box-shadow: 0 6px 16px rgba(154, 99, 20, 0.36);
+  box-shadow: 0 6px 16px rgba(22, 62, 108, 0.36);
 }
 
 .floating-rsvp-pp.is-selected {
-  box-shadow: 0 0 0 2.5px rgba(139, 36, 26, 0.8), 0 6px 16px rgba(154, 99, 20, 0.4);
+  box-shadow: 0 0 0 2.5px rgba(212, 175, 55, 0.85), 0 6px 16px rgba(22, 62, 108, 0.4);
 }
 
 .floating-rsvp-decline {
