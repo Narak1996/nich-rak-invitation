@@ -3350,6 +3350,12 @@ body.anim-none .reveal-on-scroll {
 }
 
 /* 3D Coverflow Stage */
+.gallery-showcase-coverflow-3d .gallery-alt-stage {
+  overflow: hidden;
+  border-radius: 20px;
+  padding: 6px 0;
+}
+
 .gallery-showcase-coverflow-3d .gallery-alt-viewport {
   overflow: visible;
   background: transparent;
