@@ -2570,27 +2570,6 @@ window.deleteGuest = async function(id) {
   loadStats();
 };
 
-window.clearAllGuests = async function() {
-  if (!confirm('តើអ្នកពិតជាចង់លុបភ្ញៀវទាំងអស់មែនទេ? សកម្មភាពនេះមិនអាចត្រឡប់វិញបានឡើយ! (Are you sure you want to delete ALL guests?)')) return;
-  const btn = document.getElementById('btn-clear-all-guests');
-  setButtonLoading(btn, true, 'កំពុងលុប... (Deleting...)');
-  try {
-    const res = await fetch('/api/guests/all', { method: 'DELETE' });
-    const data = await res.json();
-    if (res.ok && data.success) {
-      showToast('បានលុបភ្ញៀវទាំងអស់ជោគជ័យ!');
-      await loadGuests();
-      await loadStats();
-    } else {
-      showToast('បរាជ័យក្នុងការលុបភ្ញៀវទាំងអស់');
-    }
-  } catch (err) {
-    showToast('កំហុសប្រព័ន្ធក្នុងការលុបភ្ញៀវ');
-  } finally {
-    setButtonLoading(btn, false);
-  }
-};
-
 window.deleteWish = async function(id) {
   if (!confirm('តើអ្នកពិតជាចង់លុបសារជូនពរនេះមែនទេ?')) return;
   await fetch(`/api/wishes/${id}`, { method: 'DELETE' });
